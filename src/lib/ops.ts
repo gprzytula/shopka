@@ -30,7 +30,9 @@ export function addStarterTiles(s: State): State {
 export const initialState = (): State =>
   addStarterTiles({ v: 1, starter: 0, products: {}, items: [], sections: [...SECTION_IDS], trips: [], lang: 'pl', theme: 'auto', text: 'normal' });
 
-export const getProduct = (s: State, id: string): Product | undefined => s.products[id] ?? fromCatalog(id);
+/** Own keys only: the id may come from the address or a backup, and every object has a "constructor". */
+export const getProduct = (s: State, id: string): Product | undefined =>
+  Object.hasOwn(s.products, id) ? s.products[id] : fromCatalog(id);
 
 export const nameOf = (p: Pick<Product, 'id' | 'name'>, lang: State['lang']): string =>
   p.name ?? BY_ID.get(p.id)?.[lang] ?? p.id;

@@ -223,6 +223,12 @@ describe('saved data', () => {
     expect(s.sections[0]).toBe('dairy');
     expect(s.sections.length).toBe(12);
   });
+  it('knows no product called like a built-in property', () => {
+    for (const id of ['constructor', 'toString', '__proto__']) {
+      expect(o.getProduct(S(), id), id).toBeUndefined();
+      expect(clean({ ...S(), items: [{ productId: id, qty: 1 }] }).items, id).toEqual([]);
+    }
+  });
   it('gives an older phone the new tiles once', () => {
     const s = S();
     const { starter: _, ...old } = { ...s, products: {

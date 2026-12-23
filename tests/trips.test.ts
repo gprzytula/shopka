@@ -22,6 +22,7 @@ describe('saved trips', () => {
     expect(on('2026-12-27')).toEqual([]); // long ago: probably not bought any more
     expect(on('2026-12-17', o.toggleTile(s, 'milk'))).toEqual([]);
     expect(on('2026-12-17', after(...s.trips.slice(1)))).toEqual([]);
+    expect(on('2026-12-17', after(...s.trips.map((x) => trip(x.date, ['constructor']))))).toEqual([]); // from a broken backup
   });
   it('reminds about the backup once a month', () => {
     const s = after(trip('2026-11-01', ['milk']));

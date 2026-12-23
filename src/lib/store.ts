@@ -59,7 +59,8 @@ export function clean(x: unknown): State {
   const seen = new Set<string>();
   const items = arr(o.items).flatMap((x): Item[] => {
     const i = obj(x);
-    const p = products[String(i.productId)];
+    const id = String(i.productId);
+    const p = Object.hasOwn(products, id) ? products[id] : undefined;
     if (!p || seen.has(p.id)) return [];
     seen.add(p.id);
     return [only<Item>({ productId: p.id, qty: clampQty(p.sold, Number(i.qty) || 1), note: str(i.note, 120), done: i.done === true })];

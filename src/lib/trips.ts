@@ -32,7 +32,7 @@ export function runningOut(s: State, today: string, limit = 4): Product[] {
     for (const { productId } of trip.items) days.set(productId, (days.get(productId) ?? new Set()).add(trip.date));
   }
   return [...days].flatMap(([id, set]) => {
-    const p = s.products[id];
+    const p = Object.hasOwn(s.products, id) ? s.products[id] : undefined;
     if (!p || set.size < 3 || itemOf(s, id)) return [];
     const dates = [...set].sort();
     const gaps = dates.slice(1).map((d, i) => daysBetween(dates[i], d)).sort((a, b) => a - b);
