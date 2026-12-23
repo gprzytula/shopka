@@ -3,10 +3,12 @@ import { BY_ID, CATALOG } from '../src/lib/catalog';
 import * as o from '../src/lib/ops';
 import { fitAmount, parsePrice, parseTyped } from '../src/lib/parse';
 import { clean, readBackup } from '../src/lib/store';
+import type { State } from '../src/types';
 
 const D = '2026-12-23';
 const S = o.initialState;
-const add = (s: ReturnType<typeof S>, text: string) => o.importList(s, o.parseList(text));
+const meant = (s: State, text: string) => o.parseList(text).map((l) => o.resolve(s, l));
+const add = (s: State, text: string) => o.addAll(s, meant(s, text));
 
 describe('typing', () => {
   it('splits name and amount', () => {
@@ -187,9 +189,30 @@ describe('list as text', () => {
   });
 });
 
+describe('a list from Przepisnik', () => {
+  const needed = (s: State, text: string) => o.addNeeded(s, meant(s, text));
+  it('reads its lines', () => {
+    const s = needed(S(), 'masło 50 g\nmleko 1500 ml\ncebula 3 szt.\nczosnek (4 ząbki)\nmąka pszenna 300 g (sprawdź w domu)');
+    expect(s.items.map((i) => [i.productId, i.qty, i.note])).toEqual([
+      ['butter', 1, undefined], ['milk', 2, undefined], ['onion', 500, '3 szt.'.replace('.', '')], ['garlic', 1, '4 ząbki'], ['x-maka-pszenna', 1, '300 g, sprawdź w domu'],
+    ]);
+  });
+  it('never makes our list smaller or drops a note', () => {
+    let s = o.patchItem(add(S(), 'mleko 6, masło'), 'milk', { note: 'to zielone' });
+    s = needed(s, 'mleko 250 ml (sprawdź w domu)\nmasło 600 g');
+    expect(o.itemOf(s, 'milk')).toMatchObject({ qty: 6, note: 'to zielone, sprawdź w domu' });
+    expect(o.itemOf(s, 'butter')?.qty).toBe(3);
+    expect(needed(s, 'mleko 250 ml (sprawdź w domu)\nmasło 600 g')).toEqual(s); // sent twice
+  });
+});
+
 describe('saved data', () => {
   it('keeps a good state as it is', () => {
     const s = add(S(), 'mleko 6, coś dziwnego');
+    expect(clean(JSON.parse(JSON.stringify(s)))).toEqual(s);
+  });
+  it('keeps the optional fields', () => {
+    const s: State = { ...S(), text: 'large', backup: '2026-12-01', snooze: '2026-12-08' };
     expect(clean(JSON.parse(JSON.stringify(s)))).toEqual(s);
   });
   it('survives nonsense', () => {
@@ -216,7 +239,7 @@ describe('saved data', () => {
     const { garlic: _g, ...products } = next.products;
     expect(clean({ ...next, products }).products.garlic).toBeUndefined();
   });
-  it('knows the household list', () => {
+  it('has the usual things in the catalog', () => {
     const asked = 'czosnek\ncebula\nziemniaki\nogórek szklarniowy\npomidor\npapryka\nmleko\nmajonez wege\nbanany\nplacki do pizzy\nfilet z piersi kurczaka\nlosos wedzony na zimno plastry\nSerek Grani\nTwaróg\nBiały serek ala Amette\njajka\nmąka\npolędwica sopocka\nkukurydza w puszce\nCola Zero\nmusztarda\nWrappy do tortilli\nser żółty\nBuraki gotowane\nJogurt naturalny\nAwokado';
     const ids = o.parseList(asked).map((l) => o.findOrMake(S(), l.name));
     expect(new Set(ids.map((p) => p.id)).size).toBe(26);

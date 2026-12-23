@@ -318,5 +318,3 @@ export const addNeeded = (s: State, all: Meant[]): State => all.reduce((acc, { p
   const note = !old.note || item.note?.includes(old.note) ? item.note : !item.note || old.note.includes(item.note) ? old.note : `${old.note}, ${item.note}`.slice(0, 120);
   return patchItem(next, p.id, { qty: Math.max(old.qty, item.qty), ...(note && { note }) });
 }, s);
-
-export const importList = (s: State, lines: Typed[]): State => addAll(s, lines.map((l) => resolve(s, l)));

@@ -9,40 +9,94 @@
 
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/screenshots/list.jpg" alt="Shopping list with sections, prices and a hamster" width="200"></td>
-    <td align="center"><img src="docs/screenshots/home.jpg" alt="Tiles of usual things, at home or to buy" width="200"></td>
-    <td align="center"><img src="docs/screenshots/shop.jpg" alt="Shop mode with large rows" width="200"></td>
-    <td align="center"><img src="docs/screenshots/price.jpg" alt="Normal price, promotion and price history of butter" width="200"></td>
+    <td align="center"><img src="docs/screenshots/list.jpg" alt="Shopping list with sections, prices and a hamster" width="230"></td>
+    <td align="center"><img src="docs/screenshots/home.jpg" alt="Tiles of usual things: at home, to buy or in the basket" width="230"></td>
+    <td align="center"><img src="docs/screenshots/shop.jpg" alt="Shop mode with large rows and bold amounts" width="230"></td>
   </tr>
   <tr>
-    <td align="center"><b>Lista</b></td><td align="center"><b>W domu</b></td><td align="center"><b>W sklepie</b></td><td align="center"><b>Ceny</b></td>
+    <td align="center"><b>Lista</b>: the shopping list</td><td align="center"><b>W domu</b>: what is at home</td><td align="center"><b>W sklepie</b>: shop mode</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/price.jpg" alt="Normal price, promotion and price history of butter" width="230"></td>
+    <td align="center"><img src="docs/screenshots/recipes.jpg" alt="A list sent from the recipe app, waiting to be added" width="230"></td>
+    <td align="center"><img src="docs/screenshots/trips.jpg" alt="Spending by month with every trip, in dark mode" width="230"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Ceny</b>: prices and promotions</td><td align="center"><b>Lista z Przepisnika</b>: from recipes</td><td align="center"><b>Zakupy i wydatki</b>: spending</td>
   </tr>
 </table>
 
 *Shopka* is shop + -ka, and sounds like *szopka*: a nativity scene, or making a scene at the checkout. The mascot is **Chomik**, because in Polish *chomikować* means to hoard. His cheeks fill up as the basket does.
 
-## What it does
+## How it works
 
-| | |
-|---|---|
-| 🧀 **W domu** | Butter, milk, water, cheese: one tap on a tile puts it on the list. **Dorzuć wszystko** adds all of them at once. |
-| ✍️ **Quick add** | `mleko 2`, `ser 300 g`, or several at once: `2 mleka, chleb`. It understands Polish endings and asks about typos. |
-| 🛒 **Shop order** | Things are grouped by shop section, in the order you walk. |
-| 🏷️ **Prices** | Normal and on promotion: lower price, from N pieces, 1 + 1, second one cheaper, with an end date. The total and the savings are counted for you. |
-| 📈 **Price history** | Is it really a bargain? Chomik gets stars in his eyes when it is. |
-| 💡 **Shop mode** | Large rows, the screen stays on, and a wrong tap is easy to undo. |
-| 🐹 **A helpful hamster** | Warns a day before shops are closed, notices what is probably running out, and reminds you about the backup. |
-| 🧾 **Trips and spending** | What was bought and what it cost, month by month. |
-| 📖 **From recipes** | [Przepisnik](https://github.com/gprzytula/przepisnik), our recipe app, sends its shopping list here with one tap. |
-| 💬 **List as text** | Send it by SMS, or paste a list someone sent you. |
-| 🎁 **Backup** | Save everything to a file and load it on another phone. |
+1. In **W domu**, tap what is missing. It goes on the list with its usual amount.
+2. Add anything else on **Lista**.
+3. In the shop, open **W sklepie** and tick things as you go.
+4. **Koniec zakupów** saves the trip and marks the usual things as being at home again.
 
-In Polish and English, light and dark, with a larger text option. Prices are typed by you and stay on your phone, like everything else.
+## Features
+
+### 📝 The list
+
+- **Quick add**: type `mleko 2`, `ser 300 g`, or several things at once: `2 mleka, chleb`. Known products are suggested, Polish endings are understood, and a likely typo is asked about.
+- **Shop order**: things are grouped by shop section, in the order you walk. You can change the order.
+- **Amounts** change with − and + right on the list. Each thing can have a note, like "the green one".
+- **Running total**, with what the promotions save and how many things have no price yet.
+- **List as text**: send the list by SMS, or paste one someone sent you.
+- **From recipes**: [Przepisnik](https://github.com/gprzytula/przepisnik), our recipe app, sends its shopping list here with one tap.
+
+### 🧀 At home
+
+- **Tiles for usual things**, by place: fridge, cupboard, freezer, bathroom and cleaning. One tap switches between "at home" and "to buy".
+- **Dorzuć wszystko** puts everything on the list at once, **Wszystko jest** takes it off.
+- 35 tiles to start with. Add your own, and set the usual amount and place of each.
+
+### 🛒 In the shop
+
+- **Large rows, and the screen stays on.** A ticked row waits a moment before it moves, so a wrong tap is easy to undo.
+- **Add a thing or type a price** without leaving shop mode.
+- **After shopping**, one screen asks for the prices that are still missing. You can skip any of them.
+
+### 🏷️ Prices
+
+- **Promotions as shops really do them**: a lower price, a lower price from N pieces, 1 + 1 free, the second one cheaper. Each can have an end date and a "with a card" mark.
+- **Hints**: "take 1 more to pay less", or "promotion ends tomorrow".
+- **Price per kg or litre**, and a **price history** that shows whether it is really a bargain. Chomik gets stars in his eyes when it is.
+- **Trips and spending**: what was bought and what it cost, month by month.
+
+### 🐹 A helpful hamster
+
+- Warns a day before **Polish shops are closed**: holidays and non-trading Sundays.
+- Notices what is **probably running out**, from how often you buy it.
+- Reminds you about the **backup** once a month.
+
+### ⚙️ Settings
+
+- Polish or English, light or dark, normal or larger text.
+- **Backup**: save everything to a file and load it on another phone.
+
+Anything that removes or adds many things can be undone.
+
+## Your data
+
+You type the prices, and everything stays on your phone. There is no server, so nothing is shared between phones unless you send it yourself.
 
 ## Install it on Android
 
-Open the link in Chrome, tap **⋮**, then **Add to Home screen**. Open it once with internet and it is saved for offline use.
+Open [the app](https://gprzytula.github.io/shopka/) in Chrome, tap **⋮**, then **Add to Home screen**. Open it once with internet and it is saved for offline use.
+
+## Run it yourself
+
+With Node 22.12 or newer (even versions):
+
+```sh
+npm install
+npm run dev
+```
+
+Built with Vite, Preact and TypeScript. [DESIGN.md](DESIGN.md) explains the rules behind each screen.
 
 ---
 
-<sub>A static app (Vite, Preact, TypeScript) on GitHub Pages, with no server. More in [DESIGN.md](DESIGN.md). Not connected with Biedronka or any other shop.</sub>
+<sub>Not connected with Biedronka or any other shop.</sub>

@@ -1,11 +1,10 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { t } from '../i18n';
+import { money, t } from '../i18n';
 import { qtyText } from '../lib/ops';
 import { clampQty, parsePrice } from '../lib/parse';
 import { activePromo, cost, endsSoon, missingForPromo } from '../lib/price';
 import { back, state, today } from '../state';
-import { money } from '../i18n';
 import type { Product } from '../types';
 
 const PATHS = {
@@ -140,4 +139,3 @@ export function promoHint(p: Product, qty: number): string | undefined {
   const n = missingForPromo(p, qty, today.value);
   return n ? t(activePromo(p, today.value)?.kind === 'free' ? 'moreForFree' : 'moreForPromo', { n }) : undefined;
 }
-

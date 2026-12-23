@@ -127,7 +127,6 @@ const T = {
   kPrice: ['niższa cena', 'lower price'],
   kFree: ['gratis', 'free ones'],
   kSecond: ['drugi taniej', 'second one cheaper'],
-  promoPrice: ['Cena w promocji', 'Promotion price'],
   promoMin: ['Od ilu sztuk', 'From how many'],
   promoBuy: ['Kupujesz', 'You buy'],
   promoFree: ['Gratis', 'Free'],
