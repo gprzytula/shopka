@@ -1,0 +1,8 @@
+node_modules
+dist
+
+# private data: never publish
+.env
+.env.*
+.claude/
+shopka-*.json

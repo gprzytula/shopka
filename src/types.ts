@@ -1,0 +1,70 @@
+export type SectionId =
+  | 'produce' | 'bakery' | 'dairy' | 'meat' | 'frozen' | 'dry' | 'sauces'
+  | 'sweets' | 'drinks' | 'household' | 'hygiene' | 'other';
+export type PlaceId = 'fridge' | 'cupboard' | 'freezer' | 'clean';
+
+/** Sold by the piece (or pack), or by weight with a price per kg. */
+export type Sold = 'pcs' | 'weight';
+
+export type PromoKind = 'price' | 'free' | 'second';
+export interface Promo {
+  kind: PromoKind;
+  /** kind 'price': the price in grosze, from `min` pieces */
+  price?: number;
+  min?: number;
+  /** kind 'free': buy N, get M free */
+  buy?: number;
+  free?: number;
+  /** kind 'second': every second piece is this much cheaper */
+  percent?: number;
+  /** last day, YYYY-MM-DD */
+  until?: string;
+  card?: boolean;
+}
+
+export interface PricePoint { date: string; price: number; promo: boolean }
+
+export interface Product {
+  /** catalog id, or `x-` + slug of the typed name */
+  id: string;
+  /** set for our own products; catalog ones take the name from the catalog */
+  name?: string;
+  section: SectionId;
+  sold: Sold;
+  /** size of one piece, for the price per kg or litre */
+  pack?: { qty: number; unit: 'g' | 'ml' };
+  /** set = has a tile in "W domu"; qty in pieces or grams */
+  usual?: { qty: number; place: PlaceId };
+  /** grosze, per piece or per kg */
+  price?: number;
+  promo?: Promo;
+  history: PricePoint[];
+}
+
+export interface Item {
+  productId: string;
+  /** pieces, or grams for a product sold by weight */
+  qty: number;
+  note?: string;
+  done: boolean;
+}
+
+export interface Trip {
+  date: string;
+  items: { productId: string; qty: number; paid?: number }[];
+  total: number;
+  saved: number;
+}
+
+export type Lang = 'pl' | 'en';
+export type Theme = 'auto' | 'light' | 'dark';
+
+export interface State {
+  v: 1;
+  products: Record<string, Product>;
+  items: Item[];
+  sections: SectionId[];
+  trips: Trip[];
+  lang: Lang;
+  theme: Theme;
+}

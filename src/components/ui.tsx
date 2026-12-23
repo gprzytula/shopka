@@ -1,0 +1,102 @@
+import type { ComponentChildren } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
+import { t } from '../i18n';
+import { cost, missingForPromo, activePromo } from '../lib/price';
+import { back, today } from '../state';
+import { money } from '../i18n';
+import type { Product } from '../types';
+
+const PATHS = {
+  list: 'M9 6h11M9 12h11M9 18h11M4 6l.5.5L6 5M4 12l.5.5L6 11M4 18l.5.5L6 17',
+  home: 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',
+  prices: 'M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9zM7.500 7.500h.01',
+  settings: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM8 14.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z',
+  back: 'M15 5l-7 7 7 7',
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
+  text: 'M5 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-7l-5 4v-4H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 8h8M8 12h5',
+  check: 'M5 12.500l4.500 4.500L19 7.500',
+  up: 'M6 15l6-6 6 6',
+  down: 'M6 9l6 6 6-6',
+  x: 'M6 6l12 12M18 6L6 18',
+};
+export const Icon = ({ name, size = 24 }: { name: keyof typeof PATHS; size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d={PATHS[name]} />
+  </svg>
+);
+
+export const Round = ({ icon, label, onClick, disabled }: { icon: keyof typeof PATHS; label: string; onClick: () => void; disabled?: boolean }) => (
+  <button type="button" class="round" aria-label={label} title={label} onClick={onClick} disabled={disabled}><Icon name={icon} /></button>
+);
+
+export const BackBar = ({ title, children }: { title: string; children?: ComponentChildren }) => (
+  <header class="top"><Round icon="back" label={t('back')} onClick={back} /><h1>{title}</h1>{children}</header>
+);
+
+export function Choice<T extends string>({ label, value, options, onPick }: { label: string; value: T; options: [T, string][]; onPick: (v: T) => void }) {
+  return (
+    <div class="chips" role="group" aria-label={label}>
+      {options.map(([v, text]) => (
+        <button type="button" key={v} class="chip" aria-pressed={v === value} onClick={() => onPick(v)}>{text}</button>
+      ))}
+    </div>
+  );
+}
+
+export const Switch = ({ label, hint, on, onChange }: { label: string; hint?: string; on: boolean; onChange: (on: boolean) => void }) => (
+  <label class="field"><span class="grow">{label}{hint && <small>{hint}</small>}</span>
+    <input type="checkbox" class="tick" checked={on} onChange={(e) => onChange(e.currentTarget.checked)} /></label>
+);
+
+/** A text field that keeps what is typed and passes on only what `parse` accepts (null = empty). */
+export function Field<T>({ label, value, show, parse, onValue, suffix, error, ...rest }: {
+  label: string; value: T | undefined; show: (v: T) => string; parse: (s: string) => T | undefined;
+  onValue: (v: T | undefined) => void; suffix?: string; error?: string; inputMode?: 'decimal' | 'numeric'; class?: string;
+}) {
+  const [text, setText] = useState(value === undefined ? '' : show(value));
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (!busy) setText(value === undefined ? '' : show(value)); }, [value, busy]);
+  const bad = text.trim() !== '' && parse(text) === undefined;
+  return (
+    <label class={'num ' + (rest.class ?? '')}>
+      <span>{label}</span>
+      <span class="num-in">
+        <input type="text" inputMode={rest.inputMode ?? 'numeric'} value={text} aria-invalid={bad} autocomplete="off" enterkeyhint="done"
+          onFocus={(e) => { setBusy(true); e.currentTarget.select(); }}
+          onBlur={() => setBusy(false)}
+          onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+          onInput={(e) => {
+            const s = e.currentTarget.value;
+            setText(s);
+            const v = s.trim() === '' ? undefined : parse(s);
+            if (v !== undefined || s.trim() === '') onValue(v);
+          }} />
+        {suffix && <small>{suffix}</small>}
+      </span>
+      {bad && error && <small class="err">{error}</small>}
+    </label>
+  );
+}
+export const wholeNumber = (min: number, max: number) => (s: string) => {
+  const n = /^\d+$/.test(s.trim()) ? +s : NaN;
+  return n >= min && n <= max ? n : undefined;
+};
+
+/** The price of a line: what we pay, and crossed out what it would normally be. */
+export function LinePrice({ p, qty }: { p: Product; qty: number }) {
+  const c = cost(p, qty, today.value);
+  if (!c) return null;
+  return (
+    <span class="price">
+      {c.saved > 0 && <s>{money(c.total + c.saved)}</s>}
+      {c.promo ? <span class="tag">{money(c.total)}</span> : money(c.total)}
+    </span>
+  );
+}
+
+export function promoHint(p: Product, qty: number): string | undefined {
+  const n = missingForPromo(p, qty, today.value);
+  return n ? t(activePromo(p, today.value)?.kind === 'free' ? 'moreForFree' : 'moreForPromo', { n }) : undefined;
+}
+

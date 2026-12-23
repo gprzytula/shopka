@@ -1,0 +1,210 @@
+import type { Item, Product, State } from '../types';
+import { BY_ID, CATALOG, SECTION_IDS, SECTIONS, STARTER_TILES } from './catalog';
+import { norm, slug } from './norm';
+import { clampQty, fitAmount, parseTyped, type Typed } from './parse';
+import { cost } from './price';
+
+/* Every change of the saved state is a pure function here: old state in, new state out. */
+
+export function fromCatalog(id: string): Product | undefined {
+  const c = BY_ID.get(id);
+  return c && { id, section: c.section, sold: c.sold, ...(c.pack && { pack: c.pack }), history: [] };
+}
+
+export function initialState(): State {
+  const products: State['products'] = {};
+  for (const [id, qty] of Object.entries(STARTER_TILES)) {
+    const p = fromCatalog(id)!;
+    products[id] = { ...p, usual: { qty, place: SECTIONS[p.section].place } };
+  }
+  return { v: 1, products, items: [], sections: [...SECTION_IDS], trips: [], lang: 'pl', theme: 'auto' };
+}
+
+export const getProduct = (s: State, id: string): Product | undefined => s.products[id] ?? fromCatalog(id);
+
+export const nameOf = (p: Pick<Product, 'id' | 'name'>, lang: State['lang']): string =>
+  p.name ?? BY_ID.get(p.id)?.[lang] ?? p.id;
+
+export const emojiOf = (p: Product): string => BY_ID.get(p.id)?.emoji ?? SECTIONS[p.section].emoji;
+
+const namesOf = (p: Product): string[] => {
+  const c = BY_ID.get(p.id);
+  return (p.name ? [p.name] : c ? [c.pl, c.en] : []).map(norm);
+};
+
+/** Ours first, then the rest of the catalog. */
+const everything = (s: State): Product[] => [
+  ...Object.values(s.products),
+  ...CATALOG.filter((c) => !s.products[c.id]).map((c) => fromCatalog(c.id)!),
+];
+
+export function search(s: State, text: string, limit = 6): Product[] {
+  const q = norm(text);
+  if (!q) return [];
+  const score = (p: Product) =>
+    Math.min(...namesOf(p).map((n) => (n === q ? 0 : n.startsWith(q) ? 1 : n.includes(' ' + q) ? 2 : n.includes(q) ? 3 : 9)));
+  return everything(s)
+    .map((p) => ({ p, k: score(p) }))
+    .filter((x) => x.k < 9)
+    .sort((a, b) => a.k - b.k)
+    .slice(0, limit)
+    .map((x) => x.p);
+}
+
+/** The product with exactly this name, or a new one of our own. */
+export function findOrMake(s: State, name: string): Product {
+  const q = norm(name);
+  const known = everything(s).find((p) => namesOf(p).includes(q));
+  if (known) return known;
+  const typed = name.trim().slice(0, 60);
+  const id = 'x-' + (slug(name) || [...name].map((c) => c.codePointAt(0)!.toString(36)).join(''));
+  if (s.products[id]) return s.products[id];
+  // "Mleko bez laktozy" most likely stands next to "Mleko"
+  const first = q.split(' ')[0];
+  const like = CATALOG.find((c) => norm(c.pl) === first || norm(c.en) === first);
+  return { id, name: typed[0].toUpperCase() + typed.slice(1), section: like?.section ?? 'other', sold: like?.sold ?? 'pcs', history: [] };
+}
+
+export const setProduct = (s: State, p: Product): State => ({ ...s, products: { ...s.products, [p.id]: p } });
+
+export const itemOf = (s: State, id: string): Item | undefined => s.items.find((i) => i.productId === id);
+
+export const defaultQty = (p: Product): number => p.usual?.qty ?? (p.sold === 'weight' ? 500 : 1);
+
+/** Puts a product on the list, or updates the line that is there. A ticked line comes back. */
+export function addItem(s: State, p: Product, typed: Omit<Typed, 'name'> = {}): State {
+  const fit = typed.amount ? fitAmount(p, typed.amount) : {};
+  const old = itemOf(s, p.id);
+  const note = [fit.note, typed.note].filter(Boolean).join(', ') || old?.note;
+  const item: Item = { productId: p.id, qty: fit.qty ?? old?.qty ?? defaultQty(p), done: false, ...(note && { note: note.slice(0, 120) }) };
+  const items = old ? s.items.map((i) => (i === old ? item : i)) : [...s.items, item];
+  return { ...setProduct(s, p), items };
+}
+
+export const patchItem = (s: State, id: string, patch: Partial<Item>): State => ({
+  ...s,
+  items: s.items.map((i) => {
+    if (i.productId !== id) return i;
+    const next = { ...i, ...patch };
+    const p = getProduct(s, id);
+    return p ? { ...next, qty: clampQty(p.sold, next.qty) } : next;
+  }),
+});
+
+export const removeItem = (s: State, id: string): State => ({ ...s, items: s.items.filter((i) => i.productId !== id) });
+
+export function forgetProduct(s: State, id: string): State {
+  const { [id]: _, ...products } = s.products;
+  return { ...removeItem(s, id), products };
+}
+
+/** Changing how a product is sold changes the meaning of its amounts and prices, so they start again. */
+export function setSold(s: State, id: string, sold: Product['sold']): State {
+  const p = getProduct(s, id);
+  if (!p || p.sold === sold) return s;
+  const { price: _p, promo: _x, pack: _k, ...rest } = p;
+  const qty = sold === 'weight' ? 500 : 1;
+  const next: Product = { ...rest, sold, history: [], ...(p.usual && { usual: { ...p.usual, qty } }) };
+  return patchItem(setProduct(s, next), id, { qty });
+}
+
+/* ---- W domu ---- */
+
+export const tiles = (s: State): Product[] => Object.values(s.products).filter((p) => p.usual);
+
+/** One tap on a tile: missing ↔ at home. */
+export function toggleTile(s: State, id: string): State {
+  const p = s.products[id];
+  if (!p) return s;
+  return itemOf(s, id) ? removeItem(s, id) : addItem(s, p);
+}
+
+export const allMissing = (s: State): State =>
+  tiles(s).reduce((acc, p) => (itemOf(acc, p.id) ? acc : addItem(acc, p)), s);
+
+/** Everything is at home. What is already in the basket stays there. */
+export const allAtHome = (s: State): State => ({
+  ...s,
+  items: s.items.filter((i) => i.done || !s.products[i.productId]?.usual),
+});
+
+/* ---- Shopping ---- */
+
+export interface Totals { total: number; basket: number; saved: number; unpriced: number }
+
+export function totals(s: State, today: string): Totals {
+  const t: Totals = { total: 0, basket: 0, saved: 0, unpriced: 0 };
+  for (const i of s.items) {
+    const p = getProduct(s, i.productId);
+    const c = p && cost(p, i.qty, today);
+    if (!c) { t.unpriced++; continue; }
+    t.total += c.total;
+    t.saved += c.saved;
+    if (i.done) t.basket += c.total;
+  }
+  return t;
+}
+
+/** Ends the trip: ticked things leave the list and are remembered, the rest stays. */
+export function finish(s: State, today: string): State {
+  const done = s.items.filter((i) => i.done);
+  if (!done.length) return s;
+  const t = totals({ ...s, items: done }, today);
+  const items = done.map((i) => {
+    const p = getProduct(s, i.productId);
+    const paid = p && cost(p, i.qty, today)?.total;
+    return { productId: i.productId, qty: i.qty, ...(paid !== undefined && { paid }) };
+  });
+  return {
+    ...s,
+    items: s.items.filter((i) => !i.done),
+    trips: [...s.trips, { date: today, items, total: t.total, saved: t.saved }].slice(-300),
+  };
+}
+
+export function grouped(s: State): { section: State['sections'][number]; items: Item[] }[] {
+  return s.sections
+    .map((section) => ({ section, items: s.items.filter((i) => !i.done && getProduct(s, i.productId)?.section === section) }))
+    .filter((g) => g.items.length);
+}
+
+/* ---- The list as text ---- */
+
+export function qtyText(p: Pick<Product, 'sold'>, qty: number, lang: State['lang']): string {
+  if (p.sold === 'pcs') return `${qty} ${lang === 'pl' ? 'szt.' : 'pcs'}`;
+  if (qty < 1000) return `${qty} g`;
+  const kg = String(qty / 1000);
+  return `${lang === 'pl' ? kg.replace('.', ',') : kg} kg`;
+}
+
+/** What is still to buy, readable in an SMS and by `parseList`. */
+export function listText(s: State, title: string, sectionName: (id: State['sections'][number]) => string): string {
+  const parts = grouped(s).map(({ section, items }) => {
+    const lines = items.map((i) => {
+      const p = getProduct(s, i.productId)!;
+      const qty = p.sold === 'pcs' && i.qty === 1 ? '' : ' ' + (p.sold === 'pcs' ? `x${i.qty}` : qtyText(p, i.qty, s.lang));
+      return `- ${nameOf(p, s.lang)}${qty}${i.note ? ` (${i.note.replace(/[()\n]/g, ' ').trim()})` : ''}`;
+    });
+    return `${sectionName(section)}:\n${lines.join('\n')}`;
+  });
+  return `${title}:\n\n${parts.join('\n\n')}`;
+}
+
+/** Reads a list from any text: ours, or somebody's "mleko, chleb, 2x masło". */
+export function parseList(text: string): Typed[] {
+  return text
+    .slice(0, 10000)
+    .split(/[\n;]/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.endsWith(':'))
+    // a comma splits items, but not "0,5 kg" and not inside brackets
+    .flatMap((l) => l.split(/,(?!\d)(?![^(]*\))/))
+    .map((l) => l.replace(/^\s*(?:[-–—*•·✓☐☑]|\[[ x]?\]|\d+[.)]\s)\s*/i, '').replace(/[.\s]+$/, '').trim())
+    .filter((l) => /\p{L}/u.test(l))
+    .map(parseTyped)
+    .map((t) => ({ ...t, name: t.name.slice(0, 60) }))
+    .slice(0, 200);
+}
+
+export const importList = (s: State, lines: Typed[]): State =>
+  lines.reduce((acc, { name, ...rest }) => addItem(acc, findOrMake(acc, name), rest), s);
