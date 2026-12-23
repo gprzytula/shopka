@@ -3,9 +3,10 @@ import { placeName, t } from '../i18n';
 import { PLACE_IDS, SECTIONS } from '../lib/catalog';
 import { allAtHome, allMissing, defaultQty, emojiOf, itemOf, nameOf, qtyText, setProduct, tiles, toggleTile } from '../lib/ops';
 import { fitAmount } from '../lib/parse';
+import type { State } from '../types';
 import { back, go, state, update } from '../state';
 import { Hamster } from './Hamster';
-import { QuickAdd } from './QuickAdd';
+import { namesText, QuickAdd } from './QuickAdd';
 import { BackBar, Icon, Round } from './ui';
 
 export function HomeView() {
@@ -64,9 +65,11 @@ export function NewTile() {
   return (
     <main>
       <BackBar title={t('newTileTitle')} />
-      <QuickAdd focus onAdd={(p, typed) => {
-        const qty = (typed.amount && fitAmount(p, typed.amount).qty) ?? defaultQty(p);
-        update((s) => setProduct(s, { ...p, usual: { qty, place: p.usual?.place ?? SECTIONS[p.section].place } }), t('tileAdded', { x: nameOf(p, state.value.lang) }));
+      <QuickAdd focus onAdd={(all) => {
+        update((s) => all.reduce((acc: State, { p, typed }) => {
+          const qty = (typed.amount && fitAmount(p, typed.amount).qty) ?? defaultQty(p);
+          return setProduct(acc, { ...p, usual: { qty, place: p.usual?.place ?? SECTIONS[p.section].place } });
+        }, s), t('tileAdded', { x: namesText(all) }));
         back();
       }} />
     </main>

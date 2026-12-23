@@ -26,11 +26,11 @@
 | | |
 |---|---|
 | 🧀 **W domu** | Butter, milk, water, cheese: one tap on a tile puts it on the list. **Dorzuć wszystko** adds all of them at once. |
-| ✍️ **Quick add** | `mleko 2`, `ser 300 g`, `2x masło`. Suggestions ignore Polish accents. |
+| ✍️ **Quick add** | `mleko 2`, `ser 300 g`, or several at once: `2 mleka, chleb`. It understands Polish endings and asks about typos. |
 | 🛒 **Shop order** | Things are grouped by shop section, in the order you walk. |
 | 🏷️ **Prices** | Normal and on promotion: lower price, from N pieces, 1 + 1, second one cheaper, with an end date. The total and the savings are counted for you. |
 | 📈 **Price history** | Is it really a bargain? Chomik gets stars in his eyes when it is. |
-| 💡 **Shop mode** | Large rows, and the screen stays on. |
+| 💡 **Shop mode** | Large rows, the screen stays on, and a wrong tap is easy to undo. |
 | 💬 **List as text** | Send it by SMS, or paste a list someone sent you. |
 | 🎁 **Backup** | Save everything to a file and load it on another phone. |
 

@@ -1,11 +1,31 @@
-import { useEffect } from 'preact/hooks';
+import { signal } from '@preact/signals';
+import { useEffect, useState } from 'preact/hooks';
 import { money, sectionName, t } from '../i18n';
-import { addItem, finish, getProduct, grouped, nameOf, patchItem, qtyText, totals } from '../lib/ops';
+import { addAll, amountText, finish, getProduct, grouped, nameOf, patchItem, qtyText, totals, type Meant } from '../lib/ops';
 import { back, go, route, state, tab, today, update } from '../state';
 import type { Item } from '../types';
 import { Hamster, type Mood } from './Hamster';
-import { QuickAdd } from './QuickAdd';
+import { namesText, QuickAdd } from './QuickAdd';
 import { BackBar, Icon, LinePrice, promoHint, Round } from './ui';
+
+/**
+ * Shop mode: a tapped row keeps its place (product id → is it shown in the basket) until nothing was
+ * tapped for a moment. So a wrong tap is easy to fix, and rows do not move under the finger.
+ */
+const held = signal<ReadonlyMap<string, boolean>>(new Map());
+const HOLD_MS = 2500;
+let holding: ReturnType<typeof setTimeout> | undefined;
+function release() {
+  clearTimeout(holding);
+  held.value = new Map();
+}
+function hold(item: Item) {
+  clearTimeout(holding);
+  if (!held.value.has(item.productId)) held.value = new Map(held.value).set(item.productId, item.done);
+  holding = setTimeout(release, HOLD_MS);
+}
+
+const addToList = (all: Meant[]) => update((s) => addAll(s, all), t('added', { x: namesText(all) }));
 
 function Row({ item, shop }: { item: Item; shop?: boolean }) {
   const p = getProduct(state.value, item.productId);
@@ -13,20 +33,26 @@ function Row({ item, shop }: { item: Item; shop?: boolean }) {
   const name = nameOf(p, state.value.lang);
   const flip = () => {
     navigator.vibrate?.(15);
-    update((s) => patchItem(s, p.id, { done: !item.done }));
+    if (shop) hold(item);
+    update((s) => patchItem(s, p.id, { done: !item.done }), shop ? t(item.done ? 'unticked' : 'ticked', { x: name }) : undefined);
   };
-  const amount = p.sold === 'pcs' && item.qty === 1 ? '' : qtyText(p, item.qty, state.value.lang);
+  const { lang } = state.value;
+  const amount = shop ? amountText(p, item.qty, lang) : p.sold === 'pcs' && item.qty === 1 ? '' : qtyText(p, item.qty, lang);
   const small = [amount, item.note].filter(Boolean).join(', ');
   const hint = item.done ? undefined : promoHint(p, item.qty);
   const body = (
     <>
-      <span class="name">{name}{small && <small>{small}</small>}{hint && <small class="hint-text">{hint}</small>}</span>
+      <span class="name">
+        <span class="what">{name}</span>
+        {shop ? <>{amount && <> <b class="qty">{amount}</b></>}{item.note && <span class="note">{item.note}</span>}</> : small && <small>{small}</small>}
+        {hint && <small class="hint-text">{hint}</small>}
+      </span>
       <LinePrice p={p} qty={item.qty} />
     </>
   );
   return (
     <li class={'row' + (item.done ? ' done' : '')}>
-      <button type="button" class="check" role="checkbox" aria-checked={item.done} aria-label={name} onClick={flip}>
+      <button type="button" class="check" role="checkbox" aria-checked={item.done} aria-label={shop && small ? `${name}, ${small}` : name} onClick={flip}>
         <span class="box">{item.done && <Icon name="check" size={20} />}</span>
         {shop && body}
       </button>
@@ -37,10 +63,11 @@ function Row({ item, shop }: { item: Item; shop?: boolean }) {
 
 function Lines({ shop }: { shop?: boolean }) {
   const s = state.value;
-  const done = s.items.filter((i) => i.done);
+  const inBasket = (i: Item) => (shop ? held.value.get(i.productId) : undefined) ?? i.done;
+  const done = s.items.filter(inBasket);
   return (
     <>
-      {grouped(s).map(({ section, items }) => (
+      {grouped(s, inBasket).map(({ section, items }) => (
         <section key={section}>
           <h2>{sectionName(section)}</h2>
           <ul class="card">{items.map((i) => <Row key={i.productId} item={i} shop={shop} />)}</ul>
@@ -100,7 +127,7 @@ export function ListView() {
           <Round icon="settings" label={t('settings')} onClick={() => go('settings')} />
         </header>
         <div class="hero"><Hamster mood={mood} cheeks={cheeks} /><div><h1>{title}</h1><p>{text}</p></div></div>
-        <QuickAdd onAdd={(p, typed) => update((s) => addItem(s, p, typed), t('added', { x: nameOf(p, state.value.lang) }))} />
+        <QuickAdd onAdd={addToList} />
         {!m && <button type="button" class="wide" onClick={() => tab('home')}>{t('checkHome')}</button>}
         <Lines />
       </main>
@@ -109,8 +136,10 @@ export function ListView() {
   );
 }
 
-/** Large rows, no way to change anything by accident, and the screen stays on. */
+/** Large rows, nothing that changes the list by accident, and the screen stays on. */
 export function ShopView() {
+  const [adding, setAdding] = useState(false);
+  useEffect(() => release, []);
   useEffect(() => {
     let lock: WakeLockSentinel | undefined;
     let gone = false;
@@ -126,7 +155,13 @@ export function ShopView() {
   return (
     <>
       <main class="with-sum shop">
-        <BackBar title={!m ? t('shopEmpty') : n === m ? t('fullTitle') : t('shopLeft', { n: m - n })}><Hamster mood={mood} cheeks={cheeks} size={64} /></BackBar>
+        <div class="stay">
+          <BackBar title={!m ? t('shopEmpty') : n === m ? t('fullTitle') : t('shopLeft', { n: m - n })}>
+            <Hamster mood={mood} cheeks={cheeks} size={52} />
+            <Round icon={adding ? 'x' : 'plus'} label={t(adding ? 'close' : 'add')} onClick={() => setAdding(!adding)} />
+          </BackBar>
+          {adding && <QuickAdd focus onAdd={(all) => { addToList(all); setAdding(false); }} />}
+        </div>
         <Lines shop />
       </main>
       <Sum shop />

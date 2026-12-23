@@ -1,12 +1,19 @@
 import type { Product } from '../types';
 
 export interface Amount { n: number; unit: 'pcs' | 'g' | 'ml'; raw: string }
-export interface Typed { name: string; amount?: Amount; note?: string }
+export interface Typed {
+  name: string;
+  amount?: Amount;
+  note?: string;
+  /** "7 days": the name, if the number at the start belongs to it */
+  whole?: string;
+}
 
 const NUM = '(\\d+(?:[.,]\\d+)?)';
 const UNITS = '(kg|dag|dkg|g|ml|l|szt|opak|op|pcs)';
 const AFTER = new RegExp(`^(.+?)[\\s,:]+(?:[x×]\\s*)?${NUM}\\s*(?:${UNITS}\\.?|[x×])?$`, 'i');
 const BEFORE = new RegExp(`^${NUM}\\s*(?:[x×]|${UNITS}\\.?)\\s+(.+)$`, 'i');
+const COUNTED = /^(\d{1,2})\s+(\p{L}.*)$/u;
 
 function amount(num: string, unit: string | undefined): Amount | undefined {
   const n = parseFloat(num.replace(',', '.'));
@@ -23,7 +30,7 @@ function amount(num: string, unit: string | undefined): Amount | undefined {
   }
 }
 
-/** "mleko 2", "ser 300 g", "2x masło", "chleb (krojony)" */
+/** "mleko 2", "ser 300 g", "2x masło", "2 mleka", "chleb (krojony)" */
 export function parseTyped(text: string): Typed {
   let s = text.replace(/\s+/g, ' ').trim();
   let note: string | undefined;
@@ -39,6 +46,11 @@ export function parseTyped(text: string): Typed {
   if (before) {
     const a = amount(before[1], before[2]);
     if (a) return base(before[3], a);
+  }
+  const counted = s.match(COUNTED);
+  if (counted) {
+    const a = amount(counted[1], undefined);
+    if (a) return { ...base(counted[2], a), whole: s };
   }
   return base(s);
 }

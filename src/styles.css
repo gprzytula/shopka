@@ -76,8 +76,14 @@ main.with-sum { padding-bottom: calc(var(--bar) + var(--safe) + 104px); }
 .add button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--brand); color: #fff; }
 ::placeholder { color: var(--soft); opacity: 1; }
 .suggest { position: absolute; z-index: 5; top: 60px; left: 0; right: 0; border: 1.5px solid var(--line); box-shadow: 0 10px 26px rgb(0 0 0 / 18%); }
-.suggest button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 0 14px; font-weight: 800; text-align: left; overflow-wrap: anywhere; }
+.suggest { max-height: 60vh; overflow-y: auto; }
+.suggest li button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 0 14px; font-weight: 800; text-align: left; overflow-wrap: anywhere; }
 .suggest li + li, .row + .row { border-top: 1.5px solid var(--bg); }
+
+.suggest li b { flex: none; font-weight: 900; }
+.ask { padding: 14px 14px 4px; }
+.ask p { font-size: 18px; font-weight: 900; }
+.ask .pair > * { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
 /* lines */
 .row { display: flex; align-items: stretch; min-height: 56px; }
@@ -97,7 +103,14 @@ main.with-sum { padding-bottom: calc(var(--bar) + var(--safe) + 104px); }
 .tag { padding: 1px 8px; border-radius: 9px; background: var(--yellow); color: var(--on-yellow); font-weight: 900; }
 .done .tag { background: none; color: inherit; padding: 0; }
 .shop .check { flex: 1; min-width: 0; gap: 14px; min-height: 68px; padding: 8px 14px; text-align: left; }
-.shop .name { font-size: 20px; }
+.shop .check .name { font-size: 20px; }
+.qty { display: inline-block; padding: 0 9px; border-radius: 10px; background: var(--mint); color: var(--on-mint); font-weight: 900; white-space: nowrap; }
+.done .qty { padding: 0; background: none; color: inherit; }
+.note { display: block; font-size: 17px; font-weight: 700; line-height: 1.25; }
+.shop .done .name { text-decoration: none; }
+.shop .done .what { text-decoration: line-through; }
+.page main.shop { padding-bottom: calc(var(--safe) + 182px); } /* the last row can be scrolled above the message */
+.stay { position: sticky; z-index: 5; top: 0; margin: 0 -16px; padding: env(safe-area-inset-top, 0px) 16px 0; background: var(--bg); }
 .shop .box { width: 34px; height: 34px; }
 
 /* total */
@@ -166,6 +179,7 @@ main.with-sum { padding-bottom: calc(var(--bar) + var(--safe) + 104px); }
 /* message with undo */
 .toasts { position: fixed; z-index: 9; left: 12px; right: 12px; bottom: calc(var(--bar) + var(--safe) + 88px); display: grid; gap: 8px; justify-items: center; pointer-events: none; }
 .page .toasts { bottom: calc(var(--safe) + 92px); }
+.page:has(.shop) .toasts { bottom: calc(var(--safe) + 118px); } /* here it comes after each tick, so it must not cover the total */
 .toast { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 18px; border-radius: 24px; background: #21382e; color: #fff; box-shadow: 0 6px 20px rgb(0 0 0 / 30%); pointer-events: auto; animation: rise .2s; }
 .toast button { min-height: 48px; padding: 0 6px 0 12px; font-weight: 900; color: var(--yellow); }
 

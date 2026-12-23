@@ -18,6 +18,9 @@ describe('typing', () => {
     expect(parseTyped('500 g pomidorów')).toMatchObject({ name: 'pomidorów', amount: { n: 500 } });
     expect(parseTyped('chleb (krojony)')).toEqual({ name: 'chleb', note: 'krojony' });
   });
+  it('takes a number in front as the amount, but remembers the whole name', () => {
+    expect(parseTyped('2 mleka')).toMatchObject({ name: 'mleka', amount: { n: 2, unit: 'pcs' }, whole: '2 mleka' });
+  });
   it('leaves names with numbers alone', () => {
     for (const t of ['mleko 3,2%', 'mleko 3,2', '7up', 'śmietana 18%']) expect(parseTyped(t)).toEqual({ name: t });
   });
@@ -52,6 +55,51 @@ describe('products', () => {
   });
 });
 
+describe('natural typing', () => {
+  const meant = (text: string, s = S()) => o.resolve(s, parseTyped(text));
+  it('knows other endings', () => {
+    for (const [text, id] of Object.entries({
+      '2 mleka': 'milk', '3 masła': 'butter', '2 chleby': 'bread', '6 bułek': 'rolls', '10 jaj': 'eggs', '10 jajek': 'eggs',
+      wody: 'water', '2 soki': 'juice', '0,5 kg cebuli': 'onion', '1 kg pomidorów': 'tomatoes', 'ziemniaków': 'potatoes',
+      '4 jogurty naturalne': 'yogurt', 'papieru toaletowego': 'toilet-paper', 'wody gazowanej': 'sparkling-water',
+      'sera żółtego': 'cheese', '2 serki wiejskie': 'country-cheese', 'mięsa mielonego': 'minced-meat', apple: 'apples',
+    })) {
+      const m = meant(text);
+      expect([m.p.id, m.guess], text).toEqual([id, undefined]);
+    }
+    expect(meant('2 mleka').typed.amount?.n).toBe(2);
+  });
+  it('asks about typos and never decides alone', () => {
+    for (const [text, id] of Object.entries({ mlecko: 'milk', mlkeo: 'milk', chelb: 'bread', 'jogurt natualny': 'yogurt', mak: 'flour' })) {
+      const m = meant(text);
+      expect(m.guess?.id, text).toBe(id);
+      expect(m.p.id, text).toMatch(/^x-/);
+    }
+  });
+  it('leaves different things alone', () => {
+    for (const text of ['soda', 'śmietana 12%', 'mleko 3,2%', 'mleko bez laktozy', 'kakao', 'ryby', 'woda niegazowana', 'grejpfrut']) {
+      const m = meant(text);
+      expect([m.p.id.slice(0, 2), m.guess?.id], text).toEqual(['x-', undefined]);
+    }
+  });
+  it('keeps a product whose name starts with a number', () => {
+    const seven = o.findOrMake(S(), '7 days');
+    const s = o.addItem(S(), seven);
+    expect(meant('7 days', s)).toEqual({ p: seven, typed: { name: '7 days' } });
+    expect(add(S(), o.listText(s, 'L', (id) => id)).items).toEqual(s.items);
+  });
+  it('suggests known things for typos and endings', () => {
+    expect(o.search(S(), 'mlecko')[0].id).toBe('milk');
+    expect(o.search(S(), 'sera').map((p) => p.id)).toContain('cheese');
+    expect(o.search(S(), 'jogutr').map((p) => p.id)).toContain('yogurt');
+    expect(o.search(S(), 'mlecko', 6, false)).toEqual([]);
+  });
+  it('splits a line with commas, keeping amounts', () => {
+    expect(o.parseList('mleko, 2, chleb, ser 0,5 kg, 3 masła,').map((t) => [t.name, t.amount?.n]))
+      .toEqual([['mleko', 2], ['chleb', undefined], ['ser', 500], ['masła', 3]]);
+  });
+});
+
 describe('W domu', () => {
   it('one tap puts a tile on the list and takes it off', () => {
     const s = o.toggleTile(S(), 'water');
@@ -80,6 +128,14 @@ describe('shopping', () => {
     expect(f.items.map((i) => i.productId)).toEqual(['bread', 'bananas']);
     expect(f.trips).toEqual([{ date: D, items: [{ productId: 'butter', qty: 2, paid: 998 }], total: 998, saved: 500 }]);
     expect(o.finish(f, D)).toBe(f);
+  });
+  it('can keep a ticked line in its place', () => {
+    const s = o.patchItem(add(S(), 'mleko, chleb'), 'milk', { done: true });
+    expect(o.grouped(s).map((g) => g.section)).toEqual(['bakery']);
+    expect(o.grouped(s, () => false).map((g) => g.section)).toEqual(['bakery', 'dairy']);
+  });
+  it('writes amounts for the shop', () => {
+    expect([o.amountText({ sold: 'pcs' }, 1, 'pl'), o.amountText({ sold: 'pcs' }, 6, 'pl'), o.amountText({ sold: 'weight' }, 1500, 'pl')]).toEqual(['', '× 6', '1,5 kg']);
   });
   it('starts prices again when the way of selling changes', () => {
     let s = add(S(), 'masło 2');

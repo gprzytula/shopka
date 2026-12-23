@@ -6,7 +6,7 @@ Shopping list PWA for Android phones, made for Polish shops, with a hamster masc
 
 ## Where things stand
 
-The first version is finished and published: Lista, W domu, Ceny, shop mode, list as text, backup, two languages, dark mode, offline. Open work is under "Planned" in DESIGN.md; the next idea is a "Send to Shopka" button in Przepisnik. Delete an item there when it is done.
+The first version is finished and published: Lista, W domu, Ceny, shop mode, list as text, backup, two languages, dark mode, offline. Open work is under "Planned" in DESIGN.md; the next version is 1.3, "Prices with less effort". Delete an item there when it is done.
 
 Decided, do not bring back without asking: no syncing between phones (the list goes as plain text, by SMS), no scraping of Biedronka prices (they are typed by hand), no accounts.
 
@@ -34,7 +34,8 @@ src/
   types.ts        data model
   lib/ops.ts      every change of the state, as pure functions; starter tiles; list as text
   lib/price.ts    promotions, cost, price history
-  lib/parse.ts    "mleko 2", "4,99"
+  lib/parse.ts    "mleko 2", "2 mleka", "4,99"
+  lib/match.ts    other endings and typos: "mleka", "mlecko"
   lib/catalog.ts  known products, sections, starter tiles
   lib/store.ts    load, save, cleaning of saved data and backups
   components/     one file per screen, plus Hamster, QuickAdd, ui

@@ -1,5 +1,6 @@
 import type { Item, Product, State } from '../types';
 import { BY_ID, CATALOG, SECTION_IDS, SECTIONS, STARTER_TILES, STARTER_VERSION } from './catalog';
+import { stem, typoDistance } from './match';
 import { norm, slug } from './norm';
 import { clampQty, fitAmount, parseTyped, type Typed } from './parse';
 import { cost } from './price';
@@ -41,20 +42,40 @@ const namesOf = (p: Product): string[] => {
   return (p.name ? [p.name] : c ? [c.pl, c.en, ...(c.also ?? [])] : []).map(norm);
 };
 
+/** Without the English names of the catalog: Polish endings and typos make no sense there. */
+const polishNamesOf = (p: Product): string[] => {
+  const c = BY_ID.get(p.id);
+  return p.name ? [p.name] : c ? [c.pl, ...(c.also ?? [])] : [];
+};
+
 /** Ours first, then the rest of the catalog. */
 const everything = (s: State): Product[] => [
   ...Object.values(s.products),
   ...CATALOG.filter((c) => !s.products[c.id]).map((c) => fromCatalog(c.id)!),
 ];
 
-export function search(s: State, text: string, limit = 6): Product[] {
+/** For what no name contains: "mleka", "sera", "mlecko", "jogutr". */
+function looseScore(s: State, p: Product, q: string): number {
+  const names = s.lang === 'en' ? namesOf(p) : polishNamesOf(p).map(norm);
+  const root = stem(q);
+  return Math.min(9, ...names.map((n) => {
+    if (stem(n) === root) return 0;
+    const parts = n.split(' ');
+    if (root.split(' ').every((w) => w.length > 2 && parts.some((x) => x.startsWith(w)))) return 1;
+    if (typoDistance(q, n) !== undefined) return 2;
+    return typoDistance(q, parts[0]) !== undefined ? 3 : 9;
+  }));
+}
+
+export function search(s: State, text: string, limit = 6, loose = true): Product[] {
   const q = norm(text);
   if (!q) return [];
   const score = (p: Product) =>
     Math.min(...namesOf(p).map((n) => (n === q ? 0 : n.startsWith(q) ? 1 : n.includes(' ' + q) ? 2 : n.includes(q) ? 3 : 9)));
-  return everything(s)
-    .map((p) => ({ p, k: score(p) }))
-    .filter((x) => x.k < 9)
+  const all = everything(s);
+  const ranked = (by: (p: Product) => number) => all.map((p) => ({ p, k: by(p) })).filter((x) => x.k < 9);
+  const direct = ranked(score);
+  return (direct.length || !loose ? direct : ranked((p) => looseScore(s, p, q)))
     .sort((a, b) => a.k - b.k)
     .slice(0, limit)
     .map((x) => x.p);
@@ -64,6 +85,26 @@ export function search(s: State, text: string, limit = 6): Product[] {
 export function findKnown(s: State, name: string): Product | undefined {
   const q = norm(name);
   return everything(s).find((p) => namesOf(p).includes(q));
+}
+
+/** A product with almost this name. `sure`: only the ending differs ("mleka"); otherwise it may be a typo, so ask. */
+export function findClose(s: State, name: string): { p: Product; sure: boolean } | undefined {
+  const q = norm(name);
+  if (q.length < 3) return undefined;
+  const all = everything(s);
+  const root = stem(q);
+  const plural = (n: string) => q.length > 3 && (n === q + 's' || n + 's' === q);
+  const same = all.filter((p) => polishNamesOf(p).some((n) => stem(n) === root) || namesOf(p).some(plural));
+  // "mak" is not "mąka": a short word without an ending says too little
+  if (same.length) return { p: same[0], sure: same.length === 1 && (root !== q || q.length > 3) };
+  let best: { p: Product; d: number } | undefined;
+  for (const p of all) {
+    for (const n of s.lang === 'en' ? namesOf(p) : polishNamesOf(p)) {
+      const d = typoDistance(q, n);
+      if (d !== undefined && (!best || d < best.d)) best = { p, d };
+    }
+  }
+  return best && { p: best.p, sure: false };
 }
 
 /** The product with exactly this name, or a new one of our own. */
@@ -77,6 +118,18 @@ export function findOrMake(s: State, name: string): Product {
   const first = norm(name).split(' ')[0];
   const like = CATALOG.find((c) => [c.pl, c.en, ...(c.also ?? [])].some((n) => norm(n) === first));
   return { id, name: typed[0].toUpperCase() + typed.slice(1), section: like?.section ?? 'other', sold: like?.sold ?? 'pcs', history: [] };
+}
+
+/** What a typed line means. With `guess`, `p` is a new product, but this known one was probably meant. */
+export interface Meant { p: Product; typed: Typed; guess?: Product }
+
+export function resolve(s: State, typed: Typed): Meant {
+  const { whole, ...rest } = typed;
+  const named = whole && findKnown(s, whole);
+  if (named) return { p: named, typed: { name: whole, ...(typed.note && { note: typed.note }) } };
+  const close = findKnown(s, typed.name) ? undefined : findClose(s, typed.name);
+  if (close?.sure) return { p: close.p, typed: rest };
+  return { p: findOrMake(s, typed.name), typed: rest, ...(close && { guess: close.p }) };
 }
 
 export const setProduct = (s: State, p: Product): State => ({ ...s, products: { ...s.products, [p.id]: p } });
@@ -176,9 +229,10 @@ export function finish(s: State, today: string): State {
   };
 }
 
-export function grouped(s: State): { section: State['sections'][number]; items: Item[] }[] {
+/** What is still to buy, by section. `ticked` can keep a line in its old place for a moment. */
+export function grouped(s: State, ticked = (i: Item) => i.done): { section: State['sections'][number]; items: Item[] }[] {
   return s.sections
-    .map((section) => ({ section, items: s.items.filter((i) => !i.done && getProduct(s, i.productId)?.section === section) }))
+    .map((section) => ({ section, items: s.items.filter((i) => !ticked(i) && getProduct(s, i.productId)?.section === section) }))
     .filter((g) => g.items.length);
 }
 
@@ -191,12 +245,17 @@ export function qtyText(p: Pick<Product, 'sold'>, qty: number, lang: State['lang
   return `${lang === 'pl' ? kg.replace('.', ',') : kg} kg`;
 }
 
+/** The amount next to a name: "× 6", "500 g", nothing for one piece. */
+export const amountText = (p: Pick<Product, 'sold'>, qty: number, lang: State['lang']): string =>
+  p.sold === 'weight' ? qtyText(p, qty, lang) : qty > 1 ? `× ${qty}` : '';
+
 /** What is still to buy, readable in an SMS and by `parseList`. */
 export function listText(s: State, title: string, sectionName: (id: State['sections'][number]) => string): string {
   const parts = grouped(s).map(({ section, items }) => {
     const lines = items.map((i) => {
       const p = getProduct(s, i.productId)!;
-      const qty = p.sold === 'pcs' && i.qty === 1 ? '' : ' ' + (p.sold === 'pcs' ? `x${i.qty}` : qtyText(p, i.qty, s.lang));
+      // "7 days" needs its x1, or it would be read as seven of something
+      const qty = p.sold === 'pcs' && i.qty === 1 && !/^\d+\s/.test(nameOf(p, s.lang)) ? '' : ' ' + (p.sold === 'pcs' ? `x${i.qty}` : qtyText(p, i.qty, s.lang));
       return `- ${nameOf(p, s.lang)}${qty}${i.note ? ` (${i.note.replace(/[()\n]/g, ' ').trim()})` : ''}`;
     });
     return `${sectionName(section)}:\n${lines.join('\n')}`;
@@ -211,14 +270,15 @@ export function parseList(text: string): Typed[] {
     .split(/[\n;]/)
     .map((l) => l.trim())
     .filter((l) => l && !l.endsWith(':'))
-    // a comma splits items, but not "0,5 kg" and not inside brackets
-    .flatMap((l) => l.split(/,(?!\d)(?![^(]*\))/))
-    .map((l) => l.replace(/^\s*(?:[-–—*•·✓☐☑]|\[[ x]?\]|\d+[.)]\s)\s*/i, '').replace(/[.\s]+$/, '').trim())
+    // a comma splits items, but not "0,5 kg", "mleko, 2" and not inside brackets
+    .flatMap((l) => l.split(/,(?!\d)(?!\s*\d+(?:[.,]\d+)?\s*(?:kg|dag|dkg|g|ml|l|szt|opak|op|pcs|x|×)?\.?\s*(?:,|$))(?![^(]*\))/i))
+    .map((l) => l.replace(/^\s*(?:[-–—*•·✓☐☑]|\[[ x]?\]|\d+[.)]\s)\s*/i, '').replace(/[.,\s]+$/, '').trim())
     .filter((l) => /\p{L}/u.test(l))
     .map(parseTyped)
     .map((t) => ({ ...t, name: t.name.slice(0, 60) }))
     .slice(0, 200);
 }
 
-export const importList = (s: State, lines: Typed[]): State =>
-  lines.reduce((acc, { name, ...rest }) => addItem(acc, findOrMake(acc, name), rest), s);
+export const addAll = (s: State, all: Meant[]): State => all.reduce((acc, { p, typed }) => addItem(acc, p, typed), s);
+
+export const importList = (s: State, lines: Typed[]): State => addAll(s, lines.map((l) => resolve(s, l)));

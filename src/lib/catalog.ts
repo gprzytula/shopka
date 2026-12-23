@@ -96,7 +96,7 @@ skyr|Skyr|Skyr|🥣|
 kefir|Kefir|Kefir|🥛|
 cream-18|Śmietana 18%|Soured cream|🥛|
 cream-30|Śmietanka 30%|Whipping cream|🥛|
-eggs|Jajka|Eggs|🥚||jajko,jaja,egg
+eggs|Jajka|Eggs|🥚||jajko,jaja,jaj,egg
 tofu|Tofu|Tofu|🧊|`,
   meat: `
 chicken-breast|Filet z piersi kurczaka|Chicken breast fillet|🍗|kg|pierś z kurczaka,filet z kurczaka,chicken breast
