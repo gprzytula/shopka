@@ -1,7 +1,6 @@
 import { useState } from 'preact/hooks';
 import { money, shortDate, t } from '../i18n';
-import { emojiOf, findOrMake, nameOf, search, setProduct } from '../lib/ops';
-import { norm } from '../lib/norm';
+import { emojiOf, findKnown, findOrMake, nameOf, search, setProduct } from '../lib/ops';
 import { activePromo, lowest } from '../lib/price';
 import { go, state, today, update } from '../state';
 import type { Product, Promo } from '../types';
@@ -40,7 +39,7 @@ export function PricesView() {
   const mine = Object.values(s.products).sort(byName);
   const promos = mine.filter((p) => activePromo(p, today.value));
   const found = q ? search(s, q, 30) : [];
-  const exact = found.some((p) => norm(nameOf(p, s.lang)) === norm(q));
+  const exact = !!findKnown(s, q);
   const best = promos.some((p) => lowest(p, today.value)?.now);
   return (
     <main>

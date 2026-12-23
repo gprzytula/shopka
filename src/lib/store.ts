@@ -1,6 +1,6 @@
 import type { Item, PricePoint, Product, Promo, SectionId, State, Trip } from '../types';
 import { BY_ID, PLACE_IDS, SECTION_IDS } from './catalog';
-import { initialState } from './ops';
+import { addStarterTiles, initialState } from './ops';
 import { clampQty } from './parse';
 
 export const KEY = 'shopka.v1';
@@ -73,12 +73,12 @@ export function clean(x: unknown): State {
       .map((i) => only({ productId: i.productId as string, qty: i.qty as number, paid: price(i.paid) }));
     return [{ date, items: bought, total: int(t.total, 0, 1e9) ?? 0, saved: int(t.saved, 0, 1e9) ?? 0 }];
   });
-  return {
-    v: 1, products, items, trips,
+  return addStarterTiles({
+    v: 1, starter: int(o.starter, 0, 1e6) ?? 1, products, items, trips,
     sections: [...order, ...SECTION_IDS.filter((s) => !order.includes(s))],
     lang: o.lang === 'en' ? 'en' : 'pl',
     theme: o.theme === 'light' || o.theme === 'dark' ? o.theme : 'auto',
-  };
+  });
 }
 
 export function load(): State {

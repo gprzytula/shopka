@@ -61,6 +61,8 @@ export type Theme = 'auto' | 'light' | 'dark';
 
 export interface State {
   v: 1;
+  /** version of the starter tiles this phone already got */
+  starter: number;
   products: Record<string, Product>;
   items: Item[];
   sections: SectionId[];

@@ -35,6 +35,7 @@ describe('products', () => {
   it('catalog is sound', () => {
     expect(BY_ID.size).toBe(CATALOG.length);
     for (const c of CATALOG) expect(c.pl && c.en && c.emoji, c.id).toBeTruthy();
+    for (const c of CATALOG) for (const n of [c.pl, c.en, ...(c.also ?? [])]) expect(o.findOrMake({ ...S(), products: {} }, n).id, n).toBe(c.id);
     const names = CATALOG.map((c) => c.pl.toLowerCase());
     expect(new Set(names).size).toBe(names.length);
   });
@@ -59,12 +60,12 @@ describe('W domu', () => {
   });
   it('everything at once, keeping what is there', () => {
     let s = o.addItem(S(), o.getProduct(S(), 'milk')!, { amount: { n: 5, unit: 'pcs', raw: '5' } });
-    s = add(s, 'banany');
+    s = add(s, 'gruszki');
     s = o.allMissing(s);
     expect(s.items.length).toBe(o.tiles(s).length + 1);
     expect(o.itemOf(s, 'milk')?.qty).toBe(5);
     s = o.patchItem(s, 'milk', { done: true });
-    expect(o.allAtHome(s).items.map((i) => i.productId)).toEqual(['milk', 'bananas']);
+    expect(o.allAtHome(s).items.map((i) => i.productId)).toEqual(['milk', 'pears']);
   });
 });
 
@@ -116,11 +117,34 @@ describe('saved data', () => {
   });
   it('survives nonsense', () => {
     expect(clean(null)).toEqual(S());
-    const s = clean({ v: 1, products: { milk: { sold: 'x', price: -5, history: 'no' }, '<b>': { name: 'a' } }, items: [{ productId: 'nope' }, { productId: 'milk', qty: 'a' }], sections: ['zzz', 'dairy'] });
+    const s = clean({ v: 1, starter: 2, products: { milk: { sold: 'x', price: -5, history: 'no' }, '<b>': { name: 'a' } }, items: [{ productId: 'nope' }, { productId: 'milk', qty: 'a' }], sections: ['zzz', 'dairy'] });
     expect(Object.keys(s.products)).toEqual(['milk']);
     expect(s.items).toEqual([{ productId: 'milk', qty: 1, done: false }]);
     expect(s.sections[0]).toBe('dairy');
     expect(s.sections.length).toBe(12);
+  });
+  it('gives an older phone the new tiles once', () => {
+    const s = S();
+    const { starter: _, ...old } = { ...s, products: {
+      milk: { ...s.products.milk, usual: { qty: 9, place: 'fridge' as const } },
+      tomatoes: { ...s.products.tomatoes, usual: undefined, price: 999 },
+      'x-serek-grani': { id: 'x-serek-grani', name: 'serek grani', section: 'dairy' as const, sold: 'pcs' as const, history: [] },
+    } };
+    const next = clean(JSON.parse(JSON.stringify(old)));
+    expect(next.products.milk.usual?.qty).toBe(9);
+    expect(next.products.butter).toBeUndefined(); // removed by hand earlier
+    expect(next.products.tomatoes).toMatchObject({ price: 999, usual: { qty: 500 } });
+    expect(next.products.grani).toBeUndefined();
+    expect(next.products['x-serek-grani'].usual).toBeTruthy();
+    const { garlic: _g, ...products } = next.products;
+    expect(clean({ ...next, products }).products.garlic).toBeUndefined();
+  });
+  it('knows the household list', () => {
+    const asked = 'czosnek\ncebula\nziemniaki\nogórek szklarniowy\npomidor\npapryka\nmleko\nmajonez wege\nbanany\nplacki do pizzy\nfilet z piersi kurczaka\nlosos wedzony na zimno plastry\nSerek Grani\nTwaróg\nBiały serek ala Amette\njajka\nmąka\npolędwica sopocka\nkukurydza w puszce\nCola Zero\nmusztarda\nWrappy do tortilli\nser żółty\nBuraki gotowane\nJogurt naturalny\nAwokado';
+    const ids = o.parseList(asked).map((l) => o.findOrMake(S(), l.name));
+    expect(new Set(ids.map((p) => p.id)).size).toBe(26);
+    for (const p of ids) expect(p.usual, p.id).toBeTruthy();
+    expect(o.tiles(S()).length).toBe(35);
   });
   it('recognises a backup', () => {
     expect(readBackup('{}')).toBeUndefined();

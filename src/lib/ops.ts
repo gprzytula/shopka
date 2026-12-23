@@ -1,5 +1,5 @@
 import type { Item, Product, State } from '../types';
-import { BY_ID, CATALOG, SECTION_IDS, SECTIONS, STARTER_TILES } from './catalog';
+import { BY_ID, CATALOG, SECTION_IDS, SECTIONS, STARTER_TILES, STARTER_VERSION } from './catalog';
 import { norm, slug } from './norm';
 import { clampQty, fitAmount, parseTyped, type Typed } from './parse';
 import { cost } from './price';
@@ -11,14 +11,23 @@ export function fromCatalog(id: string): Product | undefined {
   return c && { id, section: c.section, sold: c.sold, ...(c.pack && { pack: c.pack }), history: [] };
 }
 
-export function initialState(): State {
-  const products: State['products'] = {};
-  for (const [id, qty] of Object.entries(STARTER_TILES)) {
-    const p = fromCatalog(id)!;
-    products[id] = { ...p, usual: { qty, place: SECTIONS[p.section].place } };
+/** Gives this phone the starter tiles it has not had yet. */
+export function addStarterTiles(s: State): State {
+  const products = { ...s.products };
+  for (const { id, qty, since, place } of STARTER_TILES) {
+    if (since <= s.starter) continue;
+    const c = BY_ID.get(id)!;
+    const names = [c.pl, c.en, ...(c.also ?? [])].map(norm);
+    // one written by hand before the catalog had it is used instead of making a second one
+    const p = products[id] ?? Object.values(products).find((x) => x.name && names.includes(norm(x.name))) ?? fromCatalog(id)!;
+    if (p.usual) continue;
+    products[p.id] = { ...p, usual: { qty: p.sold === c.sold ? qty : defaultQty(p), place: place ?? SECTIONS[p.section].place } };
   }
-  return { v: 1, products, items: [], sections: [...SECTION_IDS], trips: [], lang: 'pl', theme: 'auto' };
+  return { ...s, products, starter: STARTER_VERSION };
 }
+
+export const initialState = (): State =>
+  addStarterTiles({ v: 1, starter: 0, products: {}, items: [], sections: [...SECTION_IDS], trips: [], lang: 'pl', theme: 'auto' });
 
 export const getProduct = (s: State, id: string): Product | undefined => s.products[id] ?? fromCatalog(id);
 
@@ -29,7 +38,7 @@ export const emojiOf = (p: Product): string => BY_ID.get(p.id)?.emoji ?? SECTION
 
 const namesOf = (p: Product): string[] => {
   const c = BY_ID.get(p.id);
-  return (p.name ? [p.name] : c ? [c.pl, c.en] : []).map(norm);
+  return (p.name ? [p.name] : c ? [c.pl, c.en, ...(c.also ?? [])] : []).map(norm);
 };
 
 /** Ours first, then the rest of the catalog. */
@@ -51,17 +60,22 @@ export function search(s: State, text: string, limit = 6): Product[] {
     .map((x) => x.p);
 }
 
+/** The product with exactly this name. */
+export function findKnown(s: State, name: string): Product | undefined {
+  const q = norm(name);
+  return everything(s).find((p) => namesOf(p).includes(q));
+}
+
 /** The product with exactly this name, or a new one of our own. */
 export function findOrMake(s: State, name: string): Product {
-  const q = norm(name);
-  const known = everything(s).find((p) => namesOf(p).includes(q));
+  const known = findKnown(s, name);
   if (known) return known;
   const typed = name.trim().slice(0, 60);
   const id = 'x-' + (slug(name) || [...name].map((c) => c.codePointAt(0)!.toString(36)).join(''));
   if (s.products[id]) return s.products[id];
   // "Mleko bez laktozy" most likely stands next to "Mleko"
-  const first = q.split(' ')[0];
-  const like = CATALOG.find((c) => norm(c.pl) === first || norm(c.en) === first);
+  const first = norm(name).split(' ')[0];
+  const like = CATALOG.find((c) => [c.pl, c.en, ...(c.also ?? [])].some((n) => norm(n) === first));
   return { id, name: typed[0].toUpperCase() + typed.slice(1), section: like?.section ?? 'other', sold: like?.sold ?? 'pcs', history: [] };
 }
 

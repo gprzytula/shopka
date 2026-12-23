@@ -5,6 +5,8 @@ export interface CatalogEntry {
   pl: string;
   en: string;
   emoji: string;
+  /** other ways to write it: singular, old names */
+  also?: string[];
   section: SectionId;
   sold: Sold;
   pack?: { qty: number; unit: 'g' | 'ml' };
@@ -27,23 +29,24 @@ export const SECTIONS: Record<SectionId, { emoji: string; place: PlaceId }> = {
 export const SECTION_IDS = Object.keys(SECTIONS) as SectionId[];
 export const PLACE_IDS: PlaceId[] = ['fridge', 'cupboard', 'freezer', 'clean'];
 
-// id | Polish | English | emoji | kg = sold by weight, or the size of one pack, or nothing
+// id | Polish | English | emoji | kg = sold by weight, or the size of one pack, or nothing | other names
 const RAW: Partial<Record<SectionId, string>> = {
   produce: `
-tomatoes|Pomidory|Tomatoes|🍅|kg
+tomatoes|Pomidory|Tomatoes|🍅|kg|pomidor,tomato
 cherry-tomatoes|Pomidorki koktajlowe|Cherry tomatoes|🍅|250 g
-cucumber|Ogórek|Cucumber|🥒|
+cucumber|Ogórek szklarniowy|Cucumber|🥒||ogórek,ogórki
 pickling-cucumbers|Ogórki gruntowe|Small cucumbers|🥒|kg
-potatoes|Ziemniaki|Potatoes|🥔|kg
+potatoes|Ziemniaki|Potatoes|🥔|kg|ziemniak
 carrots|Marchew|Carrots|🥕|kg
 parsley-root|Pietruszka korzeń|Parsley root|🥕|kg
 celeriac|Seler|Celeriac|🥔|kg
-onion|Cebula|Onions|🧅|kg
+onion|Cebula|Onions|🧅|kg|cebule,onion
 spring-onion|Szczypiorek|Spring onions|🌱|
 garlic|Czosnek|Garlic|🧄|
-pepper|Papryka|Peppers|🫑|kg
+pepper|Papryka|Peppers|🫑|kg|papryki,pepper
 courgette|Cukinia|Courgette|🥒|kg
 broccoli|Brokuł|Broccoli|🥦|
+cooked-beetroot|Buraki gotowane|Cooked beetroot|🥗||buraki,burak
 cauliflower|Kalafior|Cauliflower|🥦|
 cabbage|Kapusta|Cabbage|🥬|
 napa-cabbage|Kapusta pekińska|Napa cabbage|🥬|
@@ -53,9 +56,9 @@ mushrooms|Pieczarki|Mushrooms|🍄|500 g
 parsley|Natka pietruszki|Parsley|🌿|
 dill|Koperek|Dill|🌿|
 ginger|Imbir|Ginger|🫚|kg
-avocado|Awokado|Avocado|🥑|
+avocado|Awokado|Avocado|🥑||avocados
 apples|Jabłka|Apples|🍎|kg
-bananas|Banany|Bananas|🍌|kg
+bananas|Banany|Bananas|🍌|kg|banan,banana
 oranges|Pomarańcze|Oranges|🍊|kg
 mandarins|Mandarynki|Mandarins|🍊|kg
 lemon|Cytryna|Lemons|🍋|kg
@@ -70,7 +73,8 @@ rolls|Bułki|Bread rolls|🥯|
 kajzerka|Kajzerki|Kaiser rolls|🥯|
 baguette|Bagietka|Baguette|🥖|
 toast-bread|Chleb tostowy|Toast bread|🍞|500 g
-tortilla|Tortilla|Tortillas|🫓|
+tortilla|Wrapy do tortilli|Tortilla wraps|🫓||tortilla,tortille,tortillas,wrapy,wrappy,wraps,wrappy do tortilli
+pizza-bases|Placki do pizzy|Pizza bases|🍕||placek do pizzy,spód do pizzy,spody do pizzy
 croissant|Croissant|Croissants|🥐|
 donut|Pączki|Doughnuts|🍩|`,
   dairy: `
@@ -80,6 +84,8 @@ cheese|Ser żółty|Cheese|🧀|
 cheese-block|Ser w kawałku|Block of cheese|🧀|kg
 cottage-cheese|Twaróg|Curd cheese|🧀|250 g
 country-cheese|Serek wiejski|Cottage cheese|🥣|200 g
+grani|Serek Grani|Grani cheese|🥣||grani
+almette|Serek à la Almette|Almette-style soft cheese|🧀||almette,serek almette,biały serek ala almette,biały serek ala amette
 cream-cheese|Serek śmietankowy|Cream cheese|🧀|
 mozzarella|Mozzarella|Mozzarella|🧀|125 g
 feta|Ser feta|Feta|🧀|
@@ -90,22 +96,23 @@ skyr|Skyr|Skyr|🥣|
 kefir|Kefir|Kefir|🥛|
 cream-18|Śmietana 18%|Soured cream|🥛|
 cream-30|Śmietanka 30%|Whipping cream|🥛|
-eggs|Jajka|Eggs|🥚|
+eggs|Jajka|Eggs|🥚||jajko,jaja,egg
 tofu|Tofu|Tofu|🧊|`,
   meat: `
-chicken-breast|Pierś z kurczaka|Chicken breast|🍗|kg
+chicken-breast|Filet z piersi kurczaka|Chicken breast fillet|🍗|kg|pierś z kurczaka,filet z kurczaka,chicken breast
 chicken-thighs|Udka z kurczaka|Chicken thighs|🍗|kg
 minced-meat|Mięso mielone|Minced meat|🥩|
 pork-loin|Schab|Pork loin|🥩|kg
 pork-neck|Karkówka|Pork neck|🥩|kg
 beef|Wołowina|Beef|🥩|kg
+sopocka|Polędwica sopocka|Sopocka pork loin|🥓||sopocka
 ham|Szynka|Ham|🥓|
 bacon|Boczek|Bacon|🥓|
 sausage|Kiełbasa|Sausage|🌭|
 frankfurters|Parówki|Frankfurters|🌭|
 kabanosy|Kabanosy|Kabanos sausages|🌭|
 salmon|Łosoś|Salmon|🐟|kg
-smoked-salmon|Łosoś wędzony|Smoked salmon|🐟|
+smoked-salmon|Łosoś wędzony na zimno|Cold-smoked salmon|🐟||łosoś wędzony,łosoś wędzony na zimno plastry,smoked salmon
 herring|Śledzie|Herring|🐟|
 shrimp|Krewetki|Prawns|🦐|`,
   frozen: `
@@ -128,7 +135,7 @@ cereal|Płatki śniadaniowe|Breakfast cereal|🥣|
 oil|Olej|Oil|🌻|1000 ml
 olive-oil|Oliwa z oliwek|Olive oil|🫒|
 canned-tomatoes|Pomidory w puszce|Tinned tomatoes|🥫|400 g
-sweetcorn|Kukurydza|Sweetcorn|🌽|
+sweetcorn|Kukurydza w puszce|Tinned sweetcorn|🌽||kukurydza,sweetcorn
 beans|Fasola|Beans|🫘|
 chickpeas|Ciecierzyca|Chickpeas|🫘|
 tuna|Tuńczyk|Tuna|🐟|
@@ -138,6 +145,7 @@ stock-cubes|Kostki rosołowe|Stock cubes|🍲|`,
   sauces: `
 ketchup|Ketchup|Ketchup|🍅|
 mayonnaise|Majonez|Mayonnaise|🥚|
+vegan-mayo|Majonez wege|Vegan mayo|🌱||majonez wegański,wege majonez
 mustard|Musztarda|Mustard|🌭|
 soy-sauce|Sos sojowy|Soy sauce|🥢|
 tomato-paste|Koncentrat pomidorowy|Tomato paste|🍅|
@@ -160,6 +168,7 @@ water|Woda|Water|💧|1500 ml
 sparkling-water|Woda gazowana|Sparkling water|💧|1500 ml
 juice|Sok|Juice|🧃|1000 ml
 cola|Cola|Cola|🥤|
+cola-zero|Cola Zero|Cola Zero|🥤||coca-cola zero,coca cola zero
 coffee|Kawa|Coffee|☕|
 tea|Herbata|Tea|🍵|
 beer|Piwo|Beer|🍺|500 ml
@@ -191,12 +200,13 @@ pads|Podpaski|Sanitary pads|🌸|`,
 
 export const CATALOG: CatalogEntry[] = Object.entries(RAW).flatMap(([section, text]) =>
   text.trim().split('\n').map((line) => {
-    const [id, pl, en, emoji, size] = line.split('|');
+    const [id, pl, en, emoji, size, also] = line.split('|');
     const pack = size.match(/^(\d+) (g|ml)$/);
     return {
       id, pl, en, emoji,
       section: section as SectionId,
       sold: size === 'kg' ? 'weight' : 'pcs',
+      ...(also && { also: also.split(',') }),
       ...(pack && { pack: { qty: +pack[1], unit: pack[2] as 'g' | 'ml' } }),
     };
   }),
@@ -204,9 +214,21 @@ export const CATALOG: CatalogEntry[] = Object.entries(RAW).flatMap(([section, te
 
 export const BY_ID = new Map(CATALOG.map((c) => [c.id, c]));
 
-/** Tiles in "W domu" on a new phone: id → usual amount. */
-export const STARTER_TILES: Record<string, number> = {
-  butter: 1, milk: 2, cheese: 1, eggs: 1, yogurt: 2, ham: 1,
-  bread: 1, water: 6, coffee: 1, pasta: 1, rice: 1,
-  'toilet-paper': 1, 'dish-soap': 1,
-};
+/**
+ * Tiles in "W domu" on a new phone. `since` is the version of this list that added a tile:
+ * phones with an older one get it at the next start, once, so a removed tile stays removed.
+ */
+export const STARTER_VERSION = 2;
+export const STARTER_TILES: { id: string; qty: number; since: number; place?: PlaceId }[] = [
+  ...Object.entries({
+    butter: 1, milk: 2, cheese: 1, eggs: 1, yogurt: 2, ham: 1, bread: 1, water: 6, coffee: 1, pasta: 1, rice: 1,
+    'toilet-paper': 1, 'dish-soap': 1,
+  }).map(([id, qty]) => ({ id, qty, since: 1 })),
+  ...Object.entries({
+    'cottage-cheese': 1, grani: 1, almette: 1, 'chicken-breast': 500, 'smoked-salmon': 1, sopocka: 1,
+    cucumber: 1, tomatoes: 500, pepper: 500, 'cooked-beetroot': 1, avocado: 1, 'vegan-mayo': 1, mustard: 1,
+  }).map(([id, qty]) => ({ id, qty, since: 2, place: 'fridge' as const })),
+  ...Object.entries({
+    garlic: 1, onion: 500, potatoes: 1500, bananas: 1000, tortilla: 1, 'pizza-bases': 1, flour: 1, sweetcorn: 1, 'cola-zero': 1,
+  }).map(([id, qty]) => ({ id, qty, since: 2, place: 'cupboard' as const })),
+];

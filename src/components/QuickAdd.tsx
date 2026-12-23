@@ -1,7 +1,6 @@
 import { useState } from 'preact/hooks';
 import { t } from '../i18n';
-import { norm } from '../lib/norm';
-import { emojiOf, findOrMake, nameOf, search } from '../lib/ops';
+import { emojiOf, findKnown, findOrMake, nameOf, search } from '../lib/ops';
 import { parseTyped, type Typed } from '../lib/parse';
 import { state } from '../state';
 import type { Product } from '../types';
@@ -13,7 +12,7 @@ export function QuickAdd({ onAdd, focus }: { onAdd: (p: Product, typed: Typed) =
   const s = state.value;
   const typed = parseTyped(text);
   const found = search(s, typed.name);
-  const exact = found.some((p) => norm(nameOf(p, s.lang)) === norm(typed.name));
+  const exact = !!findKnown(s, typed.name);
   const usable = /[\p{L}\p{N}]/u.test(typed.name);
 
   const add = (p: Product) => { onAdd(p, typed); setText(''); };

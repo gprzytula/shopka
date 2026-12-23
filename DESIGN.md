@@ -60,6 +60,7 @@ Butter, milk, water, cheese... each is a tile:
 - **"Dorzuć wszystko"** puts all usual things on the list in one tap. Then tap away what is still at home. "Wszystko jest" does the opposite. Both can be undone.
 - Each tile has its usual amount (milk × 6, butter × 2), so the list gets the right number.
 - Tiles are grouped by place: fridge, cupboard, freezer, bathroom and cleaning.
+- A new phone starts with 35 tiles (`STARTER_TILES`). When the list grows, phones already in use get only the added tiles, once; a tile removed by hand stays removed.
 - After "Koniec zakupów" the bought tiles turn green by themselves.
 - A tile is added with the button at the bottom, or by turning on "Kupujemy stale" on any product. "Zmień" opens a tile to change its amount or place.
 
