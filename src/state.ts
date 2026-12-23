@@ -50,16 +50,30 @@ export const editProduct = (id: string, fn: (p: Product) => Product, text?: stri
 // The app open twice (tab and installed): follow the other one instead of writing over it.
 addEventListener('storage', (e) => {
   if (e.key === KEY) { state.value = load(); toast.value = null; }
+  if (e.key === INBOX) readInbox();
 });
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) today.value = isoDay();
+  if (document.hidden) return;
+  today.value = isoDay();
+  readInbox();
 });
 
-/* ---- Where we are: #/list #/home #/prices #/shop #/settings #/text #/missing #/p/<id> ---- */
+/* ---- Przepisnik lives on the same address and leaves its shopping list here, as plain text ---- */
+
+const INBOX = 'shopka.inbox';
+export const inbox = signal('');
+function readInbox() { inbox.value = localStorage.getItem(INBOX) ?? ''; }
+export function clearInbox() {
+  localStorage.removeItem(INBOX);
+  inbox.value = '';
+}
+readInbox();
+
+/* ---- Where we are: #/list #/home #/prices #/shop #/settings #/text #/missing #/trips #/inbox #/p/<id> ---- */
 
 const read = () => location.hash.replace(/^#\/?/, '') || 'list';
 export const route = signal(read());
-const sync = () => { route.value = read(); };
+const sync = () => { route.value = read(); if (route.value === 'inbox') readInbox(); };
 addEventListener('popstate', sync);
 addEventListener('hashchange', sync);
 

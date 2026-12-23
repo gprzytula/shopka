@@ -22,13 +22,25 @@ const T = {
 
   emptyTitle: ['Nic nie brakuje', 'Nothing is missing'],
   emptyText: ['Chomik śpi. Dopisz coś albo sprawdź, co jest w domu.', 'The hamster is asleep. Add something, or check what is at home.'],
+  firstTitle: ['Zacznij od sprawdzenia, co jest w domu', 'Start by checking what is at home'],
+  firstText: ['Czego brakuje, trafi na listę.', 'What is missing goes on the list.'],
   checkHome: ['Sprawdź, co jest w domu', 'Check what is at home'],
   hungryTitle: ['Do kupienia: {n}', 'To buy: {n}'],
-  hungryText: ['Chomik głodny, koszyk pusty', 'Hungry hamster, empty basket'],
-  chewTitle: ['Mniam, {n}\u00a0z\u00a0{m} w koszyku', 'Yum, {n} of {m} in the basket'],
-  chewText: ['Policzki już się pełnią', 'The cheeks are filling up'],
+  chewTitle: ['W koszyku {n}\u00a0z\u00a0{m}', '{n}\u00a0of\u00a0{m} in the basket'],
   fullTitle: ['Wszystko kupione!', 'Got everything!'],
-  fullText: ['Policzki pełne, idziemy do domu', 'Cheeks full, time to go home'],
+  closedToday: ['Dziś sklepy zamknięte. Otworzą się {x}.', 'Shops are closed today. They open on {x}.'],
+  closedSunday: ['Jutro niedziela niehandlowa, kup dziś', 'Shops are closed tomorrow (Sunday), buy today'],
+  closedDay: ['Jutro sklepy zamknięte, kup dziś', 'Shops are closed tomorrow, buy today'],
+  closedLong: ['Od jutra do {x} sklepy zamknięte, kup dziś', 'Shops are closed from tomorrow until {x}, buy today'],
+  closedEarly: ['Dziś otwarte tylko do 14:00.', 'Open only until 14:00 today.'],
+  runningOut: ['Kończy się?', 'Running out?'],
+  inboxCard: ['Lista z Przepisnika czeka ({n})', 'A list from Przepisnik is waiting ({n})'],
+  look: ['Zobacz', 'Look'],
+  inboxTitle: ['Lista z Przepisnika', 'List from Przepisnik'],
+  inboxText: ['Usuń to, co masz już w domu. Większe ilości z naszej listy zostaną.', 'Remove what you already have. Larger amounts on our list stay.'],
+  inboxEmpty: ['Nic tu nie czeka. Listę wysyła się z Przepisnika.', 'Nothing is waiting here. The list is sent from Przepisnik.'],
+  skip: ['Pomiń listę', 'Skip the list'],
+  drop: ['Pomiń: {x}', 'Leave out: {x}'],
   basket: ['W koszyku', 'In the basket'],
   saving: ['oszczędzasz {x}', 'you save {x}'],
   inBasket: ['w koszyku {x}', 'in the basket {x}'],
@@ -86,6 +98,11 @@ const T = {
   searchPrices: ['Szukaj produktu', 'Find a product'],
   pricesTitle: ['Ile to kosztuje?', 'What does it cost?'],
   pricesText: ['Wpisz cenę, a chomik ją zapamięta', 'Type a price and the hamster remembers it'],
+  trips: ['Zakupy i wydatki', 'Trips and spending'],
+  tripsEmpty: ['Tu pojawią się zakupy zakończone przyciskiem „Koniec zakupów”.', 'Trips ended with “Done shopping” will appear here.'],
+  things: ['Rzeczy: {n}', 'Things: {n}'],
+  removeTrip: ['Usuń te zakupy', 'Remove this trip'],
+  tripRemoved: ['Usunięto zakupy', 'Trip removed'],
   onPromo: ['Promocje', 'Promotions'],
   products: ['Produkty', 'Products'],
   noPrice: ['bez ceny', 'no price'],
@@ -125,6 +142,7 @@ const T = {
   usualQty: ['Zwykle', 'Usually'],
   place: ['Miejsce', 'Place'],
   details: ['Produkt', 'Product'],
+  moreSettings: ['Więcej ustawień', 'More settings'],
   name: ['Nazwa', 'Name'],
   section: ['Dział w sklepie', 'Shop section'],
   sold: ['Sprzedawany', 'Sold'],
@@ -144,6 +162,9 @@ const T = {
   tAuto: ['jak telefon', 'like the phone'],
   tLight: ['jasny', 'light'],
   tDark: ['ciemny', 'dark'],
+  textSize: ['Tekst', 'Text'],
+  textNormal: ['zwykły', 'normal'],
+  textLarge: ['większy', 'larger'],
   order: ['Kolejność działów', 'Order of sections'],
   orderHint: ['Ustaw tak, jak chodzisz po sklepie.', 'Set it the way you walk through the shop.'],
   up: ['{x}: wyżej', '{x}: up'],
@@ -153,6 +174,10 @@ const T = {
   saveFile: ['Zapisz do pliku', 'Save to a file'],
   loadFile: ['Wczytaj z pliku', 'Load from a file'],
   loadNote: ['Wczytanie zastępuje to, co jest w aplikacji.', 'Loading replaces what is in the app.'],
+  backupLast: ['Ostatnia kopia: {x}.', 'Last backup: {x}.'],
+  backupNever: ['Nie ma jeszcze żadnej kopii.', 'There is no backup yet.'],
+  backupWhy: ['Bez niej wszystko zniknie razem z telefonem.', 'Without one, everything is lost with the phone.'],
+  later: ['Później', 'Later'],
   loaded: ['Wczytano kopię', 'Backup loaded'],
   badFile: ['To nie jest kopia z Shopki', 'This is not a Shopka backup'],
   saveFailed: ['Telefon nie zapisał zmian. Zrób kopię do pliku.', 'The phone did not save the changes. Save a backup file.'],
@@ -193,6 +218,10 @@ export function money(grosze: number): string {
   const s = (grosze / 100).toFixed(2);
   return `${state.value.lang === 'en' ? s : s.replace('.', ',')}\u00a0zł`;
 }
+
+/** "2026-12" → "grudzień 2026" */
+export const monthName = (month: string): string =>
+  new Intl.DateTimeFormat(state.value.lang === 'en' ? 'en-GB' : 'pl-PL', { month: 'long', year: 'numeric' }).format(new Date(+month.slice(0, 4), +month.slice(5) - 1, 1));
 
 export function shortDate(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);

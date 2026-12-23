@@ -1,7 +1,8 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
-import { parsePrice } from '../lib/parse';
+import { qtyText } from '../lib/ops';
+import { clampQty, parsePrice } from '../lib/parse';
 import { activePromo, cost, endsSoon, missingForPromo } from '../lib/price';
 import { back, state, today } from '../state';
 import { money } from '../i18n';
@@ -16,6 +17,8 @@ const PATHS = {
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',
   text: 'M5 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-7l-5 4v-4H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 8h8M8 12h5',
+  basket: 'M4 10h16l-1.500 9.500h-13zM8.500 10l3-6M15.500 10l-3-6',
+  basketFull: 'M4 10h16l-1.500 9.500h-13zM8.500 10l3-6M15.500 10l-3-6M9.500 14.500l2 2 3.500-3.500',
   check: 'M5 12.500l4.500 4.500L19 7.500',
   up: 'M6 15l6-6 6 6',
   down: 'M6 9l6 6 6-6',
@@ -30,6 +33,19 @@ export const Icon = ({ name, size = 24 }: { name: keyof typeof PATHS; size?: num
 export const Round = ({ icon, label, onClick, disabled }: { icon: keyof typeof PATHS; label: string; onClick: () => void; disabled?: boolean }) => (
   <button type="button" class="round" aria-label={label} title={label} onClick={onClick} disabled={disabled}><Icon name={icon} /></button>
 );
+
+/** − amount +. `of` names the product where there are many of these; there one piece is just "1". */
+export function Stepper({ p, qty, onQty, of }: { p: Product; qty: number; onQty: (n: number) => void; of?: string }) {
+  const step = p.sold === 'weight' ? 100 : 1;
+  const label = (key: 'less' | 'more') => (of ? `${of}: ${t(key).toLowerCase()}` : t(key));
+  return (
+    <span class="stepper">
+      <Round icon="minus" label={label('less')} disabled={qty <= step} onClick={() => onQty(clampQty(p.sold, Math.max(step, qty - step)))} />
+      <b aria-live="polite">{of && p.sold === 'pcs' ? qty : qtyText(p, qty, state.value.lang)}</b>
+      <Round icon="plus" label={label('more')} onClick={() => onQty(clampQty(p.sold, qty + step))} />
+    </span>
+  );
+}
 
 export const BackBar = ({ title, children }: { title: string; children?: ComponentChildren }) => (
   <header class="top"><Round icon="back" label={t('back')} onClick={back} /><h1>{title}</h1>{children}</header>

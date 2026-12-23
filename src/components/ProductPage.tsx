@@ -1,24 +1,12 @@
 import { money, placeName, sectionName, shortDate, t } from '../i18n';
 import { PLACE_IDS, SECTION_IDS, SECTIONS } from '../lib/catalog';
-import { addItem, defaultQty, emojiOf, forgetProduct, getProduct, itemOf, nameOf, patchItem, qtyText, removeItem, setSold } from '../lib/ops';
-import { clampQty, parsePrice } from '../lib/parse';
+import { addItem, defaultQty, emojiOf, forgetProduct, getProduct, itemOf, nameOf, patchItem, removeItem, setSold } from '../lib/ops';
+import { parsePrice } from '../lib/parse';
 import { activePromo, hasHistory, lowest, perUnit, promoUnitPrice, remember, setPrice } from '../lib/price';
 import { back, editProduct, state, today, update } from '../state';
 import type { PricePoint, Product, Promo, PromoKind, SectionId } from '../types';
 import { Hamster } from './Hamster';
-import { BackBar, Choice, endsHint, Field, LinePrice, PriceField, promoHint, Round, showPrice, Switch, wholeNumber } from './ui';
-
-function Stepper({ p, qty, onQty }: { p: Product; qty: number; onQty: (n: number) => void }) {
-  const step = p.sold === 'weight' ? 100 : 1;
-  const min = p.sold === 'weight' ? 100 : 1;
-  return (
-    <span class="stepper">
-      <Round icon="minus" label={t('less')} disabled={qty <= min} onClick={() => onQty(clampQty(p.sold, Math.max(min, qty - step)))} />
-      <b aria-live="polite">{qtyText(p, qty, state.value.lang)}</b>
-      <Round icon="plus" label={t('more')} onClick={() => onQty(clampQty(p.sold, qty + step))} />
-    </span>
-  );
-}
+import { BackBar, Choice, endsHint, Field, Icon, LinePrice, PriceField, promoHint, showPrice, Stepper, Switch, wholeNumber } from './ui';
 
 function OnList({ p }: { p: Product }) {
   const item = itemOf(state.value, p.id);
@@ -129,27 +117,34 @@ function History({ p }: { p: Product }) {
   );
 }
 
-function Details({ p }: { p: Product }) {
+function Usual({ p }: { p: Product }) {
   return (
-    <>
-      <section>
-        <h2>{t('home')}</h2>
-        <div class="card">
-          <Switch label={t('usual')} hint={t('usualHint')} on={!!p.usual} onChange={(on) => editProduct(p.id, (q) => {
-            const { usual: _, ...rest } = q;
-            return on ? { ...rest, usual: { qty: itemOf(state.value, q.id)?.qty ?? defaultQty(q), place: SECTIONS[q.section].place } } : rest;
-          })} />
-          {p.usual && (
-            <>
-              <div class="field"><span class="grow">{t('usualQty')}</span><Stepper p={p} qty={p.usual.qty} onQty={(qty) => editProduct(p.id, (q) => ({ ...q, usual: { ...q.usual!, qty } }))} /></div>
-              <label class="field"><span class="grow">{t('place')}</span>
-                <select value={p.usual.place} onChange={(e) => { const place = PLACE_IDS.find((x) => x === e.currentTarget.value)!; editProduct(p.id, (q) => ({ ...q, usual: { ...q.usual!, place } })); }}>
-                  {PLACE_IDS.map((x) => <option key={x} value={x}>{placeName(x)}</option>)}
-                </select></label>
-            </>
-          )}
-        </div>
-      </section>
+    <section>
+      <h2>{t('home')}</h2>
+      <div class="card">
+        <Switch label={t('usual')} hint={t('usualHint')} on={!!p.usual} onChange={(on) => editProduct(p.id, (q) => {
+          const { usual: _, ...rest } = q;
+          return on ? { ...rest, usual: { qty: itemOf(state.value, q.id)?.qty ?? defaultQty(q), place: SECTIONS[q.section].place } } : rest;
+        })} />
+        {p.usual && (
+          <>
+            <div class="field"><span class="grow">{t('usualQty')}</span><Stepper p={p} qty={p.usual.qty} onQty={(qty) => editProduct(p.id, (q) => ({ ...q, usual: { ...q.usual!, qty } }))} /></div>
+            <label class="field"><span class="grow">{t('place')}</span>
+              <select value={p.usual.place} onChange={(e) => { const place = PLACE_IDS.find((x) => x === e.currentTarget.value)!; editProduct(p.id, (q) => ({ ...q, usual: { ...q.usual!, place } })); }}>
+                {PLACE_IDS.map((x) => <option key={x} value={x}>{placeName(x)}</option>)}
+              </select></label>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Rarely changed, so folded. */
+function More({ p }: { p: Product }) {
+  return (
+    <details class="more">
+      <summary class="wide">{t('moreSettings')}<Icon name="down" size={20} /></summary>
       <section>
         <h2>{t('details')}</h2>
         <div class="card">
@@ -181,7 +176,10 @@ function Details({ p }: { p: Product }) {
           )}
         </div>
       </section>
-    </>
+      {state.value.products[p.id] && (
+        <button type="button" class="wide danger" onClick={() => { update((s) => forgetProduct(s, p.id), t('removed', { x: nameOf(p, state.value.lang) })); back(); }}>{t('forget')}</button>
+      )}
+    </details>
   );
 }
 
@@ -194,10 +192,8 @@ export function ProductPage({ id }: { id: string }) {
       <OnList p={p} />
       <Prices p={p} />
       <History p={p} />
-      <Details p={p} />
-      {state.value.products[id] && (
-        <button type="button" class="wide danger" onClick={() => { update((s) => forgetProduct(s, id), t('removed', { x: nameOf(p, state.value.lang) })); back(); }}>{t('forget')}</button>
-      )}
+      <Usual p={p} />
+      <More p={p} />
     </main>
   );
 }

@@ -7,9 +7,10 @@ import { state } from './state';
 
 const dark = matchMedia('(prefers-color-scheme: dark)');
 function paint() {
-  const { theme, lang } = state.value;
+  const { theme, lang, text } = state.value;
   const isDark = theme === 'dark' || (theme === 'auto' && dark.matches);
   document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+  document.documentElement.dataset.text = text;
   document.documentElement.lang = lang;
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', isDark ? '#14201A' : '#EFF8F2');
 }

@@ -45,6 +45,7 @@ export function HomeView() {
                       navigator.vibrate?.(15);
                       update((st) => toggleTile(st, p.id), item?.done ? t('removed', { x: nameOf(p, s.lang) }) : undefined);
                     }}>
+                    {!editing && <span class="mark"><Icon name={!item ? 'check' : item.done ? 'basketFull' : 'basket'} size={18} /></span>}
                     <span class="emoji">{emojiOf(p)}</span>
                     <span class="tile-name">{nameOf(p, s.lang)}</span>
                     <small>{editing ? qtyText(p, p.usual!.qty, s.lang)

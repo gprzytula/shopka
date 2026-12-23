@@ -73,12 +73,14 @@ export function clean(x: unknown): State {
       .map((i) => only({ productId: i.productId as string, qty: i.qty as number, paid: price(i.paid) }));
     return [{ date, items: bought, total: int(t.total, 0, 1e9) ?? 0, saved: int(t.saved, 0, 1e9) ?? 0 }];
   });
-  return addStarterTiles({
+  return addStarterTiles(only<State>({
     v: 1, starter: int(o.starter, 0, 1e6) ?? 1, products, items, trips,
     sections: [...order, ...SECTION_IDS.filter((s) => !order.includes(s))],
     lang: o.lang === 'en' ? 'en' : 'pl',
     theme: o.theme === 'light' || o.theme === 'dark' ? o.theme : 'auto',
-  });
+    text: o.text === 'large' ? 'large' : 'normal',
+    backup: day(o.backup), snooze: day(o.snooze),
+  }));
 }
 
 export function load(): State {

@@ -31,10 +31,13 @@
 | 🏷️ **Prices** | Normal and on promotion: lower price, from N pieces, 1 + 1, second one cheaper, with an end date. The total and the savings are counted for you. |
 | 📈 **Price history** | Is it really a bargain? Chomik gets stars in his eyes when it is. |
 | 💡 **Shop mode** | Large rows, the screen stays on, and a wrong tap is easy to undo. |
+| 🐹 **A helpful hamster** | Warns a day before shops are closed, notices what is probably running out, and reminds you about the backup. |
+| 🧾 **Trips and spending** | What was bought and what it cost, month by month. |
+| 📖 **From recipes** | [Przepisnik](https://github.com/gprzytula/przepisnik), our recipe app, sends its shopping list here with one tap. |
 | 💬 **List as text** | Send it by SMS, or paste a list someone sent you. |
 | 🎁 **Backup** | Save everything to a file and load it on another phone. |
 
-In Polish and English, light and dark. Prices are typed by you and stay on your phone, like everything else.
+In Polish and English, light and dark, with a larger text option. Prices are typed by you and stay on your phone, like everything else.
 
 ## Install it on Android
 

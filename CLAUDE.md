@@ -6,7 +6,7 @@ Shopping list PWA for Android phones, made for Polish shops, with a hamster masc
 
 ## Where things stand
 
-The first version is finished and published: Lista, W domu, Ceny, shop mode, list as text, backup, two languages, dark mode, offline. Open work is under "Planned" in DESIGN.md; the next version is 1.4, "Calmer screens". Delete an item there when it is done.
+Version 1.5 is published: Lista, W domu, Ceny, shop mode, list as text, lists from Przepisnik, trips and spending, backup, two languages, dark mode, offline. Everything planned so far is built; ideas for later are under "Planned" in DESIGN.md.
 
 Decided, do not bring back without asking: no syncing between phones (the list goes as plain text, by SMS), no scraping of Biedronka prices (they are typed by hand), no accounts.
 
@@ -37,6 +37,8 @@ src/
   lib/parse.ts    "mleko 2", "2 mleka", "4,99"
   lib/match.ts    other endings and typos: "mleka", "mlecko"
   lib/catalog.ts  known products, sections, starter tiles
+  lib/days.ts     dates, days when shops are closed
+  lib/trips.ts    spending by month, what runs out, backup reminder
   lib/store.ts    load, save, cleaning of saved data and backups
   components/     one file per screen, plus Hamster, QuickAdd, ui
 ```
@@ -55,6 +57,8 @@ src/
 - **Never break saved data**: key `shopka.v1`. A new field must be read in `clean()` in `lib/store.ts`, or it is lost at the next start. Never rename or reuse a catalog id (its names may change).
 - Other apps live on the same address: storage keys and cache names start with `shopka`.
 - A tile in "W domu" has no state of its own; it is yellow because its product is on the list.
+- `shopka.inbox` and `#/inbox` are used by Przepisnik (`src/lib/shopka.ts` there): change both apps together.
+- Text sizes in `styles.css` are in rem, so the larger text works.
 - Every text goes in `i18n.ts` in both languages. Polish is the default.
 - Yellow means only "to buy" and "on promotion". Tap targets are at least 44 px. Check at 320 and 375 px, light and dark.
 - The catalog has no prices: made-up prices would give false totals. No Biedronka logo, ladybird or colours.

@@ -60,6 +60,7 @@ export function PricesView() {
         </ul>
       ) : (
         <>
+          <button type="button" class="wide" onClick={() => go('trips')}>{t('trips')}</button>
           {promos.length > 0 && <section><h2>{t('onPromo')}</h2><ul class="card">{promos.map((p) => <Row key={p.id} p={p} />)}</ul></section>}
           <section><h2>{t('products')}</h2><ul class="card">{mine.filter((p) => !promos.includes(p)).map((p) => <Row key={p.id} p={p} />)}</ul></section>
         </>

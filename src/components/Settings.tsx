@@ -1,9 +1,10 @@
-import { sectionName, t } from '../i18n';
+import { sectionName, shortDate, t } from '../i18n';
 import { readBackup } from '../lib/store';
 import { say, state, today, update } from '../state';
 import { BackBar, Choice, Round } from './ui';
 
-function saveFile() {
+export function saveFile() {
+  update((s) => ({ ...s, backup: today.value }));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(state.value)], { type: 'application/json' }));
   a.download = `shopka-${today.value}.json`;
@@ -35,6 +36,8 @@ export function Settings() {
       <Choice label={t('language')} value={s.lang} options={[['pl', 'polski'], ['en', 'English']]} onPick={(lang) => update((st) => ({ ...st, lang }))} />
       <h2>{t('theme')}</h2>
       <Choice label={t('theme')} value={s.theme} options={[['auto', t('tAuto')], ['light', t('tLight')], ['dark', t('tDark')]]} onPick={(theme) => update((st) => ({ ...st, theme }))} />
+      <h2>{t('textSize')}</h2>
+      <Choice label={t('textSize')} value={s.text} options={[['normal', t('textNormal')], ['large', t('textLarge')]]} onPick={(text) => update((st) => ({ ...st, text }))} />
       <h2>{t('order')}</h2>
       <p class="info">{t('orderHint')}</p>
       <ol class="card order">
@@ -46,7 +49,7 @@ export function Settings() {
         ))}
       </ol>
       <h2>{t('backup')}</h2>
-      <p class="info">{t('backupHint')} {t('loadNote')}</p>
+      <p class="info">{t('backupHint')} {t('loadNote')} {s.backup ? t('backupLast', { x: shortDate(s.backup) }) : t('backupNever')}</p>
       <div class="pair">
         <button type="button" class="wide" onClick={saveFile}>{t('saveFile')}</button>
         <label class="wide file">{t('loadFile')}<input type="file" accept="application/json,.json" onChange={(e) => loadFile(e.currentTarget)} /></label>

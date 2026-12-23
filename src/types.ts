@@ -57,6 +57,7 @@ export interface Trip {
 }
 
 export type Lang = 'pl' | 'en';
+export type TextSize = 'normal' | 'large';
 export type Theme = 'auto' | 'light' | 'dark';
 
 export interface State {
@@ -69,4 +70,9 @@ export interface State {
   trips: Trip[];
   lang: Lang;
   theme: Theme;
+  text: TextSize;
+  /** day of the last backup file */
+  backup?: string;
+  /** no reminder about the backup before this day */
+  snooze?: string;
 }

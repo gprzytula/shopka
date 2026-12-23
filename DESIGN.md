@@ -39,6 +39,8 @@ Three tabs: **Lista**, **W domu**, **Ceny**. The settings are behind a button in
 - **Quick add** at the top. `mleko 2`, `2 mleka` or `ser 300 g` is split into name and amount, and `mleko, chleb` is two things. Suggestions come from the catalog and from what we bought before; Polish accents are ignored.
 - **Other endings are understood** ("mleka", "bułek"): the known product is used. **Typos are asked about**: "mlecko" gives "Chodziło o Mleko?", and nothing is replaced without a yes. A product really called "7 days" keeps its number. The rules are in `lib/match.ts`; words that change inside ("cukru") are not understood.
 - Items are **grouped by shop section, in the order you walk through the shop**. The order can be changed once in the settings.
+- **The header is one line** once something is on the list: a small Chomik, how many things are left, two buttons.
+- **− and + change the amount** on the row, in steps of one piece or 100 g. They never remove a thing: that is on its page.
 - One tap ticks an item. It moves to "W koszyku" at the bottom; another tap brings it back.
 - A tap on the name opens the product: amount, note ("ten zielony"), prices, section.
 - **Total at the bottom**, with what the promotions save (in shop mode: what is already in the basket). Things without a price are counted openly: "+ 3 bez ceny", and the total then says "co najmniej".
@@ -48,6 +50,11 @@ Three tabs: **Lista**, **W domu**, **Ceny**. The settings are behind a button in
 - **"Koniec zakupów"**: ticked items leave the list, usual items go back to "at home", the trip is saved. Anything not bought stays on the list. The button waits until something is ticked.
 - **"Dopisz ceny"** opens after "Koniec zakupów" when something bought has no price: one number field for each, all of it optional. Prices are saved while typing and also counted into the trip just saved. "Cofnij" goes back to the list.
 - **List as text** (the speech bubble in the header). "Wyślij" shows what is still to buy as plain text, to share or copy. "Wklej" reads a list from any text: one thing per line or separated by commas, with `x6`, `500 g` or `(a note)`. It shows what it found before adding, with a "Chodziło o Mleko?" button next to a likely typo. A pasted amount replaces the one on the list, so pasting twice changes nothing.
+- **Closed shops**: a line at the top when shops are closed tomorrow or today, with the last closed day when there are several. It is worked out in `lib/days.ts` from the holidays and art. 7 of the act on Sunday trading (Dz.U. 2025 poz. 301): open on the last Sunday of January, April, June and August, the Sunday before Easter, and the three before Christmas Eve. On Holy Saturday it adds "tylko do 14:00". If the law changes, change it there.
+- **"Kończy się?"**: things bought on at least three days, when the usual (median) gap between them has passed. One tap adds one. After three such gaps the hint goes away.
+- **From Przepisnik**: its "Wyślij do Shopki" button leaves a list in `localStorage` under `shopka.inbox`, as plain text with one thing per line, and opens `#/inbox`. Until it is added or skipped, a line on "Lista" says that it waits. Each row can be left out. Unlike a pasted list, it never makes an amount smaller and keeps our note.
+- **Backup reminder** at the end of the list, 30 days after the last backup file (or the first trip). "Później" hides it for 7 days.
+- With nothing on the list and no trip yet, the screen says to start with "W domu".
 - Everything that removes or adds many things can be undone from the message at the bottom.
 
 ### 2. W domu (the usual things)
@@ -60,6 +67,7 @@ Butter, milk, water, cheese... each is a tile:
 | yellow, "kupić" | It is on the shopping list |
 | white, "w koszyku" | Ticked in the shop, not brought home yet |
 
+- Each tile also has an icon (tick, basket, full basket), so it does not depend on colour.
 - **One tap switches the tile, and the list follows at once.** There is no second "add" step.
 - **"Dorzuć wszystko"** puts all usual things on the list in one tap. Then tap away what is still at home. "Wszystko jest" does the opposite. Both can be undone.
 - Each tile has its usual amount (milk × 6, butter × 2), so the list gets the right number.
@@ -85,27 +93,12 @@ Butter, milk, water, cheese... each is a tile:
 - **Price per kg or litre** when the package size is known.
 - **Price history**: each saved price is kept with its date, with a small chart and the lowest price. This answers "is this really a bargain?".
 - Things sold by weight have a price per kg, and the total is an estimate.
+- The product page shows the list, prices and "W domu". Name, section, way of selling, pack size and "Zapomnij" are folded under "Więcej ustawień".
+- **"Zakupy i wydatki"**: spending by month and every saved trip with what was bought. With prices missing, a month says "co najmniej". A trip can be removed (with undo). The last 300 trips are kept.
 
 ## Planned
 
-From a review of every screen in December 2026 (in a browser at 320 and 375 px, not on a phone). 1.2, "Smooth in the shop", and 1.3, "Prices with less effort", are built. Before 1.4, take them on one real shopping trip.
-
-### 1.4: Calmer screens
-
-1. **A smaller header with Chomik** once the list has things on it. At 375 × 740 only about 40% of the screen is left for the list
-2. − / + for the amount directly on the list
-3. A tick or basket icon on the tiles, so they do not depend on colour: the yellow and the green are almost equally bright
-4. Product page: rarely changed settings folded under "Więcej"
-5. First start: "Zacznij od sprawdzenia, co jest w domu" instead of "Nic nie brakuje"
-6. Larger text option, after checking how the app follows the phone's text size
-
-### 1.5: A helpful hamster
-
-1. **Closed-Sunday warning**: "Jutro niehandlowa, kup dziś", worked out from the rule and the public holidays
-2. **From Przepisnik**: a "Send to Shopka" button on its shopping list. Both apps live on `gprzytula.github.io`, so they can share storage on the same phone, with no server
-3. Trip history and monthly spending (trips are already saved; it means more with most prices filled in)
-4. "Usually runs out": a quiet hint when milk is normally bought every 5 days and it has been 6
-5. A quiet reminder in the app when the last backup is old
+Everything planned in December 2026 is built (1.2 to 1.5). It was checked in a browser at 320 and 375 px, not on a phone: take it on one real shopping trip before planning more. To check there: whether the phone's own text size changes the app too, or only "Tekst" in the settings.
 
 **Later, if we miss them**: barcode scanning, separate lists or prices for other shops (Lidl, Rossmann).
 
@@ -126,4 +119,5 @@ Loading a backup replaces what is in the app (with undo).
 - Pale mint background, white cards, Nunito, large round buttons. Randomka is red, Przepisnik pink, Gudnajtka dark, so Shopka is green.
 - Yellow means only two things: "to buy" and "on promotion".
 - Every tap target is at least 44 px, usable with one thumb while pushing a trolley.
+- Text sizes are in rem, the layout in px. "Tekst: większy" in the settings makes all text 20% larger; before 1.4 the text could not follow any setting.
 - Animations stop when the phone asks for reduced motion.

@@ -5,7 +5,8 @@ import { MissingPrices } from './components/MissingPrices';
 import { PricesView } from './components/PricesView';
 import { ProductPage } from './components/ProductPage';
 import { Settings } from './components/Settings';
-import { TextPage } from './components/TextPage';
+import { InboxPage, TextPage } from './components/TextPage';
+import { TripsPage } from './components/TripsPage';
 import { Icon } from './components/ui';
 import { t } from './i18n';
 import { route, saveFailed, tab, toast, undo } from './state';
@@ -20,6 +21,8 @@ function View({ at }: { at: string }) {
     case 'shop': return <ShopView />;
     case 'settings': return <Settings />;
     case 'text': return <TextPage />;
+    case 'inbox': return <InboxPage />;
+    case 'trips': return <TripsPage />;
     case 'missing': return <MissingPrices />;
     case 'tile': return <NewTile />;
     default: return <ListView />;
@@ -28,7 +31,7 @@ function View({ at }: { at: string }) {
 
 export function App() {
   const at = route.value;
-  const isTab = !/^(p\/|shop$|settings$|text$|tile$|missing$)/.test(at);
+  const isTab = !/^(p\/|shop$|settings$|text$|tile$|missing$|inbox$|trips$)/.test(at);
   const current = TABS.find((x) => x === at) ?? 'list';
   // Pages start at the top; a tab keeps its place when we come back to it.
   useEffect(() => { if (!isTab) scrollTo(0, 0); }, [at]);

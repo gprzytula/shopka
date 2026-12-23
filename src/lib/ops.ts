@@ -28,7 +28,7 @@ export function addStarterTiles(s: State): State {
 }
 
 export const initialState = (): State =>
-  addStarterTiles({ v: 1, starter: 0, products: {}, items: [], sections: [...SECTION_IDS], trips: [], lang: 'pl', theme: 'auto' });
+  addStarterTiles({ v: 1, starter: 0, products: {}, items: [], sections: [...SECTION_IDS], trips: [], lang: 'pl', theme: 'auto', text: 'normal' });
 
 export const getProduct = (s: State, id: string): Product | undefined => s.products[id] ?? fromCatalog(id);
 
@@ -308,5 +308,15 @@ export function parseList(text: string): Typed[] {
 }
 
 export const addAll = (s: State, all: Meant[]): State => all.reduce((acc, { p, typed }) => addItem(acc, p, typed), s);
+
+/** Like `addAll`, for a list that knows nothing of ours (recipes): an amount already on the list never gets smaller, and our note stays. */
+export const addNeeded = (s: State, all: Meant[]): State => all.reduce((acc, { p, typed }) => {
+  const old = itemOf(acc, p.id);
+  const next = addItem(acc, p, typed);
+  const item = itemOf(next, p.id)!;
+  if (!old || old.done) return next;
+  const note = !old.note || item.note?.includes(old.note) ? item.note : !item.note || old.note.includes(item.note) ? old.note : `${old.note}, ${item.note}`.slice(0, 120);
+  return patchItem(next, p.id, { qty: Math.max(old.qty, item.qty), ...(note && { note }) });
+}, s);
 
 export const importList = (s: State, lines: Typed[]): State => addAll(s, lines.map((l) => resolve(s, l)));
