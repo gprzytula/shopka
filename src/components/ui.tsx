@@ -1,8 +1,9 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
-import { cost, missingForPromo, activePromo } from '../lib/price';
-import { back, today } from '../state';
+import { parsePrice } from '../lib/parse';
+import { activePromo, cost, endsSoon, missingForPromo } from '../lib/price';
+import { back, state, today } from '../state';
 import { money } from '../i18n';
 import type { Product } from '../types';
 
@@ -53,19 +54,29 @@ export const Switch = ({ label, hint, on, onChange }: { label: string; hint?: st
 export function Field<T>({ label, value, show, parse, onValue, suffix, error, ...rest }: {
   label: string; value: T | undefined; show: (v: T) => string; parse: (s: string) => T | undefined;
   onValue: (v: T | undefined) => void; suffix?: string; error?: string; inputMode?: 'decimal' | 'numeric'; class?: string;
+  /** put the cursor here at once */
+  focus?: boolean;
+  /** instead of only closing the keyboard */
+  onEnter?: (input: HTMLInputElement) => void;
 }) {
   const [text, setText] = useState(value === undefined ? '' : show(value));
   const [busy, setBusy] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!rest.focus) return;
+    input.current?.focus();
+    input.current?.scrollIntoView({ block: 'center' }); // not behind the total at the bottom
+  }, []);
   useEffect(() => { if (!busy) setText(value === undefined ? '' : show(value)); }, [value, busy]);
   const bad = text.trim() !== '' && parse(text) === undefined;
   return (
     <label class={'num ' + (rest.class ?? '')}>
       <span>{label}</span>
       <span class="num-in">
-        <input type="text" inputMode={rest.inputMode ?? 'numeric'} value={text} aria-invalid={bad} autocomplete="off" enterkeyhint="done"
+        <input ref={input} type="text" inputMode={rest.inputMode ?? 'numeric'} value={text} aria-invalid={bad} autocomplete="off" enterkeyhint="done"
           onFocus={(e) => { setBusy(true); e.currentTarget.select(); }}
           onBlur={() => setBusy(false)}
-          onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') (rest.onEnter ?? ((el) => el.blur()))(e.currentTarget); }}
           onInput={(e) => {
             const s = e.currentTarget.value;
             setText(s);
@@ -94,6 +105,20 @@ export function LinePrice({ p, qty }: { p: Product; qty: number }) {
     </span>
   );
 }
+
+export function endsHint(p: Product): string | undefined {
+  const when = endsSoon(p, today.value);
+  return when && t(when === 'today' ? 'endsToday' : 'endsTomorrow');
+}
+
+export const showPrice = (g: number) => (g / 100).toFixed(2).replace('.', state.value.lang === 'en' ? '.' : ',');
+
+/** The normal price of a product, per piece or per kg. */
+export const PriceField = ({ p, onPrice, ...rest }: {
+  p: Product; onPrice: (price: number | undefined) => void; label?: string; suffix?: string; focus?: boolean; onEnter?: (input: HTMLInputElement) => void;
+}) => (
+  <Field label={t('normal')} suffix="zł" {...rest} value={p.price} show={showPrice} parse={parsePrice} inputMode="decimal" error={t('badPrice')} onValue={onPrice} />
+);
 
 export function promoHint(p: Product, qty: number): string | undefined {
   const n = missingForPromo(p, qty, today.value);

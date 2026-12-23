@@ -129,6 +129,27 @@ describe('shopping', () => {
     expect(f.trips).toEqual([{ date: D, items: [{ productId: 'butter', qty: 2, paid: 998 }], total: 998, saved: 500 }]);
     expect(o.finish(f, D)).toBe(f);
   });
+  it('takes prices typed after shopping into the last trip', () => {
+    let s = add(S(), 'masło 2, chleb, banany 500 g, mleko 2');
+    s = o.setProduct(s, { ...o.getProduct(s, 'butter')!, price: 749 });
+    s = o.setProduct(s, { ...o.getProduct(s, 'milk')!, promo: { kind: 'second', percent: 50 } });
+    s = o.finish({ ...s, items: s.items.map((i) => ({ ...i, done: true })) }, D);
+    expect(o.unpricedBought(s).map((i) => i.productId)).toEqual(['bread', 'bananas', 'milk']);
+    s = o.priceBought(s, 'bread', 400, D); // typing "4,99" passes through "4"
+    s = o.priceBought(s, 'bread', 499, D);
+    s = o.priceBought(s, 'bananas', 600, D);
+    s = o.priceBought(s, 'milk', 300, D);
+    s = o.priceBought(s, 'milk', 400, D);
+    expect(s.products.bread).toMatchObject({ price: 499, history: [{ date: D, price: 499, promo: false }] });
+    expect(s.trips).toMatchObject([{ total: 1498 + 499 + 300 + 600, saved: 200 }]);
+    expect(o.unpricedBought(s)).toEqual([]);
+    expect(clean(JSON.parse(JSON.stringify(s)))).toEqual(s);
+    s = o.priceBought(s, 'milk', undefined, D);
+    expect(s.trips).toMatchObject([{ total: 1498 + 499 + 300, saved: 0 }]);
+    expect(o.unpricedBought(s).map((i) => i.productId)).toEqual(['milk']);
+    expect(o.priceBought(s, 'eggs', 100, D)).toBe(s);
+    expect(o.unpricedBought(S())).toEqual([]);
+  });
   it('can keep a ticked line in its place', () => {
     const s = o.patchItem(add(S(), 'mleko, chleb'), 'milk', { done: true });
     expect(o.grouped(s).map((g) => g.section)).toEqual(['bakery']);

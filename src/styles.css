@@ -110,6 +110,18 @@ main.with-sum { padding-bottom: calc(var(--bar) + var(--safe) + 104px); }
 .shop .done .name { text-decoration: none; }
 .shop .done .what { text-decoration: line-through; }
 .page main.shop { padding-bottom: calc(var(--safe) + 182px); } /* the last row can be scrolled above the message */
+/* in the shop the price is a button of its own; typing opens under the row */
+.shop .row { flex-wrap: wrap; }
+.cost { display: flex; align-items: center; justify-content: flex-end; flex: none; min-width: 60px; padding: 0 14px 0 4px; }
+.no-price { display: grid; place-items: center; width: 44px; height: 44px; border: 2px dashed var(--soft); border-radius: 50%; color: var(--soft); font-weight: 800; }
+.typing { display: flex; align-items: flex-end; gap: 10px; flex-basis: 100%; padding: 4px 14px 12px; }
+.typing .num { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; flex: 1; }
+.card .typing .num > span:first-child { flex: 0 0 100%; color: var(--soft); }
+.typing .chip { flex: none; }
+.missing .num { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; width: 100%; padding: 6px 14px; font-weight: 800; }
+.missing .num-in small { width: 44px; }
+.missing .err, .typing .err { flex-basis: 100%; }
+.done-btn { margin-top: 16px; }
 .stay { position: sticky; z-index: 5; top: 0; margin: 0 -16px; padding: env(safe-area-inset-top, 0px) 16px 0; background: var(--bg); }
 .shop .box { width: 34px; height: 34px; }
 
@@ -117,6 +129,7 @@ main.with-sum { padding-bottom: calc(var(--bar) + var(--safe) + 104px); }
 .sum { position: fixed; z-index: 4; bottom: calc(var(--bar) + var(--safe) + 8px); left: 50%; width: min(100% - 24px, 536px); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; min-height: 68px; padding: 10px 10px 10px 18px; border-radius: 26px; background: var(--brand); color: #fff; box-shadow: 0 6px 20px rgb(0 0 0 / 22%); }
 .page .sum { bottom: calc(var(--safe) + 12px); }
 .sum div { flex: 1; min-width: 0; }
+.sum p { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }
 .sum strong { display: block; font-size: 21px; font-weight: 900; line-height: 1.2; }
 .sum span { display: block; font-size: 14px; line-height: 1.25; }
 .sum button { flex: none; min-height: 48px; padding: 0 16px; border-radius: 24px; background: #fff; color: #1d6d50; font-weight: 900; }
@@ -154,8 +167,8 @@ main.with-sum { padding-bottom: calc(var(--bar) + var(--safe) + 104px); }
 .stepper b { min-width: 66px; text-align: center; font-weight: 900; }
 .stepper .round { background: var(--bg); }
 
-.card .num > span:first-child { flex: 1; }
-.num-in { display: flex; align-items: center; gap: 4px; }
+.card .num > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.num-in { display: flex; align-items: center; gap: 8px; }
 .card .num input { width: 72px; min-height: 44px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--bg); text-align: center; font-weight: 800; }
 .pack .num { display: flex; align-items: center; flex: 1; }
 .err { color: var(--danger); font-weight: 700; }
@@ -180,6 +193,10 @@ main.with-sum { padding-bottom: calc(var(--bar) + var(--safe) + 104px); }
 .toasts { position: fixed; z-index: 9; left: 12px; right: 12px; bottom: calc(var(--bar) + var(--safe) + 88px); display: grid; gap: 8px; justify-items: center; pointer-events: none; }
 .page .toasts { bottom: calc(var(--safe) + 92px); }
 .page:has(.shop) .toasts { bottom: calc(var(--safe) + 118px); } /* here it comes after each tick, so it must not cover the total */
+@media (max-width: 359px) { /* the total needs one or two lines more */
+  .page:has(.shop) .toasts { bottom: calc(var(--safe) + 146px); }
+  .page main.shop { padding-bottom: calc(var(--safe) + 210px); }
+}
 .toast { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 18px; border-radius: 24px; background: #21382e; color: #fff; box-shadow: 0 6px 20px rgb(0 0 0 / 30%); pointer-events: auto; animation: rise .2s; }
 .toast button { min-height: 48px; padding: 0 6px 0 12px; font-weight: 900; color: var(--yellow); }
 

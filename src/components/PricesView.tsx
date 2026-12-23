@@ -5,7 +5,7 @@ import { activePromo, lowest } from '../lib/price';
 import { go, state, today, update } from '../state';
 import type { Product, Promo } from '../types';
 import { Hamster } from './Hamster';
-import { Icon, Round } from './ui';
+import { endsHint, Icon, Round } from './ui';
 
 export function promoLabel(x: Promo): string {
   if (x.kind === 'price') return money(x.price!) + (x.min && x.min > 1 ? ` × ${x.min}` : '');
@@ -15,13 +15,14 @@ export function promoLabel(x: Promo): string {
 
 function Row({ p }: { p: Product }) {
   const x = activePromo(p, today.value);
-  const small = x && [x.until && t('until', { x: shortDate(x.until) }), x.card && t('cardShort')].filter(Boolean).join(', ');
+  const ends = endsHint(p);
+  const small = x && [x.until && !ends && t('until', { x: shortDate(x.until) }), x.card && t('cardShort')].filter(Boolean).join(', ');
   const strike = x?.kind === 'price' && (x.min ?? 1) === 1;
   return (
     <li class="row">
       <button type="button" class="open" onClick={() => go('p/' + p.id)}>
         <span class="emoji">{emojiOf(p)}</span>
-        <span class="name">{nameOf(p, state.value.lang)}{small && <small>{small}</small>}</span>
+        <span class="name">{nameOf(p, state.value.lang)}{ends && <small class="hint-text">{ends}</small>}{small && <small>{small}</small>}</span>
         <span class="price">
           {p.price ? (strike ? <s>{money(p.price)}</s> : <span>{money(p.price)}{p.sold === 'weight' && '/kg'}</span>) : !x && <small>{t('noPrice')}</small>}
           {x && <span class="tag">{promoLabel(x)}</span>}

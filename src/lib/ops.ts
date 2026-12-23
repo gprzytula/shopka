@@ -1,9 +1,9 @@
-import type { Item, Product, State } from '../types';
+import type { Item, Product, State, Trip } from '../types';
 import { BY_ID, CATALOG, SECTION_IDS, SECTIONS, STARTER_TILES, STARTER_VERSION } from './catalog';
 import { stem, typoDistance } from './match';
 import { norm, slug } from './norm';
 import { clampQty, fitAmount, parseTyped, type Typed } from './parse';
-import { cost } from './price';
+import { cost, setPrice } from './price';
 
 /* Every change of the saved state is a pure function here: old state in, new state out. */
 
@@ -227,6 +227,34 @@ export function finish(s: State, today: string): State {
     items: s.items.filter((i) => !i.done),
     trips: [...s.trips, { date: today, items, total: t.total, saved: t.saved }].slice(-300),
   };
+}
+
+/** Things from the last trip that still have no price. */
+export function unpricedBought(s: State): Trip['items'] {
+  const trip = s.trips.at(-1);
+  return trip?.items.filter((i) => {
+    const p = getProduct(s, i.productId);
+    return p && i.paid === undefined && !cost(p, i.qty, trip.date);
+  }) ?? [];
+}
+
+/** A price typed after shopping: the product keeps it, and the last trip is counted again with it. */
+export function priceBought(s: State, id: string, price: number | undefined, today: string): State {
+  const p = getProduct(s, id);
+  const trip = s.trips.at(-1);
+  const item = trip?.items.find((i) => i.productId === id);
+  if (!p || !trip || !item) return s;
+  const next = setPrice(p, price, today);
+  const was = item.paid === undefined ? undefined : cost(p, item.qty, trip.date);
+  const now = cost(next, item.qty, trip.date);
+  const { paid: _, ...rest } = item;
+  const counted: Trip = {
+    ...trip,
+    items: trip.items.map((i) => (i === item ? { ...rest, ...(now && { paid: now.total }) } : i)),
+    total: trip.total - (item.paid ?? 0) + (now?.total ?? 0),
+    saved: trip.saved - (was?.saved ?? 0) + (now?.saved ?? 0),
+  };
+  return { ...setProduct(s, next), trips: [...s.trips.slice(0, -1), counted] };
 }
 
 /** What is still to buy, by section. `ticked` can keep a line in its old place for a moment. */

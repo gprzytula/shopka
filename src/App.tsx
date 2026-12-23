@@ -1,6 +1,7 @@
 import { useEffect } from 'preact/hooks';
 import { HomeView, NewTile } from './components/HomeView';
 import { ListView, ShopView } from './components/ListView';
+import { MissingPrices } from './components/MissingPrices';
 import { PricesView } from './components/PricesView';
 import { ProductPage } from './components/ProductPage';
 import { Settings } from './components/Settings';
@@ -19,6 +20,7 @@ function View({ at }: { at: string }) {
     case 'shop': return <ShopView />;
     case 'settings': return <Settings />;
     case 'text': return <TextPage />;
+    case 'missing': return <MissingPrices />;
     case 'tile': return <NewTile />;
     default: return <ListView />;
   }
@@ -26,7 +28,7 @@ function View({ at }: { at: string }) {
 
 export function App() {
   const at = route.value;
-  const isTab = !/^(p\/|shop$|settings$|text$|tile$)/.test(at);
+  const isTab = !/^(p\/|shop$|settings$|text$|tile$|missing$)/.test(at);
   const current = TABS.find((x) => x === at) ?? 'list';
   // Pages start at the top; a tab keeps its place when we come back to it.
   useEffect(() => { if (!isTab) scrollTo(0, 0); }, [at]);

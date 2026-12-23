@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activePromo, cost, lowest, missingForPromo, perUnit, promoUnitPrice, remember } from '../src/lib/price';
+import { activePromo, cost, endsSoon, lowest, missingForPromo, perUnit, promoUnitPrice, remember, setPrice } from '../src/lib/price';
 import type { Product, Promo } from '../src/types';
 
 const D = '2026-12-23';
@@ -42,6 +42,22 @@ describe('cost', () => {
     expect(activePromo(make(undefined, { kind: 'second', percent: 50 }), D)).toBeUndefined();
     expect(cost(make(500, { kind: 'price', price: 600 }), 1, D)).toEqual({ total: 500, saved: 0, promo: false });
   });
+});
+
+it('says when a promotion is about to end', () => {
+  const ends = (until?: string, today = D) => endsSoon(make(749, { kind: 'price', price: 499, until }), today);
+  expect([ends('2026-12-22'), ends(D), ends('2026-12-24'), ends('2026-12-25'), ends()]).toEqual([undefined, 'today', 'tomorrow', undefined, undefined]);
+  expect(ends('2027-01-01', '2026-12-31')).toBe('tomorrow');
+  expect(ends('2026-03-30', '2026-03-29')).toBe('tomorrow'); // the clocks change
+  expect(endsSoon(make(749), D)).toBeUndefined();
+});
+
+it('sets and clears the normal price', () => {
+  const p = setPrice(make(), 499, D);
+  expect(p).toMatchObject({ price: 499, history: [{ date: D, price: 499, promo: false }] });
+  const none = setPrice(p, undefined, D);
+  expect(none.history).toEqual([]);
+  expect('price' in none).toBe(false);
 });
 
 it('price per kg', () => {

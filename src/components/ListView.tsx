@@ -1,12 +1,13 @@
 import { signal } from '@preact/signals';
 import { useEffect, useState } from 'preact/hooks';
 import { money, sectionName, t } from '../i18n';
-import { addAll, amountText, finish, getProduct, grouped, nameOf, patchItem, qtyText, totals, type Meant } from '../lib/ops';
-import { back, go, route, state, tab, today, update } from '../state';
+import { addAll, amountText, finish, getProduct, grouped, nameOf, patchItem, qtyText, totals, unpricedBought, type Meant } from '../lib/ops';
+import { cost, setPrice } from '../lib/price';
+import { back, editProduct, go, route, state, tab, today, update } from '../state';
 import type { Item } from '../types';
 import { Hamster, type Mood } from './Hamster';
 import { namesText, QuickAdd } from './QuickAdd';
-import { BackBar, Icon, LinePrice, promoHint, Round } from './ui';
+import { BackBar, endsHint, Icon, LinePrice, PriceField, promoHint, Round } from './ui';
 
 /**
  * Shop mode: a tapped row keeps its place (product id → is it shown in the basket) until nothing was
@@ -14,15 +15,24 @@ import { BackBar, Icon, LinePrice, promoHint, Round } from './ui';
  */
 const held = signal<ReadonlyMap<string, boolean>>(new Map());
 const HOLD_MS = 2500;
+/** The product whose price is being typed in shop mode. Until that is done, no row moves. */
+const pricing = signal<string | null>(null);
 let holding: ReturnType<typeof setTimeout> | undefined;
 function release() {
   clearTimeout(holding);
+  if (pricing.value) return;
   held.value = new Map();
 }
 function hold(item: Item) {
   clearTimeout(holding);
   if (!held.value.has(item.productId)) held.value = new Map(held.value).set(item.productId, item.done);
   holding = setTimeout(release, HOLD_MS);
+}
+
+function typePrice(id: string | null) {
+  pricing.value = id;
+  clearTimeout(holding);
+  if (!id) holding = setTimeout(release, HOLD_MS);
 }
 
 const addToList = (all: Meant[]) => update((s) => addAll(s, all), t('added', { x: namesText(all) }));
@@ -39,15 +49,17 @@ function Row({ item, shop }: { item: Item; shop?: boolean }) {
   const { lang } = state.value;
   const amount = shop ? amountText(p, item.qty, lang) : p.sold === 'pcs' && item.qty === 1 ? '' : qtyText(p, item.qty, lang);
   const small = [amount, item.note].filter(Boolean).join(', ');
-  const hint = item.done ? undefined : promoHint(p, item.qty);
+  const hints = item.done ? [] : [promoHint(p, item.qty), endsHint(p)].filter((x) => x !== undefined);
+  const typing = shop && pricing.value === p.id;
+  const close = () => typePrice(null);
   const body = (
     <>
       <span class="name">
         <span class="what">{name}</span>
         {shop ? <>{amount && <> <b class="qty">{amount}</b></>}{item.note && <span class="note">{item.note}</span>}</> : small && <small>{small}</small>}
-        {hint && <small class="hint-text">{hint}</small>}
+        {hints.map((x) => <small key={x} class="hint-text">{x}</small>)}
       </span>
-      <LinePrice p={p} qty={item.qty} />
+      {!shop && <LinePrice p={p} qty={item.qty} />}
     </>
   );
   return (
@@ -57,6 +69,18 @@ function Row({ item, shop }: { item: Item; shop?: boolean }) {
         {shop && body}
       </button>
       {!shop && <button type="button" class="open" onClick={() => go('p/' + p.id)}>{body}</button>}
+      {shop && (
+        <button type="button" class="cost" aria-label={t('priceOf', { x: name })} aria-expanded={typing} onClick={() => typePrice(typing ? null : p.id)}>
+          {cost(p, item.qty, today.value) ? <LinePrice p={p} qty={item.qty} /> : <span class="no-price">zł</span>}
+        </button>
+      )}
+      {typing && (
+        <div class="typing">
+          <PriceField p={p} focus label={`${t('normal')}, ${t(p.sold === 'weight' ? 'perKgShort' : 'perPieceShort')}`} onEnter={close}
+            onPrice={(x) => editProduct(p.id, (q) => setPrice(q, x, today.value))} />
+          <button type="button" class="chip" onClick={close}>{t('doneEditing')}</button>
+        </div>
+      )}
     </li>
   );
 }
@@ -93,7 +117,9 @@ function progress() {
 
 function end() {
   update((s) => finish(s, today.value), t('finished'));
-  if (route.value === 'shop') back();
+  const inShop = route.value === 'shop';
+  if (unpricedBought(state.value).length) (inShop ? tab : go)('missing'); // `tab` takes the place of shop mode, so "back" is the list
+  else if (inShop) back();
 }
 
 function Sum({ shop }: { shop?: boolean }) {
@@ -107,7 +133,7 @@ function Sum({ shop }: { shop?: boolean }) {
   ].filter((s) => typeof s === 'string');
   return (
     <div class="sum">
-      <div><strong>{x.total ? money(x.total) : t('noPrices')}</strong>{small.map((s) => <span key={s}>{s}</span>)}</div>
+      <div><p>{x.total > 0 && x.unpriced > 0 && <span>{t('atLeast')}</span>}<strong>{x.total ? money(x.total) : t('noPrices')}</strong></p>{small.map((s) => <span key={s}>{s}</span>)}</div>
       {shop || n === m
         ? <button type="button" onClick={end} disabled={!n}>{t('finish')}</button>
         : <button type="button" onClick={() => go('shop')}>{t('shop')}</button>}
@@ -139,7 +165,7 @@ export function ListView() {
 /** Large rows, nothing that changes the list by accident, and the screen stays on. */
 export function ShopView() {
   const [adding, setAdding] = useState(false);
-  useEffect(() => release, []);
+  useEffect(() => () => { pricing.value = null; release(); }, []);
   useEffect(() => {
     let lock: WakeLockSentinel | undefined;
     let gone = false;

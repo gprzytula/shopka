@@ -2,13 +2,11 @@ import { money, placeName, sectionName, shortDate, t } from '../i18n';
 import { PLACE_IDS, SECTION_IDS, SECTIONS } from '../lib/catalog';
 import { addItem, defaultQty, emojiOf, forgetProduct, getProduct, itemOf, nameOf, patchItem, qtyText, removeItem, setSold } from '../lib/ops';
 import { clampQty, parsePrice } from '../lib/parse';
-import { activePromo, hasHistory, lowest, perUnit, promoUnitPrice, remember } from '../lib/price';
+import { activePromo, hasHistory, lowest, perUnit, promoUnitPrice, remember, setPrice } from '../lib/price';
 import { back, editProduct, state, today, update } from '../state';
 import type { PricePoint, Product, Promo, PromoKind, SectionId } from '../types';
 import { Hamster } from './Hamster';
-import { BackBar, Choice, Field, LinePrice, promoHint, Round, Switch, wholeNumber } from './ui';
-
-const showPrice = (g: number) => (g / 100).toFixed(2).replace('.', state.value.lang === 'en' ? '.' : ',');
+import { BackBar, Choice, endsHint, Field, LinePrice, PriceField, promoHint, Round, showPrice, Switch, wholeNumber } from './ui';
 
 function Stepper({ p, qty, onQty }: { p: Product; qty: number; onQty: (n: number) => void }) {
   const step = p.sold === 'weight' ? 100 : 1;
@@ -68,11 +66,7 @@ function Prices({ p }: { p: Product }) {
     <section>
       <h2>{t('prices')}</h2>
       <div class="big">
-        <Field label={t('normal')} value={p.price} show={showPrice} parse={parsePrice} suffix="zł" inputMode="decimal" error={t('badPrice')}
-          onValue={(price) => editProduct(p.id, (q) => {
-            const { price: _, ...rest } = q;
-            return remember(price ? { ...rest, price } : rest, price, false, today.value);
-          })} />
+        <PriceField p={p} onPrice={(price) => editProduct(p.id, (q) => setPrice(q, price, today.value))} />
         {x?.kind === 'price' && (
           <Field class="yellow" label={t('promo')} value={x.price} show={showPrice} parse={parsePrice} suffix="zł" inputMode="decimal" error={t('badPrice')} onValue={(price) => patch({ price })} />
         )}
@@ -90,6 +84,7 @@ function Prices({ p }: { p: Product }) {
             <input type="date" value={x.until ?? ''} onChange={(e) => patch({ until: e.currentTarget.value || undefined })} /></label>
           <Switch label={t('card')} on={!!x.card} onChange={(card) => patch({ card: card || undefined })} />
           {x.kind !== 'price' && !p.price && <p class="hint-text pad">{t('needsNormal')}</p>}
+          {endsHint(p) && <p class="hint-text pad">{endsHint(p)}</p>}
           {x.until && x.until < today.value && <p class="hint-text pad">{t('promoOver')}</p>}
         </div>
       )}

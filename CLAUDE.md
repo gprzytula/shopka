@@ -6,7 +6,7 @@ Shopping list PWA for Android phones, made for Polish shops, with a hamster masc
 
 ## Where things stand
 
-The first version is finished and published: Lista, W domu, Ceny, shop mode, list as text, backup, two languages, dark mode, offline. Open work is under "Planned" in DESIGN.md; the next version is 1.3, "Prices with less effort". Delete an item there when it is done.
+The first version is finished and published: Lista, W domu, Ceny, shop mode, list as text, backup, two languages, dark mode, offline. Open work is under "Planned" in DESIGN.md; the next version is 1.4, "Calmer screens". Delete an item there when it is done.
 
 Decided, do not bring back without asking: no syncing between phones (the list goes as plain text, by SMS), no scraping of Biedronka prices (they are typed by hand), no accounts.
 

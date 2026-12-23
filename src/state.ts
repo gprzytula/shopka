@@ -55,7 +55,7 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) today.value = isoDay();
 });
 
-/* ---- Where we are: #/list #/home #/prices #/shop #/settings #/text #/p/<id> ---- */
+/* ---- Where we are: #/list #/home #/prices #/shop #/settings #/text #/missing #/p/<id> ---- */
 
 const read = () => location.hash.replace(/^#\/?/, '') || 'list';
 export const route = signal(read());

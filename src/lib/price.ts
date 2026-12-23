@@ -66,6 +66,20 @@ export function remember(p: Product, price: number | undefined, promo: boolean, 
   return { ...p, history: history.slice(-60) };
 }
 
+/** Sets or clears the normal price, and remembers it. */
+export function setPrice(p: Product, price: number | undefined, date: string): Product {
+  const { price: _, ...rest } = p;
+  return remember(price ? { ...rest, price } : rest, price, false, date);
+}
+
+/** Does the running promotion end today or tomorrow? */
+export function endsSoon(p: Product, today: string): 'today' | 'tomorrow' | undefined {
+  const until = activePromo(p, today)?.until;
+  if (!until) return undefined;
+  if (until === today) return 'today';
+  return Date.parse(until) - Date.parse(today) === 86_400_000 ? 'tomorrow' : undefined;
+}
+
 /** Prices from a single day say nothing about what is cheap. */
 export const hasHistory = (p: Product): boolean => new Set(p.history.map((h) => h.date)).size > 1;
 
