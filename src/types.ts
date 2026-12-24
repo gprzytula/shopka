@@ -1,7 +1,7 @@
 export type SectionId =
   | 'produce' | 'bakery' | 'dairy' | 'meat' | 'frozen' | 'dry' | 'sauces'
   | 'sweets' | 'drinks' | 'household' | 'hygiene' | 'other';
-export type PlaceId = 'fridge' | 'cupboard' | 'freezer' | 'clean';
+export type PlaceId = 'fridge' | 'cupboard' | 'freezer' | 'wardrobe' | 'dishwasher' | 'coffee' | 'laundry' | 'clean';
 
 /** Sold by the piece (or pack), or by weight with a price per kg. */
 export type Sold = 'pcs' | 'weight';

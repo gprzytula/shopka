@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BY_ID, CATALOG } from '../src/lib/catalog';
+import { BY_ID, CATALOG, NONFOOD_PLACES } from '../src/lib/catalog';
 import * as o from '../src/lib/ops';
 import { fitAmount, parsePrice, parseTyped } from '../src/lib/parse';
 import { clean, readBackup } from '../src/lib/store';
@@ -274,11 +274,26 @@ describe('saved data', () => {
     const asked = 'Tabletki do czyszczenia ekspresu\nTabletki odkamieniające do ekspresu\nPłyn do płukania do prania\nPłyn do prania - czarne\nPłyn do prania - kolorowe\nPłyn do zmywarki\nPapier toaletowy\nRęczniki papierowe\nPreparat do czyszczenia zmywarki\nPreparat do czyszczenia pralki\nUniwersalny płyn do podłóg\nPłyn do szyb\nPłyn do różnych powierzchni (Pronto)\nDomestos\nMleczko do czyszczenia';
     const found = meant(S(), asked);
     expect(new Set(found.map((m) => m.p.id)).size).toBe(15);
-    for (const { p, guess } of found) expect([p.usual?.place, guess], p.id).toEqual(['clean', undefined]);
+    for (const { p, guess } of found) expect([NONFOOD_PLACES.includes(p.usual!.place), guess], p.id).toEqual([true, undefined]);
     // a phone with the previous tiles gets them too, and keeps its own
     const old = { ...S(), starter: 2, products: { milk: S().products.milk } };
     expect(o.tiles(clean(old), 'nonfood').length).toBe(14);
     expect(o.tiles(clean(old), 'food').map((p) => p.id)).toEqual(['milk']);
+  });
+  it('moves tiles to the newer places once', () => {
+    const at = (s: State, id: string) => s.products[id].usual?.place;
+    expect(['milk', 'water', 'dishwasher-liquid', 'descaling-tablets', 'washing-liquid-black', 'domestos', 'butter'].map((id) => at(S(), id)))
+      .toEqual(['wardrobe', 'wardrobe', 'dishwasher', 'coffee', 'laundry', 'clean', 'fridge']);
+    const put = (s: State, id: string, place: 'fridge' | 'cupboard' | 'clean') =>
+      o.setProduct(s, { ...o.getProduct(s, id)!, usual: { qty: 3, place } });
+    let old = put(put(put({ ...S(), starter: 3 }, 'milk', 'fridge'), 'water', 'fridge'), 'fabric-softener', 'clean');
+    old = o.setProduct(old, { id: 'x-plyn-do-zmywarki', name: 'płyn do zmywarki', section: 'other', sold: 'pcs', history: [], usual: { qty: 1, place: 'clean' } });
+    const next = clean(JSON.parse(JSON.stringify(old)));
+    expect(next.products.milk.usual).toEqual({ qty: 3, place: 'wardrobe' });
+    expect(at(next, 'water')).toBe('fridge'); // put there by hand
+    expect(at(next, 'fabric-softener')).toBe('laundry');
+    expect(at(next, 'x-plyn-do-zmywarki')).toBe('dishwasher');
+    expect(at(clean(put(next, 'milk', 'fridge')), 'milk')).toBe('fridge'); // moved back by hand later
   });
   it('recognises a backup', () => {
     expect(readBackup('{}')).toBeUndefined();

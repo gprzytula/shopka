@@ -27,7 +27,17 @@ export const SECTIONS: Record<SectionId, { emoji: string; place: PlaceId }> = {
   other: { emoji: '🛍️', place: 'cupboard' },
 };
 export const SECTION_IDS = Object.keys(SECTIONS) as SectionId[];
-export const PLACE_IDS: PlaceId[] = ['fridge', 'cupboard', 'freezer', 'clean'];
+const FOOD_PLACES: PlaceId[] = ['fridge', 'cupboard', 'wardrobe', 'freezer'];
+export const NONFOOD_PLACES: PlaceId[] = ['dishwasher', 'coffee', 'laundry', 'clean'];
+export const PLACE_IDS: PlaceId[] = [...FOOD_PLACES, ...NONFOOD_PLACES];
+
+/** Products kept somewhere else than the rest of their section. */
+export const OWN_PLACE = new Map<string, PlaceId>(Object.entries({
+  wardrobe: ['milk', 'water'],
+  dishwasher: ['dishwasher-liquid', 'dishwasher-tablets', 'dishwasher-cleaner'],
+  coffee: ['coffee-machine-tablets', 'descaling-tablets'],
+  laundry: ['washing-liquid', 'washing-liquid-black', 'washing-liquid-colour', 'fabric-softener', 'washing-machine-cleaner'],
+}).flatMap(([place, ids]) => ids.map((id): [string, PlaceId] => [id, place as PlaceId])));
 
 // id | Polish | English | emoji | kg = sold by weight, or the size of one pack, or nothing | other names
 const RAW: Partial<Record<SectionId, string>> = {
@@ -230,7 +240,7 @@ export const BY_ID = new Map(CATALOG.map((c) => [c.id, c]));
  * Tiles in "W domu" on a new phone. `since` is the version of this list that added a tile:
  * phones with an older one get it at the next start, once, so a removed tile stays removed.
  */
-export const STARTER_VERSION = 3;
+export const STARTER_VERSION = 4;
 export const STARTER_TILES: { id: string; qty: number; since: number; place?: PlaceId }[] = [
   ...Object.entries({
     butter: 1, milk: 2, cheese: 1, eggs: 1, yogurt: 2, ham: 1, bread: 1, water: 6, coffee: 1, pasta: 1, rice: 1,
@@ -247,5 +257,5 @@ export const STARTER_TILES: { id: string; qty: number; since: number; place?: Pl
     'coffee-machine-tablets', 'descaling-tablets', 'fabric-softener', 'washing-liquid-black', 'washing-liquid-colour',
     'dishwasher-liquid', 'paper-towels', 'dishwasher-cleaner', 'washing-machine-cleaner', 'floor-cleaner', 'glass-cleaner',
     'surface-cleaner', 'domestos', 'cream-cleaner',
-  ].map((id) => ({ id, qty: 1, since: 3, place: 'clean' as const })),
+  ].map((id) => ({ id, qty: 1, since: 3, place: OWN_PLACE.get(id) ?? 'clean' })),
 ];

@@ -48,8 +48,8 @@
 
 ### 🧀 At home
 
-- **Tiles for usual things**, by place: fridge, cupboard, freezer. One tap switches between "at home" and "to buy".
-- **Two tabs**: *Jedzenie* for food, *Dom i chemia* for cleaning, laundry and paper. Each shows how many things are to buy.
+- **Tiles for usual things**, by place. One tap switches between "at home" and "to buy".
+- **Two tabs**: *Jedzenie* for food (fridge, cupboard, wardrobe, freezer), *Dom i chemia* for the rest (dishwasher, coffee machine, washing machine, cleaning). Each shows how many things are to buy.
 - **Dorzuć wszystko** puts everything in the tab on the list at once, **Wszystko jest** takes it off.
 - 49 tiles to start with. Add your own, and set the usual amount and place of each.
 

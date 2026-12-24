@@ -1,5 +1,5 @@
-import type { Item, Product, State, Trip } from '../types';
-import { BY_ID, CATALOG, SECTION_IDS, SECTIONS, STARTER_TILES, STARTER_VERSION } from './catalog';
+import type { Item, PlaceId, Product, State, Trip } from '../types';
+import { BY_ID, CATALOG, NONFOOD_PLACES, OWN_PLACE, SECTION_IDS, SECTIONS, STARTER_TILES, STARTER_VERSION } from './catalog';
 import { stem, typoDistance } from './match';
 import { norm, slug } from './norm';
 import { clampQty, fitAmount, parseTyped, type Typed } from './parse';
@@ -12,9 +12,20 @@ export function fromCatalog(id: string): Product | undefined {
   return c && { id, section: c.section, sold: c.sold, ...(c.pack && { pack: c.pack }), history: [] };
 }
 
+/** Where a product is kept, unless we chose another place. */
+export const defaultPlace = (p: Pick<Product, 'id' | 'section'>): PlaceId => OWN_PLACE.get(p.id) ?? SECTIONS[p.section].place;
+
 /** Gives this phone the starter tiles it has not had yet. */
 export function addStarterTiles(s: State): State {
   const products = { ...s.products };
+  // version 4 added places: tiles still in the old usual place move there once, one put elsewhere by hand stays
+  if (s.starter < 4) {
+    for (const p of Object.values(products)) {
+      const c = BY_ID.get(p.id) ?? CATALOG.find((x) => p.name && norm(x.pl) === norm(p.name));
+      const place = c && OWN_PLACE.get(c.id);
+      if (place && p.usual?.place === SECTIONS[c.section].place) products[p.id] = { ...p, usual: { ...p.usual, place } };
+    }
+  }
   for (const { id, qty, since, place } of STARTER_TILES) {
     if (since <= s.starter) continue;
     const c = BY_ID.get(id)!;
@@ -22,7 +33,7 @@ export function addStarterTiles(s: State): State {
     // one written by hand before the catalog had it is used instead of making a second one
     const p = products[id] ?? Object.values(products).find((x) => x.name && names.includes(norm(x.name))) ?? fromCatalog(id)!;
     if (p.usual) continue;
-    products[p.id] = { ...p, usual: { qty: p.sold === c.sold ? qty : defaultQty(p), place: place ?? SECTIONS[p.section].place } };
+    products[p.id] = { ...p, usual: { qty: p.sold === c.sold ? qty : defaultQty(p), place: place ?? defaultPlace({ id, section: p.section }) } };
   }
   return { ...s, products, starter: STARTER_VERSION };
 }
@@ -183,13 +194,13 @@ export type TileGroup = 'food' | 'nonfood';
 
 /** A tile's place decides its tab in "W domu". Without a group: all tiles. */
 export const tiles = (s: State, group?: TileGroup): Product[] =>
-  Object.values(s.products).filter((p) => p.usual && (!group || (p.usual.place === 'clean') === (group === 'nonfood')));
+  Object.values(s.products).filter((p) => p.usual && (!group || NONFOOD_PLACES.includes(p.usual.place) === (group === 'nonfood')));
 
 /** Gives a product a tile. A new thing the catalog does not know goes to the tab it was typed in. */
 export function addTile(s: State, { p, typed }: Meant, group: TileGroup): State {
   const section = group === 'nonfood' && !s.products[p.id] && p.section === 'other' ? 'household' : p.section;
   const qty = (typed.amount && fitAmount(p, typed.amount).qty) ?? defaultQty(p);
-  return setProduct(s, { ...p, section, usual: { qty, place: p.usual?.place ?? SECTIONS[section].place } });
+  return setProduct(s, { ...p, section, usual: { qty, place: p.usual?.place ?? defaultPlace({ id: p.id, section }) } });
 }
 
 /** One tap on a tile: missing ↔ at home. */

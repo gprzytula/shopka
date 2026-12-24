@@ -209,7 +209,11 @@ const PLACE: Record<PlaceId, [string, string]> = {
   fridge: ['Lodówka', 'Fridge'],
   cupboard: ['Szafka', 'Cupboard'],
   freezer: ['Zamrażarka', 'Freezer'],
-  clean: ['Łazienka i sprzątanie', 'Bathroom and cleaning'],
+  wardrobe: ['Szafa', 'Wardrobe'],
+  dishwasher: ['Zmywarka', 'Dishwasher'],
+  coffee: ['Ekspres', 'Coffee machine'],
+  laundry: ['Pralka', 'Washing machine'],
+  clean: ['Sprzątanie', 'Cleaning'],
 };
 const pick = (x: [string, string]) => x[state.value.lang === 'en' ? 1 : 0];
 export const sectionName = (id: SectionId) => pick(SECTION[id]);

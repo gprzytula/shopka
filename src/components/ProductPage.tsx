@@ -1,6 +1,6 @@
 import { money, placeName, sectionName, shortDate, t } from '../i18n';
-import { PLACE_IDS, SECTION_IDS, SECTIONS } from '../lib/catalog';
-import { addItem, defaultQty, emojiOf, forgetProduct, getProduct, itemOf, nameOf, patchItem, removeItem, setSold } from '../lib/ops';
+import { PLACE_IDS, SECTION_IDS } from '../lib/catalog';
+import { addItem, defaultPlace, defaultQty, emojiOf, forgetProduct, getProduct, itemOf, nameOf, patchItem, removeItem, setSold } from '../lib/ops';
 import { parsePrice } from '../lib/parse';
 import { activePromo, hasHistory, lowest, perUnit, promoUnitPrice, remember, setPrice } from '../lib/price';
 import { back, editProduct, state, today, update } from '../state';
@@ -124,7 +124,7 @@ function Usual({ p }: { p: Product }) {
       <div class="card">
         <Switch label={t('usual')} hint={t('usualHint')} on={!!p.usual} onChange={(on) => editProduct(p.id, (q) => {
           const { usual: _, ...rest } = q;
-          return on ? { ...rest, usual: { qty: itemOf(state.value, q.id)?.qty ?? defaultQty(q), place: SECTIONS[q.section].place } } : rest;
+          return on ? { ...rest, usual: { qty: itemOf(state.value, q.id)?.qty ?? defaultQty(q), place: defaultPlace(q) } } : rest;
         })} />
         {p.usual && (
           <>
