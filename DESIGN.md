@@ -98,6 +98,16 @@ His cheeks are the progress bar.
 | asleep | the list is empty |
 | starry eyes | a promotion is the lowest price saved |
 
+## Pictures
+
+- Every product has a picture of its own, so it can be found without reading. An emoji is used where it shows exactly that thing; the rest are our drawings, mostly the package as it stands on the shelf.
+- Emoji newer than Emoji 12 are not used: older phones show an empty box.
+- Pictures sit on a light plate, also in the dark theme, so they are clear on yellow, green and dark.
+- A new thing gets the picture that fits its name ("Szampon dla dzieci": shampoo). While it is typed, twelve pictures wait below: those that fit, then plain packages. Choosing one is never needed. They are hidden while three or more known things still fit, because then it is probably one of those.
+- The words that come first count more ("sos pomidorowy" is a sauce), and what stands after "bez" is ignored.
+- A tap on the picture on a product's page shows all of them. "Dobierz sam" goes back to the automatic one.
+- Tabs, settings and "list as text" have coloured pictures. Buttons that do something (−, +, back, close) stay plain lines.
+
 ## Look
 
 - Pale mint background, white cards, Nunito, large round buttons. Each of our apps has its own colour, and Shopka is green.

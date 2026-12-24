@@ -1,5 +1,6 @@
 import type { Item, PlaceId, Product, State, Trip } from '../types';
 import { BY_ID, CATALOG, NONFOOD_PLACES, OWN_PLACE, SECTION_IDS, SECTIONS, STARTER_TILES, STARTER_VERSION } from './catalog';
+import { guessPicture } from './icons';
 import { stem, typoDistance } from './match';
 import { norm, slug } from './norm';
 import { clampQty, fitAmount, parseTyped, type Typed } from './parse';
@@ -48,7 +49,9 @@ export const getProduct = (s: State, id: string): Product | undefined =>
 export const nameOf = (p: Pick<Product, 'id' | 'name'>, lang: State['lang']): string =>
   p.name ?? BY_ID.get(p.id)?.[lang] ?? p.id;
 
-export const emojiOf = (p: Product): string => BY_ID.get(p.id)?.emoji ?? SECTIONS[p.section].emoji;
+/** The chosen picture, or the one of the catalog, or one that fits the name. */
+export const iconOf = (p: Product, lang: State['lang']): string =>
+  p.icon ?? BY_ID.get(p.id)?.icon ?? guessPicture(nameOf(p, lang), lang) ?? SECTIONS[p.section].icon;
 
 const namesOf = (p: Product): string[] => {
   const c = BY_ID.get(p.id);

@@ -1,11 +1,11 @@
 import { useState } from 'preact/hooks';
 import { money, shortDate, t } from '../i18n';
-import { emojiOf, findKnown, findOrMake, nameOf, search, setProduct } from '../lib/ops';
+import { findKnown, findOrMake, nameOf, search, setProduct } from '../lib/ops';
 import { activePromo, lowest } from '../lib/price';
 import { go, state, today, update } from '../state';
 import type { Product, Promo } from '../types';
 import { Hamster } from './Hamster';
-import { endsHint, Icon, Round } from './ui';
+import { endsHint, Icon, ProductPicture, Round } from './ui';
 
 export function promoLabel(x: Promo): string {
   if (x.kind === 'price') return money(x.price!) + (x.min && x.min > 1 ? ` × ${x.min}` : '');
@@ -21,7 +21,7 @@ function Row({ p }: { p: Product }) {
   return (
     <li class="row">
       <button type="button" class="open" onClick={() => go('p/' + p.id)}>
-        <span class="emoji">{emojiOf(p)}</span>
+        <ProductPicture p={p} />
         <span class="name">{nameOf(p, state.value.lang)}{ends && <small class="hint-text">{ends}</small>}{small && <small>{small}</small>}</span>
         <span class="price">
           {p.price ? (strike ? <s>{money(p.price)}</s> : <span>{money(p.price)}{p.sold === 'weight' && '/kg'}</span>) : !x && <small>{t('noPrice')}</small>}

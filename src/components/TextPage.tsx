@@ -1,8 +1,8 @@
 import { useState } from 'preact/hooks';
 import { sectionName, t } from '../i18n';
-import { addAll, addNeeded, emojiOf, listText, nameOf, parseList, resolve, type Meant } from '../lib/ops';
+import { addAll, addNeeded, listText, nameOf, parseList, resolve, type Meant } from '../lib/ops';
 import { back, clearInbox, inbox, say, state, update } from '../state';
-import { BackBar, Choice, Round } from './ui';
+import { BackBar, Choice, ProductPicture, Round } from './ui';
 
 export function TextPage() {
   const [side, setSide] = useState<'out' | 'in'>('out');
@@ -67,7 +67,7 @@ function useFound(text: string) {
       <h2>{t('found', { n: lines.length })}</h2>
       <ul class="card">
         {lines.map(({ p, typed, guess }, i) => (
-          <li class="row plain" key={i}><span class="emoji">{emojiOf(p)}</span>
+          <li class="row plain" key={i}><ProductPicture p={p} />
             <span class="name">{nameOf(p, s.lang)}{(typed.amount || typed.note) && <small>{[typed.amount?.raw, typed.note].filter(Boolean).join(', ')}</small>}
               {guess && <button type="button" class="chip" onClick={() => setFixed(new Set(fixed).add(typed.name))}>{t('didYouMean', { x: nameOf(guess, s.lang) })}</button>}</span>
             <Round icon="x" label={t('drop', { x: nameOf(p, s.lang) })} onClick={() => setDropped(new Set(dropped).add(typed.name))} />

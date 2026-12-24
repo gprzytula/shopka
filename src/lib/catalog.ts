@@ -4,7 +4,8 @@ export interface CatalogEntry {
   id: string;
   pl: string;
   en: string;
-  emoji: string;
+  /** an emoji, or the name of a drawing in `components/art.ts` */
+  icon: string;
   /** other ways to write it: singular, old names */
   also?: string[];
   section: SectionId;
@@ -12,19 +13,19 @@ export interface CatalogEntry {
   pack?: { qty: number; unit: 'g' | 'ml' };
 }
 
-export const SECTIONS: Record<SectionId, { emoji: string; place: PlaceId }> = {
-  produce: { emoji: '🥕', place: 'fridge' },
-  bakery: { emoji: '🍞', place: 'cupboard' },
-  dairy: { emoji: '🥛', place: 'fridge' },
-  meat: { emoji: '🍗', place: 'fridge' },
-  frozen: { emoji: '🧊', place: 'freezer' },
-  dry: { emoji: '🥫', place: 'cupboard' },
-  sauces: { emoji: '🫙', place: 'cupboard' },
-  sweets: { emoji: '🍪', place: 'cupboard' },
-  drinks: { emoji: '🧃', place: 'cupboard' },
-  household: { emoji: '🧽', place: 'clean' },
-  hygiene: { emoji: '🧴', place: 'clean' },
-  other: { emoji: '🛍️', place: 'cupboard' },
+export const SECTIONS: Record<SectionId, { icon: string; place: PlaceId }> = {
+  produce: { icon: '🥕', place: 'fridge' },
+  bakery: { icon: '🍞', place: 'cupboard' },
+  dairy: { icon: 'milk', place: 'fridge' },
+  meat: { icon: '🍗', place: 'fridge' },
+  frozen: { icon: '🧊', place: 'freezer' },
+  dry: { icon: '🥫', place: 'cupboard' },
+  sauces: { icon: 'jar', place: 'cupboard' },
+  sweets: { icon: '🍪', place: 'cupboard' },
+  drinks: { icon: '🧃', place: 'cupboard' },
+  household: { icon: '🧽', place: 'clean' },
+  hygiene: { icon: '🧴', place: 'clean' },
+  other: { icon: '🛍️', place: 'cupboard' },
 };
 export const SECTION_IDS = Object.keys(SECTIONS) as SectionId[];
 const FOOD_PLACES: PlaceId[] = ['fridge', 'cupboard', 'wardrobe', 'freezer'];
@@ -39,193 +40,194 @@ export const OWN_PLACE = new Map<string, PlaceId>(Object.entries({
   laundry: ['washing-liquid', 'washing-liquid-black', 'washing-liquid-colour', 'fabric-softener', 'washing-machine-cleaner'],
 }).flatMap(([place, ids]) => ids.map((id): [string, PlaceId] => [id, place as PlaceId])));
 
-// id | Polish | English | emoji | kg = sold by weight, or the size of one pack, or nothing | other names
+// id | Polish | English | picture | kg = sold by weight, or the size of one pack, or nothing | other names
+// The picture is an emoji, or * for our own drawing with the same name as the id. No two products share one.
 const RAW: Partial<Record<SectionId, string>> = {
   produce: `
 tomatoes|Pomidory|Tomatoes|🍅|kg|pomidor,tomato
-cherry-tomatoes|Pomidorki koktajlowe|Cherry tomatoes|🍅|250 g
+cherry-tomatoes|Pomidorki koktajlowe|Cherry tomatoes|*|250 g
 cucumber|Ogórek szklarniowy|Cucumber|🥒||ogórek,ogórki
-pickling-cucumbers|Ogórki gruntowe|Small cucumbers|🥒|kg
+pickling-cucumbers|Ogórki gruntowe|Small cucumbers|*|kg
 potatoes|Ziemniaki|Potatoes|🥔|kg|ziemniak
 carrots|Marchew|Carrots|🥕|kg
-parsley-root|Pietruszka korzeń|Parsley root|🥕|kg
-celeriac|Seler|Celeriac|🥔|kg
+parsley-root|Pietruszka korzeń|Parsley root|*|kg
+celeriac|Seler|Celeriac|*|kg
 onion|Cebula|Onions|🧅|kg|cebule,onion
-spring-onion|Szczypiorek|Spring onions|🌱|
+spring-onion|Szczypiorek|Spring onions|*|
 garlic|Czosnek|Garlic|🧄|
-pepper|Papryka|Peppers|🫑|kg|papryki,pepper
-courgette|Cukinia|Courgette|🥒|kg
+pepper|Papryka|Peppers|*|kg|papryki,pepper
+courgette|Cukinia|Courgette|*|kg
 broccoli|Brokuł|Broccoli|🥦|
-cooked-beetroot|Buraki gotowane|Cooked beetroot|🥗||buraki,burak
-cauliflower|Kalafior|Cauliflower|🥦|
-cabbage|Kapusta|Cabbage|🥬|
-napa-cabbage|Kapusta pekińska|Napa cabbage|🥬|
+cooked-beetroot|Buraki gotowane|Cooked beetroot|*||buraki,burak
+cauliflower|Kalafior|Cauliflower|*|
+cabbage|Kapusta|Cabbage|*|
+napa-cabbage|Kapusta pekińska|Napa cabbage|*|
 lettuce|Sałata|Lettuce|🥬|
-rocket|Rukola|Rocket|🥬|
-mushrooms|Pieczarki|Mushrooms|🍄|500 g
+rocket|Rukola|Rocket|*|
+mushrooms|Pieczarki|Mushrooms|*|500 g
 parsley|Natka pietruszki|Parsley|🌿|
-dill|Koperek|Dill|🌿|
-ginger|Imbir|Ginger|🫚|kg
+dill|Koperek|Dill|*|
+ginger|Imbir|Ginger|*|kg
 avocado|Awokado|Avocado|🥑||avocados
 apples|Jabłka|Apples|🍎|kg
 bananas|Banany|Bananas|🍌|kg|banan,banana
-oranges|Pomarańcze|Oranges|🍊|kg
+oranges|Pomarańcze|Oranges|*|kg
 mandarins|Mandarynki|Mandarins|🍊|kg
 lemon|Cytryna|Lemons|🍋|kg
-lime|Limonka|Limes|🍋|
+lime|Limonka|Limes|*|
 grapes|Winogrona|Grapes|🍇|kg
 pears|Gruszki|Pears|🍐|kg
 strawberries|Truskawki|Strawberries|🍓|500 g
-blueberries|Borówki|Blueberries|🫐|250 g`,
+blueberries|Borówki|Blueberries|*|250 g`,
   bakery: `
 bread|Chleb|Bread|🍞|
-rolls|Bułki|Bread rolls|🥯|
-kajzerka|Kajzerki|Kaiser rolls|🥯|
+rolls|Bułki|Bread rolls|*|
+kajzerka|Kajzerki|Kaiser rolls|*|
 baguette|Bagietka|Baguette|🥖|
-toast-bread|Chleb tostowy|Toast bread|🍞|500 g
-tortilla|Wrapy do tortilli|Tortilla wraps|🫓||tortilla,tortille,tortillas,wrapy,wrappy,wraps,wrappy do tortilli
-pizza-bases|Placki do pizzy|Pizza bases|🍕||placek do pizzy,spód do pizzy,spody do pizzy
+toast-bread|Chleb tostowy|Toast bread|*|500 g
+tortilla|Wrapy do tortilli|Tortilla wraps|*||tortilla,tortille,tortillas,wrapy,wrappy,wraps,wrappy do tortilli
+pizza-bases|Placki do pizzy|Pizza bases|*||placek do pizzy,spód do pizzy,spody do pizzy
 croissant|Croissant|Croissants|🥐|
-donut|Pączki|Doughnuts|🍩|`,
+donut|Pączki|Doughnuts|*|`,
   dairy: `
-milk|Mleko|Milk|🥛|1000 ml
+milk|Mleko|Milk|*|1000 ml
 butter|Masło|Butter|🧈|200 g
 cheese|Ser żółty|Cheese|🧀|
-cheese-block|Ser w kawałku|Block of cheese|🧀|kg
-cottage-cheese|Twaróg|Curd cheese|🧀|250 g
-country-cheese|Serek wiejski|Cottage cheese|🥣|200 g
-grani|Serek Grani|Grani cheese|🥣||grani
-almette|Serek à la Almette|Almette-style soft cheese|🧀||almette,serek almette,biały serek ala almette,biały serek ala amette
-cream-cheese|Serek śmietankowy|Cream cheese|🧀|
-mozzarella|Mozzarella|Mozzarella|🧀|125 g
-feta|Ser feta|Feta|🧀|
-parmesan|Parmezan|Parmesan|🧀|
-yogurt|Jogurt naturalny|Natural yogurt|🥣|
-fruit-yogurt|Jogurt owocowy|Fruit yogurt|🍓|
-skyr|Skyr|Skyr|🥣|
-kefir|Kefir|Kefir|🥛|
-cream-18|Śmietana 18%|Soured cream|🥛|
-cream-30|Śmietanka 30%|Whipping cream|🥛|
+cheese-block|Ser w kawałku|Block of cheese|*|kg
+cottage-cheese|Twaróg|Curd cheese|*|250 g
+country-cheese|Serek wiejski|Cottage cheese|*|200 g
+grani|Serek Grani|Grani cheese|*||grani
+almette|Serek à la Almette|Almette-style soft cheese|*||almette,serek almette,biały serek ala almette,biały serek ala amette
+cream-cheese|Serek śmietankowy|Cream cheese|*|
+mozzarella|Mozzarella|Mozzarella|*|125 g
+feta|Ser feta|Feta|*|
+parmesan|Parmezan|Parmesan|*|
+yogurt|Jogurt naturalny|Natural yogurt|*|
+fruit-yogurt|Jogurt owocowy|Fruit yogurt|*|
+skyr|Skyr|Skyr|*|
+kefir|Kefir|Kefir|*|
+cream-18|Śmietana 18%|Soured cream|*|
+cream-30|Śmietanka 30%|Whipping cream|*|
 eggs|Jajka|Eggs|🥚||jajko,jaja,jaj,egg
-tofu|Tofu|Tofu|🧊|`,
+tofu|Tofu|Tofu|*|`,
   meat: `
-chicken-breast|Filet z piersi kurczaka|Chicken breast fillet|🍗|kg|pierś z kurczaka,filet z kurczaka,chicken breast
+chicken-breast|Filet z piersi kurczaka|Chicken breast fillet|*|kg|pierś z kurczaka,filet z kurczaka,chicken breast
 chicken-thighs|Udka z kurczaka|Chicken thighs|🍗|kg
-minced-meat|Mięso mielone|Minced meat|🥩|
-pork-loin|Schab|Pork loin|🥩|kg
-pork-neck|Karkówka|Pork neck|🥩|kg
+minced-meat|Mięso mielone|Minced meat|*|
+pork-loin|Schab|Pork loin|*|kg
+pork-neck|Karkówka|Pork neck|*|kg
 beef|Wołowina|Beef|🥩|kg
-sopocka|Polędwica sopocka|Sopocka pork loin|🥓||sopocka
-ham|Szynka|Ham|🥓|
+sopocka|Polędwica sopocka|Sopocka pork loin|*||sopocka
+ham|Szynka|Ham|*|
 bacon|Boczek|Bacon|🥓|
-sausage|Kiełbasa|Sausage|🌭|
-frankfurters|Parówki|Frankfurters|🌭|
-kabanosy|Kabanosy|Kabanos sausages|🌭|
-salmon|Łosoś|Salmon|🐟|kg
-smoked-salmon|Łosoś wędzony na zimno|Cold-smoked salmon|🐟||łosoś wędzony,łosoś wędzony na zimno plastry,smoked salmon
+sausage|Kiełbasa|Sausage|*|
+frankfurters|Parówki|Frankfurters|*|
+kabanosy|Kabanosy|Kabanos sausages|*|
+salmon|Łosoś|Salmon|*|kg
+smoked-salmon|Łosoś wędzony na zimno|Cold-smoked salmon|*||łosoś wędzony,łosoś wędzony na zimno plastry,smoked salmon
 herring|Śledzie|Herring|🐟|
 shrimp|Krewetki|Prawns|🦐|`,
   frozen: `
-frozen-vegetables|Mrożone warzywa|Frozen vegetables|🥦|
-frozen-fruit|Mrożone owoce|Frozen fruit|🫐|
+frozen-vegetables|Mrożone warzywa|Frozen vegetables|*|
+frozen-fruit|Mrożone owoce|Frozen fruit|*|
 fries|Frytki|Chips|🍟|
 frozen-pizza|Pizza mrożona|Frozen pizza|🍕|
 pierogi|Pierogi|Pierogi|🥟|
 ice-cream|Lody|Ice cream|🍦|
-fish-fingers|Paluszki rybne|Fish fingers|🐟|`,
+fish-fingers|Paluszki rybne|Fish fingers|*|`,
   dry: `
 pasta|Makaron|Pasta|🍝|500 g
 rice|Ryż|Rice|🍚|1000 g
-buckwheat|Kasza gryczana|Buckwheat|🌾|
-flour|Mąka|Flour|🌾|1000 g
-sugar|Cukier|Sugar|🍚|1000 g
+buckwheat|Kasza gryczana|Buckwheat|*|
+flour|Mąka|Flour|*|1000 g
+sugar|Cukier|Sugar|*|1000 g
 salt|Sól|Salt|🧂|
-oats|Płatki owsiane|Oats|🥣|
+oats|Płatki owsiane|Oats|*|
 cereal|Płatki śniadaniowe|Breakfast cereal|🥣|
-oil|Olej|Oil|🌻|1000 ml
-olive-oil|Oliwa z oliwek|Olive oil|🫒|
+oil|Olej|Oil|*|1000 ml
+olive-oil|Oliwa z oliwek|Olive oil|*|
 canned-tomatoes|Pomidory w puszce|Tinned tomatoes|🥫|400 g
-sweetcorn|Kukurydza w puszce|Tinned sweetcorn|🌽||kukurydza,sweetcorn
-beans|Fasola|Beans|🫘|
-chickpeas|Ciecierzyca|Chickpeas|🫘|
-tuna|Tuńczyk|Tuna|🐟|
+sweetcorn|Kukurydza w puszce|Tinned sweetcorn|*||kukurydza,sweetcorn
+beans|Fasola|Beans|*|
+chickpeas|Ciecierzyca|Chickpeas|*|
+tuna|Tuńczyk|Tuna|*|
 instant-noodles|Zupka chińska|Instant noodles|🍜|
-black-pepper|Pieprz|Black pepper|🌶️|
-stock-cubes|Kostki rosołowe|Stock cubes|🍲|`,
+black-pepper|Pieprz|Black pepper|*|
+stock-cubes|Kostki rosołowe|Stock cubes|*|`,
   sauces: `
-ketchup|Ketchup|Ketchup|🍅|
-mayonnaise|Majonez|Mayonnaise|🥚|
-vegan-mayo|Majonez wege|Vegan mayo|🌱||majonez wegański,wege majonez
-mustard|Musztarda|Mustard|🌭|
-soy-sauce|Sos sojowy|Soy sauce|🥢|
-tomato-paste|Koncentrat pomidorowy|Tomato paste|🍅|
-passata|Passata|Passata|🍅|
-pesto|Pesto|Pesto|🌿|
-hummus|Hummus|Hummus|🫘|
-peanut-butter|Masło orzechowe|Peanut butter|🥜|
-jam|Dżem|Jam|🍓|
+ketchup|Ketchup|Ketchup|*|
+mayonnaise|Majonez|Mayonnaise|*|
+vegan-mayo|Majonez wege|Vegan mayo|*||majonez wegański,wege majonez
+mustard|Musztarda|Mustard|*|
+soy-sauce|Sos sojowy|Soy sauce|*|
+tomato-paste|Koncentrat pomidorowy|Tomato paste|*|
+passata|Passata|Passata|*|
+pesto|Pesto|Pesto|*|
+hummus|Hummus|Hummus|*|
+peanut-butter|Masło orzechowe|Peanut butter|*|
+jam|Dżem|Jam|*|
 honey|Miód|Honey|🍯|
-vinegar|Ocet|Vinegar|🍶|`,
+vinegar|Ocet|Vinegar|*|`,
   sweets: `
 chocolate|Czekolada|Chocolate|🍫|100 g
 biscuits|Ciastka|Biscuits|🍪|
-crisps|Chipsy|Crisps|🥔|
+crisps|Chipsy|Crisps|*|
 nuts|Orzechy|Nuts|🥜|
 popcorn|Popcorn|Popcorn|🍿|
-gummies|Żelki|Gummy sweets|🍬|`,
+gummies|Żelki|Gummy sweets|*|`,
   drinks: `
-water|Woda|Water|💧|1500 ml
-sparkling-water|Woda gazowana|Sparkling water|💧|1500 ml
+water|Woda|Water|*|1500 ml
+sparkling-water|Woda gazowana|Sparkling water|*|1500 ml
 juice|Sok|Juice|🧃|1000 ml
-cola|Cola|Cola|🥤|
-cola-zero|Cola Zero|Cola Zero|🥤||coca-cola zero,coca cola zero
+cola|Cola|Cola|*|
+cola-zero|Cola Zero|Cola Zero|*||coca-cola zero,coca cola zero
 coffee|Kawa|Coffee|☕|
-tea|Herbata|Tea|🍵|
+tea|Herbata|Tea|*|
 beer|Piwo|Beer|🍺|500 ml
 wine|Wino|Wine|🍷|750 ml
-oat-milk|Napój owsiany|Oat drink|🥛|1000 ml`,
+oat-milk|Napój owsiany|Oat drink|*|1000 ml`,
   household: `
 toilet-paper|Papier toaletowy|Toilet paper|🧻|
-paper-towels|Ręczniki papierowe|Kitchen roll|🧻|
-dish-soap|Płyn do naczyń|Washing-up liquid|🧽|
-dishwasher-tablets|Tabletki do zmywarki|Dishwasher tablets|🍽️|
+paper-towels|Ręczniki papierowe|Kitchen roll|*|
+dish-soap|Płyn do naczyń|Washing-up liquid|*|
+dishwasher-tablets|Tabletki do zmywarki|Dishwasher tablets|*|
 sponges|Gąbki|Sponges|🧽|
-washing-liquid|Płyn do prania|Laundry liquid|🧺|
-washing-liquid-black|Płyn do prania - czarne|Laundry liquid for black|🖤||płyn do prania czarne,płyn do prania czarnego,płyn do czarnego
-washing-liquid-colour|Płyn do prania - kolorowe|Laundry liquid for colours|🌈||płyn do prania kolorowe,płyn do prania kolorowego,płyn do prania kolor,płyn do koloru
-fabric-softener|Płyn do płukania|Fabric softener|🌸||płyn do płukania prania,płyn do płukania do prania
-washing-machine-cleaner|Preparat do czyszczenia pralki|Washing machine cleaner|🫧||środek do czyszczenia pralki,czyścik do pralki
-dishwasher-liquid|Płyn do zmywarki|Dishwasher liquid|🍽️|
-dishwasher-cleaner|Preparat do czyszczenia zmywarki|Dishwasher cleaner|✨||środek do czyszczenia zmywarki,czyścik do zmywarki
-coffee-machine-tablets|Tabletki do czyszczenia ekspresu|Coffee machine cleaning tablets|☕||tabletki do ekspresu
-descaling-tablets|Tabletki odkamieniające do ekspresu|Coffee machine descaling tablets|💧||tabletki odkamieniające,odkamieniacz,odkamieniacz do ekspresu
-floor-cleaner|Uniwersalny płyn do podłóg|All-purpose floor cleaner|🧹||płyn do podłóg,płyn do podłogi,floor cleaner
-glass-cleaner|Płyn do szyb|Glass cleaner|🪟||płyn do okien
-surface-cleaner|Płyn Pronto do różnych powierzchni|Pronto multi-surface cleaner|🪑||pronto,płyn do różnych powierzchni
-domestos|Domestos|Domestos|🚽|
-cream-cleaner|Mleczko do czyszczenia|Cream cleaner|🧴|
-bin-bags|Worki na śmieci|Bin bags|🗑️|
-baking-paper|Papier do pieczenia|Baking paper|📜|
-aluminium-foil|Folia aluminiowa|Tin foil|✨|
-cat-food|Karma dla kota|Cat food|🐈|
-dog-food|Karma dla psa|Dog food|🐕|`,
+washing-liquid|Płyn do prania|Laundry liquid|*|
+washing-liquid-black|Płyn do prania - czarne|Laundry liquid for black|*||płyn do prania czarne,płyn do prania czarnego,płyn do czarnego
+washing-liquid-colour|Płyn do prania - kolorowe|Laundry liquid for colours|*||płyn do prania kolorowe,płyn do prania kolorowego,płyn do prania kolor,płyn do koloru
+fabric-softener|Płyn do płukania|Fabric softener|*||płyn do płukania prania,płyn do płukania do prania
+washing-machine-cleaner|Preparat do czyszczenia pralki|Washing machine cleaner|*||środek do czyszczenia pralki,czyścik do pralki
+dishwasher-liquid|Płyn do zmywarki|Dishwasher liquid|*|
+dishwasher-cleaner|Preparat do czyszczenia zmywarki|Dishwasher cleaner|*||środek do czyszczenia zmywarki,czyścik do zmywarki
+coffee-machine-tablets|Tabletki do czyszczenia ekspresu|Coffee machine cleaning tablets|*||tabletki do ekspresu
+descaling-tablets|Tabletki odkamieniające do ekspresu|Coffee machine descaling tablets|*||tabletki odkamieniające,odkamieniacz,odkamieniacz do ekspresu
+floor-cleaner|Uniwersalny płyn do podłóg|All-purpose floor cleaner|*||płyn do podłóg,płyn do podłogi,floor cleaner
+glass-cleaner|Płyn do szyb|Glass cleaner|*||płyn do okien
+surface-cleaner|Płyn Pronto do różnych powierzchni|Pronto multi-surface cleaner|*||pronto,płyn do różnych powierzchni
+domestos|Domestos|Domestos|*|
+cream-cleaner|Mleczko do czyszczenia|Cream cleaner|*|
+bin-bags|Worki na śmieci|Bin bags|*|
+baking-paper|Papier do pieczenia|Baking paper|*|
+aluminium-foil|Folia aluminiowa|Tin foil|*|
+cat-food|Karma dla kota|Cat food|🐱|
+dog-food|Karma dla psa|Dog food|🐶|`,
   hygiene: `
-shampoo|Szampon|Shampoo|🧴|
+shampoo|Szampon|Shampoo|*|
 shower-gel|Żel pod prysznic|Shower gel|🚿|
 soap|Mydło|Soap|🧼|
-toothpaste|Pasta do zębów|Toothpaste|🪥|
-deodorant|Dezodorant|Deodorant|🧴|
-tissues|Chusteczki|Tissues|🤧|
-cotton-pads|Płatki kosmetyczne|Cotton pads|☁️|
-pads|Podpaski|Sanitary pads|🌸|`,
+toothpaste|Pasta do zębów|Toothpaste|*|
+deodorant|Dezodorant|Deodorant|*|
+tissues|Chusteczki|Tissues|*|
+cotton-pads|Płatki kosmetyczne|Cotton pads|*|
+pads|Podpaski|Sanitary pads|*|`,
 };
 
 export const CATALOG: CatalogEntry[] = Object.entries(RAW).flatMap(([section, text]) =>
   text.trim().split('\n').map((line) => {
-    const [id, pl, en, emoji, size, also] = line.split('|');
+    const [id, pl, en, picture, size, also] = line.split('|');
     const pack = size.match(/^(\d+) (g|ml)$/);
     return {
-      id, pl, en, emoji,
+      id, pl, en, icon: picture === '*' ? id : picture,
       section: section as SectionId,
       sold: size === 'kg' ? 'weight' : 'pcs',
       ...(also && { also: also.split(',') }),

@@ -39,7 +39,7 @@ describe('typing', () => {
 describe('products', () => {
   it('catalog is sound', () => {
     expect(BY_ID.size).toBe(CATALOG.length);
-    for (const c of CATALOG) expect(c.pl && c.en && c.emoji, c.id).toBeTruthy();
+    for (const c of CATALOG) expect(c.pl && c.en && c.icon, c.id).toBeTruthy();
     for (const c of CATALOG) for (const n of [c.pl, c.en, ...(c.also ?? [])]) expect(o.findOrMake({ ...S(), products: {} }, n).id, n).toBe(c.id);
     const names = CATALOG.map((c) => c.pl.toLowerCase());
     expect(new Set(names).size).toBe(names.length);

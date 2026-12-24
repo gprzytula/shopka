@@ -4,5 +4,6 @@ dist
 # private data: never publish
 .env
 .env.*
-.claude/
+.claude/*
+!.claude/skills/
 shopka-*.json

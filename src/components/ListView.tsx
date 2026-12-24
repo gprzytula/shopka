@@ -2,7 +2,7 @@ import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { money, sectionName, shortDate, t } from '../i18n';
 import { addDays, closing } from '../lib/days';
-import { addAll, addItem, amountText, emojiOf, finish, getProduct, grouped, nameOf, parseList, patchItem, qtyText, totals, unpricedBought, type Meant } from '../lib/ops';
+import { addAll, addItem, amountText, finish, getProduct, grouped, nameOf, parseList, patchItem, qtyText, totals, unpricedBought, type Meant } from '../lib/ops';
 import { cost, setPrice } from '../lib/price';
 import { backupDue, runningOut } from '../lib/trips';
 import { back, editProduct, go, inbox, route, state, tab, today, update } from '../state';
@@ -10,7 +10,7 @@ import type { Item } from '../types';
 import { Hamster, type Mood } from './Hamster';
 import { namesText, QuickAdd } from './QuickAdd';
 import { saveFile } from './Settings';
-import { BackBar, endsHint, Icon, LinePrice, PriceField, promoHint, Round, Stepper } from './ui';
+import { BackBar, endsHint, Icon, LinePrice, PriceField, ProductPicture, promoHint, Round, Stepper } from './ui';
 
 /**
  * Shop mode: a tapped row keeps its place (product id → is it shown in the basket) until nothing was
@@ -179,7 +179,7 @@ function RunningOut() {
       <h2>{t('runningOut')}</h2>
       {all.map((p) => {
         const name = nameOf(p, s.lang);
-        return <button type="button" class="chip" key={p.id} aria-label={`${t('add')}: ${name}`} onClick={() => update((st) => addItem(st, p), t('added', { x: name }))}>{emojiOf(p)} {name} <Icon name="plus" size={16} /></button>;
+        return <button type="button" class="chip" key={p.id} aria-label={`${t('add')}: ${name}`} onClick={() => update((st) => addItem(st, p), t('added', { x: name }))}><ProductPicture p={p} />{name}<Icon name="plus" size={16} /></button>;
       })}
     </div>
   );

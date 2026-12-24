@@ -35,9 +35,11 @@ src/
     match.ts      other endings and typos: "mleka", "mlecko"
     norm.ts       text without accents, slugs
     catalog.ts    known products, sections, starter tiles
+    icons.ts      every picture with its names, which one fits a typed name
     store.ts      load, save, cleaning of saved data and backups
-  components/     screens, plus Hamster, QuickAdd and ui (shared parts)
-tests/            one file per topic: days, ops, price, trips
+  components/     screens, plus Hamster, QuickAdd, ui (shared parts) and art (our drawings)
+tests/            one file per topic: days, icons, ops, price, trips
+dev/pictures.html every picture at its real sizes, on the dev server only
 ```
 
 | Route | Screen | File |
@@ -60,6 +62,7 @@ tests/            one file per topic: days, ops, price, trips
 - Money is whole grosze. An amount is pieces, or grams for things sold by weight.
 - A product is on the list at most once. A tile in "W domu" has no state of its own.
 - Pasted lists and backup files are untrusted: clean them, never use `innerHTML`.
+- A picture is an emoji or the name of a drawing in `art.ts`. Phones save it (`Product.icon`): never rename or remove one.
 - The catalog has no prices: made-up prices would give false totals.
 
 **Shared address**
@@ -69,7 +72,8 @@ tests/            one file per topic: days, ops, price, trips
 **Look and texts**
 - Every text goes in `i18n.ts` in both languages. Polish is the default.
 - Text sizes in `styles.css` are in rem, so the larger text works.
-- Yellow means only "to buy" and "on promotion". Tap targets are at least 44 px.
+- Yellow means only "to buy" and "on promotion" (pictures of things may be yellow). Tap targets are at least 44 px.
+- No two products share a picture. Pictures always sit on a light plate (`.pic`).
 - No Biedronka logo, ladybird or colours.
 
 **Repo**
@@ -84,12 +88,9 @@ tests/            one file per topic: days, ops, price, trips
 4. Check at 320 and 375 px, light and dark, normal and larger text.
 5. Update README (features) and DESIGN (rules). If a screen in `docs/screenshots/` changed, take it again: 375 × 780 px, made-up data only.
 
-## Adding products or starter tiles
+## Adding products, tiles or pictures
 
-1. One line in `RAW` in `lib/catalog.ts`, under its section: `id|Polish|English|emoji|size|other names`. Size is `kg` (sold by weight), one pack (`500 g`, `1000 ml`) or empty. Look first: the product may be there under another name.
-2. Other names are for the singular, common misspellings and old names. A name may belong to one product only. No brackets or commas in names: they would break the list as text.
-3. For a tile in "W domu", also add it to `STARTER_TILES` with `since` one higher than `STARTER_VERSION`, and raise `STARTER_VERSION`. Phones in use then get it once.
-4. Update the number of tiles in `tests/ops.test.ts` and in the README.
+Use the skill `add-items` ([.claude/skills/add-items/SKILL.md](.claude/skills/add-items/SKILL.md)): the line in the catalog, a picture in our style, starter tiles, and the checks.
 
 ## Publishing
 

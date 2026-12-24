@@ -2,11 +2,11 @@ import { signal } from '@preact/signals';
 import { useState } from 'preact/hooks';
 import { placeName, t } from '../i18n';
 import { PLACE_IDS } from '../lib/catalog';
-import { addTile, allAtHome, allMissing, emojiOf, itemOf, nameOf, qtyText, tiles, toggleTile, type TileGroup } from '../lib/ops';
+import { addTile, allAtHome, allMissing, itemOf, nameOf, qtyText, tiles, toggleTile, type TileGroup } from '../lib/ops';
 import { back, go, state, update } from '../state';
 import { Hamster } from './Hamster';
 import { namesText, QuickAdd } from './QuickAdd';
-import { BackBar, Icon, Round } from './ui';
+import { BackBar, Icon, ProductPicture, Round } from './ui';
 
 const GROUPS: TileGroup[] = ['food', 'nonfood'];
 /** Kept outside, so coming back from a product shows the same tab. */
@@ -58,8 +58,8 @@ export function HomeView() {
                       navigator.vibrate?.(15);
                       update((st) => toggleTile(st, p.id), item?.done ? t('removed', { x: nameOf(p, s.lang) }) : undefined);
                     }}>
-                    {!editing && <span class="mark"><Icon name={!item ? 'check' : item.done ? 'basketFull' : 'basket'} size={18} /></span>}
-                    <span class="emoji">{emojiOf(p)}</span>
+                    {!editing && <span class="mark"><Icon name={!item ? 'check' : item.done ? 'basketFull' : 'basket'} size={20} /></span>}
+                    <ProductPicture p={p} />
                     <span class="tile-name">{nameOf(p, s.lang)}</span>
                     <small>{editing ? qtyText(p, p.usual!.qty, s.lang)
                       : !item ? t('here') : item.done ? t('tileBasket') : t('buy', { x: qtyText(p, item.qty, s.lang) })}</small>

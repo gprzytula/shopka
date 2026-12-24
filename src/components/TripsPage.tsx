@@ -1,9 +1,10 @@
 import { money, monthName, shortDate, t } from '../i18n';
-import { amountText, emojiOf, getProduct, nameOf } from '../lib/ops';
+import { amountText, getProduct, nameOf } from '../lib/ops';
+import { guessPicture } from '../lib/icons';
 import { months, removeTrip, unpricedIn } from '../lib/trips';
 import { state, update } from '../state';
 import type { Trip } from '../types';
-import { BackBar, Icon } from './ui';
+import { BackBar, Icon, Picture, ProductPicture } from './ui';
 
 const spent = (total: number, unpriced: number) =>
   !total ? t('noPrices') : unpriced ? `${t('atLeast')} ${money(total)}` : money(total);
@@ -25,7 +26,7 @@ function OneTrip({ trip }: { trip: Trip }) {
             // one of ours that was forgotten: only its id is left
             const name = p ? nameOf(p, s.lang) : i.productId.replace(/^x-/, '').replace(/-/g, ' ');
             return (
-              <li key={i.productId} class="row plain"><span class="emoji">{p ? emojiOf(p) : '🛒'}</span>
+              <li key={i.productId} class="row plain">{p ? <ProductPicture p={p} /> : <Picture icon={guessPicture(name, s.lang) ?? '🛍️'} />}
                 <span class="name">{name}{p && amountText(p, i.qty, s.lang) && <small>{amountText(p, i.qty, s.lang)}</small>}</span>
                 <span class="price">{i.paid === undefined ? <small>{t('noPrice')}</small> : money(i.paid)}</span></li>
             );

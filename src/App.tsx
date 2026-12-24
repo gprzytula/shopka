@@ -7,7 +7,7 @@ import { ProductPage } from './components/ProductPage';
 import { Settings } from './components/Settings';
 import { InboxPage, TextPage } from './components/TextPage';
 import { TripsPage } from './components/TripsPage';
-import { Icon } from './components/ui';
+import { Drawing } from './components/ui';
 import { t } from './i18n';
 import { route, saveFailed, tab, toast, undo } from './state';
 
@@ -47,7 +47,7 @@ export function App() {
       {isTab && (
         <nav class="tabs">
           {TABS.map((x) => (
-            <button type="button" key={x} aria-current={x === current ? 'page' : undefined} onClick={() => tab(x)}><Icon name={x} />{t(x)}</button>
+            <button type="button" key={x} aria-current={x === current ? 'page' : undefined} onClick={() => tab(x)}><Drawing name={'ui-' + x} size={30} />{t(x)}</button>
           ))}
         </nav>
       )}

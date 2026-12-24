@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '../i18n';
-import { amountText, emojiOf, getProduct, nameOf, priceBought, unpricedBought } from '../lib/ops';
+import { amountText, getProduct, nameOf, priceBought, unpricedBought } from '../lib/ops';
 import { back, state, today, update } from '../state';
-import { BackBar, PriceField } from './ui';
+import { BackBar, PriceField, ProductPicture } from './ui';
 
 /** Enter goes to the next price; after the last one the keyboard closes. */
 function next(input: HTMLInputElement) {
@@ -29,7 +29,7 @@ export function MissingPrices() {
             {items.map((i) => {
               const p = getProduct(s, i.productId);
               if (!p) return null;
-              const label = [emojiOf(p), nameOf(p, s.lang), amountText(p, i.qty, s.lang)].filter(Boolean).join(' ');
+              const label = <><ProductPicture p={p} />{[nameOf(p, s.lang), amountText(p, i.qty, s.lang)].filter(Boolean).join(' ')}</>;
               return (
                 <li key={p.id} class="row">
                   <PriceField p={p} label={label} suffix={p.sold === 'weight' ? 'zł/kg' : t('zlEach')} onEnter={next}

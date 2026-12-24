@@ -1,5 +1,6 @@
 import type { Item, PricePoint, Product, Promo, SectionId, State, Trip } from '../types';
 import { BY_ID, PLACE_IDS, SECTION_IDS } from './catalog';
+import { isPicture } from './icons';
 import { addStarterTiles, initialState } from './ops';
 import { clampQty } from './parse';
 
@@ -34,6 +35,7 @@ function cleanProduct(id: string, x: unknown): Product | undefined {
   const usual = obj(o.usual);
   return only<Product>({
     id, name, sold,
+    icon: isPicture(o.icon) ? o.icon : undefined,
     section: SECTION_IDS.includes(o.section as SectionId) ? (o.section as SectionId) : 'other',
     pack: packQty && (pack.unit === 'g' || pack.unit === 'ml') ? { qty: packQty, unit: pack.unit } : undefined,
     usual: o.usual ? { qty: clampQty(sold, Number(usual.qty) || 1), place: PLACE_IDS.find((p) => p === usual.place) ?? 'cupboard' } : undefined,

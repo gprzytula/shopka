@@ -29,6 +29,8 @@ export interface Product {
   id: string;
   /** set for our own products; catalog ones take the name from the catalog */
   name?: string;
+  /** a picture chosen by hand; without one it follows from the catalog or the name */
+  icon?: string;
   section: SectionId;
   sold: Sold;
   /** size of one piece, for the price per kg or litre */

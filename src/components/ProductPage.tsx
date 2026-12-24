@@ -1,12 +1,14 @@
+import { useState } from 'preact/hooks';
 import { money, placeName, sectionName, shortDate, t } from '../i18n';
 import { PLACE_IDS, SECTION_IDS } from '../lib/catalog';
-import { addItem, defaultPlace, defaultQty, emojiOf, forgetProduct, getProduct, itemOf, nameOf, patchItem, removeItem, setSold } from '../lib/ops';
+import { PICTURES, pictureName, suggestPictures } from '../lib/icons';
+import { addItem, defaultPlace, defaultQty, forgetProduct, getProduct, iconOf, itemOf, nameOf, patchItem, removeItem, setSold } from '../lib/ops';
 import { parsePrice } from '../lib/parse';
 import { activePromo, hasHistory, lowest, perUnit, promoUnitPrice, remember, setPrice } from '../lib/price';
 import { back, editProduct, state, today, update } from '../state';
 import type { PricePoint, Product, Promo, PromoKind, SectionId } from '../types';
 import { Hamster } from './Hamster';
-import { BackBar, Choice, endsHint, Field, Icon, LinePrice, PriceField, promoHint, showPrice, Stepper, Switch, wholeNumber } from './ui';
+import { BackBar, Choice, endsHint, Field, Icon, LinePrice, PictureChoice, PriceField, ProductPicture, promoHint, showPrice, Stepper, Switch, wholeNumber } from './ui';
 
 function OnList({ p }: { p: Product }) {
   const item = itemOf(state.value, p.id);
@@ -183,17 +185,42 @@ function More({ p }: { p: Product }) {
   );
 }
 
+/** Every picture there is: first those that fit the name, then all by shop section. */
+function Pictures({ p, onDone }: { p: Product; onDone: () => void }) {
+  const { lang } = state.value;
+  const now = iconOf(p, lang);
+  const pick = (icon?: string) => {
+    if (icon !== now) editProduct(p.id, ({ icon: _, ...rest }) => (icon ? { ...rest, icon } : rest), t('pictureChanged', { x: icon ? pictureName(icon, lang) : nameOf(p, lang) }));
+    onDone();
+  };
+  const all = SECTION_IDS.map((id) => ({ title: sectionName(id), icons: PICTURES.filter((x) => x.section === id).map((x) => x.icon) }));
+  return (
+    <section>
+      <h2>{t('pickPicture')}</h2>
+      {[{ title: t('pictureFits'), icons: suggestPictures(nameOf(p, lang), lang) }, ...all].map(({ title, icons }) => (
+        <div key={title}><h3>{title}</h3><div class="card"><PictureChoice label={title} icons={icons} value={now} onPick={pick} /></div></div>
+      ))}
+      {p.icon && <button type="button" class="wide new" onClick={() => pick()}>{t('pictureAuto')}</button>}
+    </section>
+  );
+}
+
 export function ProductPage({ id }: { id: string }) {
+  const [picking, setPicking] = useState(false);
   const p = getProduct(state.value, id);
   if (!p) return <main><BackBar title={t('gone')} /></main>;
   return (
     <main>
-      <BackBar title={nameOf(p, state.value.lang)}><span class="emoji large">{emojiOf(p)}</span></BackBar>
+      <BackBar title={nameOf(p, state.value.lang)}>
+        <button type="button" class="picture" aria-label={t('changePicture')} title={t('changePicture')} aria-expanded={picking} onClick={() => setPicking(!picking)}>
+          <ProductPicture p={p} /><span class="edit"><Icon name={picking ? 'x' : 'pencil'} size={16} /></span></button>
+      </BackBar>
+      {picking ? <Pictures p={p} onDone={() => { setPicking(false); scrollTo(0, 0); }} /> : <>
       <OnList p={p} />
       <Prices p={p} />
       <History p={p} />
       <Usual p={p} />
-      <More p={p} />
+      <More p={p} /></>}
     </main>
   );
 }
