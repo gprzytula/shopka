@@ -79,6 +79,7 @@ dev/pictures.html every picture at its real sizes, on the dev server only
 **Repo**
 - No personal data in the repo or in commit messages.
 - Few dependencies; workflow actions pinned to a commit.
+- The built page may load and call only our own address (`POLICY` in `vite.config.ts`). Inline scripts are blocked too.
 
 ## Adding a feature
 
@@ -100,4 +101,4 @@ A push to `main` tests, builds and publishes the site in about a minute (`.githu
 
 - Offline use can be tested on `npm run preview` (stop the server, reload). In the Claude browser pane it does not register on the published address; test that on a phone.
 - Not yet tried on a real phone: installing, vibration, the screen staying on, the share menu, whether the phone's own text size changes the app, and whether Przepisnik opens the installed app. Delete what the owner confirms.
-- `npm audit` lists `glob` and `minimatch` (moderate): they come with the offline plugin, run only during the build and are not in the app.
+- `npm audit` reports nothing. `overrides` forces `glob` 14.0.9, newer than the offline plugin asks for; remove it once `workbox-build` requires a fixed version itself.
