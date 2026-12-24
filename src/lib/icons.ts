@@ -1,6 +1,7 @@
 import type { Lang, SectionId } from '../types';
 import { CATALOG, SECTION_IDS } from './catalog';
 import { stem } from './match';
+import { norm } from './norm';
 
 /*
  * Every picture the app has: those of the catalog, and more that wait for things the catalog does not know.
@@ -45,7 +46,7 @@ cream-18|śmietana|cream
 cream-30|śmietanka|cream
 🧀|ser,gouda,edam,camembert,ser pleśniowy|cheese
 spread|pasta kanapkowa,pasta jajeczna,pasta,smalec,serek|sandwich spread,spread
-🍮|budyń,kisiel,deser,galaretka|pudding,dessert,jelly`,
+🍮|budyń,kisiel,deser|pudding,dessert`,
   meat: `
 chicken-breast|kurczak,pierś|chicken
 🐟|śledź|herring
@@ -63,9 +64,9 @@ ham|wędlina,wędliny|cold cuts
 🧊|kostki lodu,lód|ice cubes,ice`,
   dry: `
 🥣|płatki,musli,granola|cereal,muesli,granola
-spices|przyprawy,przyprawa,papryka mielona,papryka słodka,curry,oregano,bazylia,cynamon,kurkuma,majeranek,tymianek,kumin,kminek,gałka muszkatołowa,czosnek granulowany|spices,paprika,oregano,cinnamon
+spices|przyprawy,przyprawa,papryka mielona,curry,oregano,bazylia,cynamon,kurkuma,majeranek,tymianek,kminek|spices,paprika,oregano,cinnamon
 yeast|drożdże|yeast
-baking-powder|proszek do pieczenia,soda oczyszczona,cukier waniliowy,żelatyna|baking powder,baking soda,vanilla sugar
+baking-powder|soda oczyszczona,cukier waniliowy,żelatyna|baking soda,vanilla sugar
 breadcrumbs|bułka tarta,panierka|breadcrumbs
 🌾|kasza,kasza jaglana,kasza jęczmienna,kuskus,bulgur,otręby|groats,couscous,bulgur
 🍲|zupa,barszcz,żurek,rosół,bulion|soup,broth
@@ -179,6 +180,9 @@ for (const section of SECTION_IDS) {
 }
 export const PICTURES = [...BY_ICON.values()];
 export const isPicture = (x: unknown): x is string => typeof x === 'string' && BY_ICON.has(x);
+const REAL = new Set(PICTURES.flatMap((x) => x.pl.map(norm)));
+/** "Mięso" is a word we have a picture for, so it is not a mistyped "miso". */
+export const isRealWord = (name: string): boolean => REAL.has(norm(name));
 export const pictureName = (icon: string, lang: Lang): string => BY_ICON.get(icon)?.[lang][0] ?? '';
 
 /** Words that say nothing about the thing. */

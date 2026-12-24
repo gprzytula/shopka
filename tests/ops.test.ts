@@ -3,7 +3,7 @@ import { BY_ID, CATALOG, NONFOOD_PLACES } from '../src/lib/catalog';
 import * as o from '../src/lib/ops';
 import { fitAmount, parsePrice, parseTyped } from '../src/lib/parse';
 import { clean, readBackup } from '../src/lib/store';
-import type { State } from '../src/types';
+import type { Product, State } from '../src/types';
 
 const D = '2026-12-23';
 const S = o.initialState;
@@ -220,9 +220,9 @@ describe('list as text', () => {
 describe('a list from Przepisnik', () => {
   const needed = (s: State, text: string) => o.addNeeded(s, meant(s, text));
   it('reads its lines', () => {
-    const s = needed(S(), 'masło 50 g\nmleko 1500 ml\ncebula 3 szt.\nczosnek (4 ząbki)\nmąka pszenna 300 g (sprawdź w domu)');
+    const s = needed(S(), 'masło 50 g\nmleko 1500 ml\ncebula 3 szt.\nczosnek (4 ząbki)\nmąka orkiszowa 300 g (sprawdź w domu)');
     expect(s.items.map((i) => [i.productId, i.qty, i.note])).toEqual([
-      ['butter', 1, undefined], ['milk', 2, undefined], ['onion', 500, '3 szt.'.replace('.', '')], ['garlic', 1, '4 ząbki'], ['x-maka-pszenna', 1, '300 g, sprawdź w domu'],
+      ['butter', 1, undefined], ['milk', 2, undefined], ['onion', 500, '3 szt.'.replace('.', '')], ['garlic', 1, '4 ząbki'], ['x-maka-orkiszowa', 1, '300 g, sprawdź w domu'],
     ]);
   });
   it('never makes our list smaller or drops a note', () => {
@@ -249,13 +249,32 @@ describe('saved data', () => {
     expect(Object.keys(s.products)).toEqual(['milk']);
     expect(s.items).toEqual([{ productId: 'milk', qty: 1, done: false }]);
     expect(s.sections[0]).toBe('dairy');
-    expect(s.sections.length).toBe(12);
+    expect(s.sections.length).toBe(13);
   });
   it('knows no product called like a built-in property', () => {
     for (const id of ['constructor', 'toString', '__proto__']) {
       expect(o.getProduct(S(), id), id).toBeUndefined();
       expect(clean({ ...S(), items: [{ productId: id, qty: 1 }] }).items, id).toEqual([]);
     }
+  });
+  it('knows what our recipes need, also in the words of Przepisnik', () => {
+    const asked = {
+      asian: 'sos ostrygowy\nolej chilli\nciemny sos sojowy\nkimchi\nwino shaoxing\nmakaron udon\npasta doubanjiang\npasta miso\nkostka curry\nsos rybny\npanko\nmakaron ryżowy\nświeży makaron jajeczny\npasta z tamaryndowca\nsezam\nskrobia kukurydziana\ntahini\nmąka ryżowa\nglutaminian sodu\ndashi\nwakame\ndoenjang\nryż do sushi\nwasabi',
+      dry: 'proszek do pieczenia\ncukier puder\nmąka pszenna\nmąka ziemniaczana\nmąka kukurydziana\ngalaretka\npapryka słodka mielona\npapryka ostra mielona\nbulion w proszku\nkumin\nczosnek granulowany\ngałka muszkatołowa\npieprz biały\noliwa',
+      produce: 'dymka\nkiełki fasoli mung\nczerwona cebula\nkoper',
+      meat: 'łopatka wieprzowa\nwołowina mielona',
+      dairy: 'margaryna',
+      sweets: 'biszkopty',
+    };
+    for (const [section, text] of Object.entries(asked)) {
+      const found = meant(S(), text);
+      expect(new Set(found.map((m) => m.p.id)).size).toBe(text.split('\n').length);
+      for (const { p, guess } of found) expect([BY_ID.has(p.id), p.section, guess], p.id).toEqual([true, section, undefined]);
+    }
+  });
+  it('does not take another real word for a typo', () => {
+    for (const { p, guess } of meant(S(), 'mięso\noliwki')) expect([p.id.startsWith('x-'), guess], p.id).toEqual([true, undefined]);
+    expect(meant(S(), 'mlecko')[0].guess?.id).toBe('milk');
   });
   it('gives an older phone the new tiles once', () => {
     const s = S();
@@ -278,7 +297,7 @@ describe('saved data', () => {
     const ids = o.parseList(asked).map((l) => o.findOrMake(S(), l.name));
     expect(new Set(ids.map((p) => p.id)).size).toBe(26);
     for (const p of ids) expect(p.usual, p.id).toBeTruthy();
-    expect(o.tiles(S()).length).toBe(69);
+    expect(o.tiles(S()).length).toBe(80);
   });
   it('has the usual things that are not food', () => {
     const asked = 'Tabletki do czyszczenia ekspresu\nTabletki odkamieniające do ekspresu\nPłyn do płukania do prania\nPłyn do prania - czarne\nPłyn do prania - kolorowe\nPłyn do zmywarki\nPapier toaletowy\nRęczniki papierowe\nPreparat do czyszczenia zmywarki\nPreparat do czyszczenia pralki\nUniwersalny płyn do podłóg\nPłyn do szyb\nPłyn do różnych powierzchni (Pronto)\nDomestos\nMleczko do czyszczenia';
@@ -288,7 +307,7 @@ describe('saved data', () => {
     // a phone with the previous tiles gets them too, and keeps its own
     const old = { ...S(), starter: 2, products: { milk: S().products.milk } };
     expect(o.tiles(clean(old), 'nonfood').length).toBe(24);
-    expect(o.tiles(clean(old), 'food').length).toBe(11); // milk, and the ten of version 5
+    expect(o.tiles(clean(old), 'food').length).toBe(22); // milk, the ten of version 5 and the eleven of version 6
   });
   it('has the usual things added later, each in its place', () => {
     const asked = {
@@ -296,6 +315,7 @@ describe('saved data', () => {
       cupboard: 'Piwo żywiec zero\nKawa w ziarniach 1 kg\nOlej rzepakowy\nOcet\nCukier (1 kg)\nSok z limonki (koncentrat)\nSok z cytryny (koncentrat)\nSpody na pizze (Placki na pizze)',
       clean: 'Mydło w płynie\nPlyn do mycia naczyn',
       care: 'Platki kosmetyczne\nŻel pod prysznic\nSzampon\nTonik do Twarzy\nKrem do twarzy\nSerum do twarzy\nKrem pod oczy\nSerum pod oczy\nMydło w kostce',
+      asian: 'sos sojowy\nmirin\nocet ryżowy\nPasta paprykowa Gochujang\nPapryka chilli Gochugaru\nSos Tonkatsu\nSos chilli sriracha\nOlej sezamowy\nNori\nGrzyby shitake\nsos Worcester',
     };
     for (const [place, text] of Object.entries(asked)) {
       const found = meant(S(), text);
@@ -314,6 +334,28 @@ describe('saved data', () => {
     expect([next.products['eye-cream'], next.products['liquid-soap']]).toEqual([undefined, undefined]); // ours are used instead
     const back = o.setProduct(next, { ...next.products.shampoo, usual: { qty: 2, place: 'clean' } });
     expect(clean(JSON.parse(JSON.stringify(back))).products.shampoo.usual?.place).toBe('clean');
+  });
+  it('moves soy sauce and the like to "Azjatyckie" once', () => {
+    const p = (id: string, more: Partial<Product>): Product => ({ id, section: 'sauces', sold: 'pcs', history: [], ...more });
+    const cupboard = { qty: 2, place: 'cupboard' as const };
+    const { products: all } = S();
+    const old = { ...S(), starter: 5, sections: S().sections.filter((x) => x !== 'asian'), products: {
+      milk: all.milk, vinegar: all.vinegar,
+      'soy-sauce': p('soy-sauce', { price: 899, usual: cupboard }),
+      'x-mirin': p('x-mirin', { name: 'mirin', section: 'other', usual: { qty: 1, place: 'fridge' } }),
+      'x-nori': p('x-nori', { name: 'Nori', section: 'other' }),
+      'x-ocet-ryzowy': p('x-ocet-ryzowy', { name: 'Ocet ryżowy', usual: cupboard }),
+    } };
+    const next = clean(JSON.parse(JSON.stringify(old)));
+    expect(next.sections.at(-1)).toBe('asian');
+    expect(next.products['soy-sauce']).toMatchObject({ section: 'asian', price: 899, usual: { qty: 2, place: 'asian' } });
+    expect(next.products['x-mirin']).toMatchObject({ section: 'asian', usual: { place: 'fridge' } }); // put there by hand
+    expect(next.products['x-nori']).toMatchObject({ section: 'asian', usual: { qty: 1, place: 'asian' } });
+    expect(next.products['x-ocet-ryzowy']).toMatchObject({ section: 'asian', usual: { place: 'asian' } });
+    expect(next.products.vinegar).toEqual(all.vinegar);
+    expect(Object.values(next.products).filter((x) => x.section === 'asian').length).toBe(11); // no second mirin or nori
+    const back = o.setProduct(next, { ...next.products['soy-sauce'], section: 'sauces', usual: cupboard });
+    expect(clean(JSON.parse(JSON.stringify(back))).products['soy-sauce']).toMatchObject({ section: 'sauces', usual: cupboard });
   });
   it('moves tiles to the newer places once', () => {
     const at = (s: State, id: string) => s.products[id].usual?.place;

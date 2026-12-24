@@ -1,6 +1,6 @@
 import type { Item, PlaceId, Product, State, Trip } from '../types';
 import { BY_ID, CATALOG, NONFOOD_PLACES, OWN_PLACE, SECTION_IDS, SECTIONS, STARTER_TILES, STARTER_VERSION } from './catalog';
-import { guessPicture } from './icons';
+import { guessPicture, isRealWord } from './icons';
 import { stem, typoDistance } from './match';
 import { norm, slug } from './norm';
 import { clampQty, fitAmount, parseTyped, type Typed } from './parse';
@@ -35,6 +35,14 @@ export function addStarterTiles(s: State): State {
     for (const p of Object.values(products)) {
       const c = known(p);
       if (p.usual?.place === 'clean' && (c ?? p).section === 'hygiene' && !OWN_PLACE.has(c?.id ?? p.id)) products[p.id] = { ...p, usual: { ...p.usual, place: 'care' } };
+    }
+  }
+  // version 6 added the section and place "asian": soy sauce, and the like written by hand, move there; a place chosen by hand stays
+  if (s.starter < 6) {
+    for (const p of Object.values(products)) {
+      if (known(p)?.section !== 'asian') continue;
+      const usual = p.usual?.place === SECTIONS[p.section].place ? { ...p.usual, place: 'asian' as const } : p.usual;
+      products[p.id] = { ...p, section: 'asian', ...(usual && { usual }) };
     }
   }
   for (const { id, qty, since, place } of STARTER_TILES) {
@@ -124,6 +132,7 @@ export function findClose(s: State, name: string): { p: Product; sure: boolean }
   const same = all.filter((p) => polishNamesOf(p).some((n) => stem(n) === root) || namesOf(p).some(plural));
   // "mak" is not "mąka": a short word without an ending says too little
   if (same.length) return { p: same[0], sure: same.length === 1 && (root !== q || q.length > 3) };
+  if (isRealWord(q)) return undefined;
   let best: { p: Product; d: number } | undefined;
   for (const p of all) {
     for (const n of s.lang === 'en' ? namesOf(p) : polishNamesOf(p)) {

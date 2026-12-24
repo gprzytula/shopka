@@ -26,9 +26,11 @@ export const SECTIONS: Record<SectionId, { icon: string; place: PlaceId }> = {
   household: { icon: '🧽', place: 'clean' },
   hygiene: { icon: '🧴', place: 'care' },
   other: { icon: '🛍️', place: 'cupboard' },
+  // bought online, apart from the rest, so it comes last
+  asian: { icon: '🥢', place: 'asian' },
 };
 export const SECTION_IDS = Object.keys(SECTIONS) as SectionId[];
-const FOOD_PLACES: PlaceId[] = ['fridge', 'cupboard', 'wardrobe', 'freezer'];
+const FOOD_PLACES: PlaceId[] = ['fridge', 'cupboard', 'wardrobe', 'freezer', 'asian'];
 export const NONFOOD_PLACES: PlaceId[] = ['dishwasher', 'coffee', 'laundry', 'clean', 'care'];
 export const PLACE_IDS: PlaceId[] = [...FOOD_PLACES, ...NONFOOD_PLACES];
 
@@ -55,6 +57,8 @@ carrots|Marchew|Carrots|🥕|kg
 parsley-root|Pietruszka korzeń|Parsley root|*|kg
 celeriac|Seler|Celeriac|*|kg
 onion|Cebula|Onions|🧅|kg|cebule,onion
+red-onion|Czerwona cebula|Red onions|*|kg|cebula czerwona
+green-onion|Dymka|Scallions|*||cebula dymka,cebulka dymka
 spring-onion|Szczypiorek|Spring onions|*|
 garlic|Czosnek|Garlic|🧄|
 pepper|Papryka|Peppers|*|kg|papryki,pepper
@@ -68,7 +72,8 @@ lettuce|Sałata|Lettuce|🥬|
 rocket|Rukola|Rocket|*|
 mushrooms|Pieczarki|Mushrooms|*|500 g
 parsley|Natka pietruszki|Parsley|🌿|
-dill|Koperek|Dill|*|
+dill|Koperek|Dill|*||koper
+bean-sprouts|Kiełki fasoli mung|Mung bean sprouts|*||kiełki mung
 ginger|Imbir|Ginger|*|kg
 avocado|Awokado|Avocado|🥑||avocados
 apples|Jabłka|Apples|🍎|kg
@@ -112,13 +117,16 @@ kefir|Kefir|Kefir|*|
 cream-18|Śmietana 18%|Soured cream|*|
 cream-30|Śmietanka 30%|Whipping cream|*|
 eggs|Jajka|Eggs|🥚||jajko,jaja,jaj,egg
-tofu|Tofu|Tofu|*|`,
+tofu|Tofu|Tofu|*|
+margarine|Margaryna|Margarine|*|250 g`,
   meat: `
 chicken-breast|Filet z kurczaka|Chicken breast fillet|*|kg|filet z piersi kurczaka,pierś z kurczaka,chicken breast
 chicken-thighs|Udka z kurczaka|Chicken thighs|🍗|kg
 minced-meat|Mięso mielone|Minced meat|*|
+minced-beef|Wołowina mielona|Minced beef|*||mielona wołowina,mięso mielone wołowe
 pork-loin|Schab|Pork loin|*|kg
 pork-neck|Karkówka|Pork neck|*|kg
+pork-shoulder|Łopatka wieprzowa|Pork shoulder|*|kg|łopatka
 beef|Wołowina|Beef|🥩|kg
 sopocka|Polędwica sopocka|Sopocka pork loin|*||sopocka
 ham|Szynka|Ham|*|
@@ -142,14 +150,19 @@ fish-fingers|Paluszki rybne|Fish fingers|*|`,
 pasta|Makaron|Pasta|🍝|500 g
 rice|Ryż|Rice|🍚|1000 g
 buckwheat|Kasza gryczana|Buckwheat|*|
-flour|Mąka|Flour|*|1000 g
+flour|Mąka|Flour|*|1000 g|mąka pszenna
+corn-flour|Mąka kukurydz.|Corn flour|*||mąka kukurydziana
+potato-starch|Mąka ziemniacz.|Potato starch|*||mąka ziemniaczana,skrobia ziemniaczana
+baking-powder|Proszek do pieczenia|Baking powder|*|
 sugar|Cukier|Sugar|*|1000 g
+icing-sugar|Cukier puder|Icing sugar|*|
+jelly|Galaretka|Jelly|*||galaretka w proszku
 salt|Sól|Salt|🧂|
 oats|Płatki owsiane|Oats|*|
 cereal|Płatki śniadan.|Breakfast cereal|🥣||płatki śniadaniowe
 oil|Olej|Oil|*|1000 ml
 rapeseed-oil|Olej rzepakowy|Rapeseed oil|*|1000 ml
-olive-oil|Oliwa z oliwek|Olive oil|*|
+olive-oil|Oliwa z oliwek|Olive oil|*||oliwa
 canned-tomatoes|Pomidory w puszce|Tinned tomatoes|🥫|400 g
 sweetcorn|Kukurydza w puszce|Tinned sweetcorn|*||kukurydza,sweetcorn
 beans|Fasola|Beans|*|
@@ -157,13 +170,19 @@ chickpeas|Ciecierzyca|Chickpeas|*|
 tuna|Tuńczyk|Tuna|*|
 instant-noodles|Zupka chińska|Instant noodles|🍜|
 black-pepper|Pieprz|Black pepper|*|
+white-pepper|Pieprz biały|White pepper|*||biały pieprz
+sweet-paprika|Papryka słodka|Sweet paprika|*||papryka słodka mielona,papryka mielona słodka,słodka papryka
+hot-paprika|Papryka ostra|Hot paprika|*||papryka ostra mielona,papryka mielona ostra,ostra papryka
+cumin|Kumin|Cumin|*||kmin rzymski,kumin mielony
+nutmeg|Gałka muszkat.|Nutmeg|*||gałka muszkatołowa
+garlic-granules|Czosnek granul.|Garlic granules|*||czosnek granulowany,czosnek w proszku
+bouillon-powder|Bulion w proszku|Bouillon powder|*|
 stock-cubes|Kostki rosołowe|Stock cubes|*|`,
   sauces: `
 ketchup|Ketchup|Ketchup|*|
 mayonnaise|Majonez|Mayonnaise|*|
 vegan-mayo|Majonez wege|Vegan mayo|*||majonez wegański,wege majonez
 mustard|Musztarda|Mustard|*|
-soy-sauce|Sos sojowy|Soy sauce|*|
 tomato-paste|Koncentrat pomid.|Tomato paste|*||koncentrat pomidorowy
 passata|Passata|Passata|*|
 pesto|Pesto|Pesto|*|
@@ -178,6 +197,7 @@ lime-juice|Sok z limonki|Lime juice|*||koncentrat soku z limonki,sok limonkowy`,
   sweets: `
 chocolate|Czekolada|Chocolate|🍫|100 g
 biscuits|Ciastka|Biscuits|🍪|
+sponge-biscuits|Biszkopty|Sponge biscuits|*||biszkopt
 crisps|Chipsy|Crisps|*|
 nuts|Orzechy|Nuts|🥜|
 popcorn|Popcorn|Popcorn|🍿|
@@ -235,6 +255,42 @@ deodorant|Dezodorant|Deodorant|*|
 tissues|Chusteczki|Tissues|*|
 cotton-pads|Płatki kosmetyczne|Cotton pads|*|
 pads|Podpaski|Sanitary pads|*|`,
+  asian: `
+soy-sauce|Sos sojowy|Soy sauce|*|
+dark-soy-sauce|Ciemny sos sojowy|Dark soy sauce|*||sos sojowy ciemny
+oyster-sauce|Sos ostrygowy|Oyster sauce|*|
+fish-sauce|Sos rybny|Fish sauce|*|
+mirin|Mirin|Mirin|*|
+shaoxing-wine|Wino shaoxing|Shaoxing wine|*||shaoxing,wino ryżowe,wino ryżowe shaoxing
+rice-vinegar|Ocet ryżowy|Rice vinegar|*|
+sesame-oil|Olej sezamowy|Sesame oil|*|
+chilli-oil|Olej chilli|Chilli oil|*||olej chili,olej z chilli
+gochujang|Pasta Gochujang|Gochujang paste|*||gochujang,pasta paprykowa gochujang
+doubanjiang|Pasta doubanjiang|Doubanjiang paste|*||doubanjiang
+doenjang|Pasta doenjang|Doenjang paste|*||doenjang
+miso|Pasta miso|Miso paste|*||miso
+tamarind|Pasta tamarynd.|Tamarind paste|*||pasta tamaryndowa,pasta z tamaryndowca,tamaryndowiec,tamarynd
+wasabi|Wasabi|Wasabi|*||pasta wasabi,chrzan wasabi
+tahini|Tahini|Tahini|*||pasta tahini,pasta sezamowa
+gochugaru|Papryka Gochugaru|Gochugaru chilli flakes|*||gochugaru,papryka chilli gochugaru,papryka chili gochugaru,płatki gochugaru
+sriracha|Sos sriracha|Sriracha|*||sriracha,sos chilli sriracha,sos chili sriracha
+tonkatsu-sauce|Sos Tonkatsu|Tonkatsu sauce|*||tonkatsu
+worcester-sauce|Sos Worcester|Worcester sauce|*||worcester,sos worcestershire,worcestershire,worcestershire sauce
+kimchi|Kimchi|Kimchi|*|
+nori|Nori|Nori|*||glony nori,wodorosty nori,algi nori
+wakame|Wakame|Wakame seaweed|*||glony wakame,wodorosty wakame,algi wakame
+dashi|Dashi|Dashi stock|*||bulion dashi,hondashi
+shiitake|Grzyby shiitake|Shiitake mushrooms|*||shiitake,grzyby shitake,shitake
+udon|Makaron udon|Udon noodles|*||udon
+rice-noodles|Makaron ryżowy|Rice noodles|*|
+egg-noodles|Makaron jajeczny|Egg noodles|*||świeży makaron jajeczny,fresh egg noodles
+sushi-rice|Ryż do sushi|Sushi rice|*||ryż krótkoziarnisty
+rice-flour|Mąka ryżowa|Rice flour|*|
+cornstarch|Skrobia kukurydz.|Cornstarch|*||skrobia kukurydziana
+panko|Panko|Panko|*||panko breadcrumbs,panierka panko,bułka tarta panko
+curry-roux|Kostki curry|Curry roux|*||kostka curry,curry japońskie
+sesame|Sezam|Sesame seeds|*||nasiona sezamu,ziarna sezamu
+msg|Glutaminian sodu|MSG|*||glutaminian`,
 };
 
 export const CATALOG: CatalogEntry[] = Object.entries(RAW).flatMap(([section, text]) =>
@@ -257,7 +313,7 @@ export const BY_ID = new Map(CATALOG.map((c) => [c.id, c]));
  * Tiles in "W domu" on a new phone. `since` is the version of this list that added a tile:
  * phones with an older one get it at the next start, once, so a removed tile stays removed.
  */
-export const STARTER_VERSION = 5;
+export const STARTER_VERSION = 6;
 export const STARTER_TILES: { id: string; qty: number; since: number; place?: PlaceId }[] = [
   ...Object.entries({
     butter: 1, milk: 2, cheese: 1, eggs: 1, yogurt: 2, ham: 1, bread: 1, water: 6, coffee: 1, pasta: 1, rice: 1,
@@ -279,4 +335,7 @@ export const STARTER_TILES: { id: string; qty: number; since: number; place?: Pl
     'feta', 'goat-cheese', 'guacamole', 'zywiec-zero', 'coffee-beans', 'rapeseed-oil', 'vinegar', 'sugar', 'lemon-juice', 'lime-juice',
     'shampoo', 'shower-gel', 'soap', 'cotton-pads', 'face-toner', 'face-cream', 'face-serum', 'eye-cream', 'eye-serum', 'liquid-soap',
   ].map((id) => ({ id, qty: 1, since: 5 })),
+  ...[
+    'soy-sauce', 'mirin', 'rice-vinegar', 'sesame-oil', 'gochujang', 'gochugaru', 'sriracha', 'tonkatsu-sauce', 'worcester-sauce', 'nori', 'shiitake',
+  ].map((id) => ({ id, qty: 1, since: 6 })),
 ];

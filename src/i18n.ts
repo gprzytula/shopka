@@ -209,12 +209,14 @@ const SECTION: Record<SectionId, [string, string]> = {
   household: ['Dom i sprzątanie', 'Household'],
   hygiene: ['Higiena', 'Hygiene'],
   other: ['Inne', 'Other'],
+  asian: ['Azjatyckie', 'Asian'],
 };
 const PLACE: Record<PlaceId, [string, string]> = {
   fridge: ['Lodówka', 'Fridge'],
   cupboard: ['Szafka', 'Cupboard'],
   freezer: ['Zamrażarka', 'Freezer'],
   wardrobe: ['Szafa', 'Wardrobe'],
+  asian: ['Azjatyckie', 'Asian'],
   dishwasher: ['Zmywarka', 'Dishwasher'],
   coffee: ['Ekspres', 'Coffee machine'],
   laundry: ['Pralka', 'Washing machine'],

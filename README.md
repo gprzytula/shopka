@@ -40,7 +40,7 @@
 ### 📝 The list
 
 - **Quick add**: type `mleko 2`, `ser 300 g`, or several things at once: `2 mleka, chleb`. Known products are suggested, Polish endings are understood, and a likely typo is asked about.
-- **A picture for everything**: every known product has its own, and a new thing gets one that fits its name. You can choose another from more than 250.
+- **A picture for everything**: every known product has its own, and a new thing gets one that fits its name. You can choose another from more than 350.
 - **Shop order**: things are grouped by shop section, in the order you walk. You can change the order.
 - **Amounts** change with − and + right on the list. Each thing can have a note, like "the green one".
 - **Running total**, with what the promotions save and how many things have no price yet.
@@ -50,9 +50,9 @@
 ### 🧀 At home
 
 - **Tiles for usual things**, by place. One tap switches between "at home" and "to buy".
-- **Two tabs**: *Jedzenie* for food (fridge, cupboard, wardrobe, freezer), *Dom i chemia* for the rest (dishwasher, coffee machine, washing machine, cleaning, personal care). Each shows how many things are to buy.
+- **Two tabs**: *Jedzenie* for food (fridge, cupboard, wardrobe, freezer, Asian), *Dom i chemia* for the rest (dishwasher, coffee machine, washing machine, cleaning, personal care). Each shows how many things are to buy.
 - **Dorzuć wszystko** puts everything in the tab on the list at once, **Wszystko jest** takes it off.
-- 69 tiles to start with. Add your own, and set the usual amount and place of each.
+- 80 tiles to start with. Add your own, and set the usual amount and place of each.
 
 ### 🛒 In the shop
 
