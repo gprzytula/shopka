@@ -30,9 +30,14 @@ export const SECTIONS: Record<SectionId, { icon: string; place: PlaceId }> = {
   asian: { icon: '🥢', place: 'asian' },
 };
 export const SECTION_IDS = Object.keys(SECTIONS) as SectionId[];
-const FOOD_PLACES: PlaceId[] = ['fridge', 'cupboard', 'wardrobe', 'freezer', 'asian'];
-export const NONFOOD_PLACES: PlaceId[] = ['dishwasher', 'coffee', 'laundry', 'clean', 'care'];
-export const PLACE_IDS: PlaceId[] = [...FOOD_PLACES, ...NONFOOD_PLACES];
+export type TileGroup = 'food' | 'asian' | 'nonfood';
+/** The tabs of "W domu", and the places in each. */
+export const TILE_GROUPS: Record<TileGroup, PlaceId[]> = {
+  food: ['fridge', 'cupboard', 'wardrobe', 'freezer'],
+  asian: ['asian'],
+  nonfood: ['dishwasher', 'coffee', 'laundry', 'clean', 'care'],
+};
+export const PLACE_IDS: PlaceId[] = Object.values(TILE_GROUPS).flat();
 
 /** Products kept somewhere else than the rest of their section. */
 export const OWN_PLACE = new Map<string, PlaceId>(Object.entries({
@@ -288,7 +293,7 @@ sushi-rice|Ryż do sushi|Sushi rice|*||ryż krótkoziarnisty
 rice-flour|Mąka ryżowa|Rice flour|*|
 cornstarch|Skrobia kukurydz.|Cornstarch|*||skrobia kukurydziana
 panko|Panko|Panko|*||panko breadcrumbs,panierka panko,bułka tarta panko
-curry-roux|Kostki curry|Curry roux|*||kostka curry,curry japońskie
+curry-roux|Kostki curry|Curry roux|*||kostka curry,kostki curry japońskie,curry japońskie
 sesame|Sezam|Sesame seeds|*||nasiona sezamu,ziarna sezamu
 msg|Glutaminian sodu|MSG|*||glutaminian`,
 };
@@ -313,7 +318,7 @@ export const BY_ID = new Map(CATALOG.map((c) => [c.id, c]));
  * Tiles in "W domu" on a new phone. `since` is the version of this list that added a tile:
  * phones with an older one get it at the next start, once, so a removed tile stays removed.
  */
-export const STARTER_VERSION = 6;
+export const STARTER_VERSION = 7;
 export const STARTER_TILES: { id: string; qty: number; since: number; place?: PlaceId }[] = [
   ...Object.entries({
     butter: 1, milk: 2, cheese: 1, eggs: 1, yogurt: 2, ham: 1, bread: 1, water: 6, coffee: 1, pasta: 1, rice: 1,
@@ -338,4 +343,7 @@ export const STARTER_TILES: { id: string; qty: number; since: number; place?: Pl
   ...[
     'soy-sauce', 'mirin', 'rice-vinegar', 'sesame-oil', 'gochujang', 'gochugaru', 'sriracha', 'tonkatsu-sauce', 'worcester-sauce', 'nori', 'shiitake',
   ].map((id) => ({ id, qty: 1, since: 6 })),
+  ...[
+    'oyster-sauce', 'fish-sauce', 'chilli-oil', 'doubanjiang', 'miso', 'tamarind', 'tahini', 'udon', 'rice-noodles', 'rice-flour', 'panko', 'curry-roux', 'sesame', 'msg',
+  ].map((id) => ({ id, qty: 1, since: 7 })),
 ];

@@ -91,6 +91,7 @@ const T = {
   allMissingDone: ['Na liście wszystko z „{x}”', 'Everything from “{x}” is on the list'],
   allHereDone: ['W domu wszystko z „{x}”', 'Everything from “{x}” is at home'],
   food: ['Jedzenie', 'Food'],
+  asian: ['Azjatyckie', 'Asian'],
   nonfood: ['Dom i chemia', 'Household'],
   toBuy: ['do kupienia: {n}', 'to buy: {n}'],
   here: ['jest', 'here'],

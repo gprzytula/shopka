@@ -1,14 +1,14 @@
 import { signal } from '@preact/signals';
 import { useState } from 'preact/hooks';
 import { placeName, t } from '../i18n';
-import { PLACE_IDS } from '../lib/catalog';
-import { addTile, allAtHome, allMissing, itemOf, nameOf, qtyText, tiles, toggleTile, type TileGroup } from '../lib/ops';
+import { TILE_GROUPS, type TileGroup } from '../lib/catalog';
+import { addTile, allAtHome, allMissing, itemOf, nameOf, qtyText, tiles, toggleTile } from '../lib/ops';
 import { back, go, state, update } from '../state';
 import { Hamster } from './Hamster';
 import { namesText, QuickAdd } from './QuickAdd';
 import { BackBar, Icon, ProductPicture, Round } from './ui';
 
-const GROUPS: TileGroup[] = ['food', 'nonfood'];
+const GROUPS = Object.keys(TILE_GROUPS) as TileGroup[];
 /** Kept outside, so coming back from a product shows the same tab. */
 const group = signal<TileGroup>('food');
 
@@ -43,11 +43,11 @@ export function HomeView() {
           <button type="button" class="wide" onClick={() => update((st) => allAtHome(st, group.value), t('allHereDone', { x: t(group.value) }))}>{t('allHere')}</button>
         </div>
       )}
-      {PLACE_IDS.map((place) => {
+      {TILE_GROUPS[group.value].map((place, _, places) => {
         const here = all.filter((p) => p.usual!.place === place);
         return here.length > 0 && (
           <section key={place}>
-            <h2>{placeName(place)}</h2>
+            {places.length > 1 && <h2>{placeName(place)}</h2>}
             <div class={'tiles ' + group.value}>
               {here.map((p) => {
                 const item = itemOf(s, p.id);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BY_ID, CATALOG, NONFOOD_PLACES } from '../src/lib/catalog';
+import { BY_ID, CATALOG, TILE_GROUPS, type TileGroup } from '../src/lib/catalog';
 import * as o from '../src/lib/ops';
 import { fitAmount, parsePrice, parseTyped } from '../src/lib/parse';
 import { clean, readBackup } from '../src/lib/store';
@@ -128,20 +128,24 @@ describe('W domu', () => {
     expect(o.allAtHome(s, 'food').items.map((i) => i.productId)).toEqual(['milk', 'pears']);
   });
   it('keeps food and other things in separate tabs', () => {
-    const [food, nonfood] = [o.tiles(S(), 'food'), o.tiles(S(), 'nonfood')];
-    expect(food.length + nonfood.length).toBe(o.tiles(S()).length);
+    const [food, asian, nonfood] = [o.tiles(S(), 'food'), o.tiles(S(), 'asian'), o.tiles(S(), 'nonfood')];
+    expect(asian.length).toBe(25);
+    expect(food.length + asian.length + nonfood.length).toBe(o.tiles(S()).length);
     expect(food.some((p) => p.section === 'household')).toBe(false);
     const s = o.allMissing(o.toggleTile(S(), 'milk'), 'nonfood');
     expect(s.items.length).toBe(nonfood.length + 1);
     expect(o.allAtHome(s, 'nonfood').items.map((i) => i.productId)).toEqual(['milk']);
   });
   it('puts a new tile in the tab it was typed in, unless it is known', () => {
-    const tile = (text: string, group: o.TileGroup) => {
+    const tile = (text: string, group: TileGroup) => {
       const [m] = meant(S(), text);
       return o.addTile(S(), m, group).products[m.p.id];
     };
     expect(tile('kret 2', 'nonfood')).toMatchObject({ section: 'household', usual: { qty: 2, place: 'clean' } });
     expect(tile('kret', 'food')).toMatchObject({ section: 'other', usual: { qty: 1, place: 'cupboard' } });
+    expect(tile('makaron soba', 'asian')).toMatchObject({ section: 'asian', usual: { place: 'asian' } });
+    expect(tile('kefir', 'asian').usual?.place).toBe('fridge');
+    expect(tile('kimchi', 'food').usual?.place).toBe('asian');
     expect(tile('kefir', 'nonfood').usual?.place).toBe('fridge');
     expect(tile('szampon', 'food').usual?.place).toBe('care');
   });
@@ -297,17 +301,17 @@ describe('saved data', () => {
     const ids = o.parseList(asked).map((l) => o.findOrMake(S(), l.name));
     expect(new Set(ids.map((p) => p.id)).size).toBe(26);
     for (const p of ids) expect(p.usual, p.id).toBeTruthy();
-    expect(o.tiles(S()).length).toBe(80);
+    expect(o.tiles(S()).length).toBe(94);
   });
   it('has the usual things that are not food', () => {
     const asked = 'Tabletki do czyszczenia ekspresu\nTabletki odkamieniające do ekspresu\nPłyn do płukania do prania\nPłyn do prania - czarne\nPłyn do prania - kolorowe\nPłyn do zmywarki\nPapier toaletowy\nRęczniki papierowe\nPreparat do czyszczenia zmywarki\nPreparat do czyszczenia pralki\nUniwersalny płyn do podłóg\nPłyn do szyb\nPłyn do różnych powierzchni (Pronto)\nDomestos\nMleczko do czyszczenia';
     const found = meant(S(), asked);
     expect(new Set(found.map((m) => m.p.id)).size).toBe(15);
-    for (const { p, guess } of found) expect([NONFOOD_PLACES.includes(p.usual!.place), guess], p.id).toEqual([true, undefined]);
+    for (const { p, guess } of found) expect([TILE_GROUPS.nonfood.includes(p.usual!.place), guess], p.id).toEqual([true, undefined]);
     // a phone with the previous tiles gets them too, and keeps its own
     const old = { ...S(), starter: 2, products: { milk: S().products.milk } };
     expect(o.tiles(clean(old), 'nonfood').length).toBe(24);
-    expect(o.tiles(clean(old), 'food').length).toBe(22); // milk, the ten of version 5 and the eleven of version 6
+    expect(o.tiles(clean(old), 'food').length).toBe(11); // milk, and the ten of version 5
   });
   it('has the usual things added later, each in its place', () => {
     const asked = {
@@ -315,7 +319,7 @@ describe('saved data', () => {
       cupboard: 'Piwo żywiec zero\nKawa w ziarniach 1 kg\nOlej rzepakowy\nOcet\nCukier (1 kg)\nSok z limonki (koncentrat)\nSok z cytryny (koncentrat)\nSpody na pizze (Placki na pizze)',
       clean: 'Mydło w płynie\nPlyn do mycia naczyn',
       care: 'Platki kosmetyczne\nŻel pod prysznic\nSzampon\nTonik do Twarzy\nKrem do twarzy\nSerum do twarzy\nKrem pod oczy\nSerum pod oczy\nMydło w kostce',
-      asian: 'sos sojowy\nmirin\nocet ryżowy\nPasta paprykowa Gochujang\nPapryka chilli Gochugaru\nSos Tonkatsu\nSos chilli sriracha\nOlej sezamowy\nNori\nGrzyby shitake\nsos Worcester',
+      asian: 'sos sojowy\nmirin\nocet ryżowy\nPasta paprykowa Gochujang\nPapryka chilli Gochugaru\nSos Tonkatsu\nSos chilli sriracha\nOlej sezamowy\nNori\nGrzyby shitake\nsos Worcester\nsos ostrygowy\nolej chilli\nmakaron udon\npasta doubanjiang\npasta miso\nkostki curry japonskie\nsos rybny\npanko\nmakaron ryżowy\npasta z tamaryndowca\nsezam\ntahini\nmaka ryzowa\nglutaminian sodu',
     };
     for (const [place, text] of Object.entries(asked)) {
       const found = meant(S(), text);
@@ -353,9 +357,15 @@ describe('saved data', () => {
     expect(next.products['x-nori']).toMatchObject({ section: 'asian', usual: { qty: 1, place: 'asian' } });
     expect(next.products['x-ocet-ryzowy']).toMatchObject({ section: 'asian', usual: { place: 'asian' } });
     expect(next.products.vinegar).toEqual(all.vinegar);
-    expect(Object.values(next.products).filter((x) => x.section === 'asian').length).toBe(11); // no second mirin or nori
+    expect(Object.values(next.products).filter((x) => x.section === 'asian').length).toBe(25); // no second mirin or nori
     const back = o.setProduct(next, { ...next.products['soy-sauce'], section: 'sauces', usual: cupboard });
     expect(clean(JSON.parse(JSON.stringify(back))).products['soy-sauce']).toMatchObject({ section: 'sauces', usual: cupboard });
+  });
+  it('gives a phone with version 6 the new Asian tiles, and keeps one removed by hand', () => {
+    const products = Object.fromEntries(Object.entries(S().products).filter(([, p]) => p.section !== 'asian' || ['soy-sauce', 'nori'].includes(p.id)));
+    const next = clean(JSON.parse(JSON.stringify({ ...S(), starter: 6, products })));
+    expect(o.tiles(next, 'asian').length).toBe(16);
+    expect(next.products.mirin).toBeUndefined();
   });
   it('moves tiles to the newer places once', () => {
     const at = (s: State, id: string) => s.products[id].usual?.place;

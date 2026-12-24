@@ -1,5 +1,5 @@
 import type { Item, PlaceId, Product, State, Trip } from '../types';
-import { BY_ID, CATALOG, NONFOOD_PLACES, OWN_PLACE, SECTION_IDS, SECTIONS, STARTER_TILES, STARTER_VERSION } from './catalog';
+import { BY_ID, CATALOG, OWN_PLACE, SECTION_IDS, SECTIONS, STARTER_TILES, STARTER_VERSION, TILE_GROUPS, type TileGroup } from './catalog';
 import { guessPicture, isRealWord } from './icons';
 import { stem, typoDistance } from './match';
 import { norm, slug } from './norm';
@@ -213,15 +213,15 @@ export function setSold(s: State, id: string, sold: Product['sold']): State {
 
 /* ---- W domu ---- */
 
-export type TileGroup = 'food' | 'nonfood';
-
 /** A tile's place decides its tab in "W domu". Without a group: all tiles. */
 export const tiles = (s: State, group?: TileGroup): Product[] =>
-  Object.values(s.products).filter((p) => p.usual && (!group || NONFOOD_PLACES.includes(p.usual.place) === (group === 'nonfood')));
+  Object.values(s.products).filter((p) => p.usual && (!group || TILE_GROUPS[group].includes(p.usual.place)));
 
 /** Gives a product a tile. A new thing the catalog does not know goes to the tab it was typed in. */
 export function addTile(s: State, { p, typed }: Meant, group: TileGroup): State {
-  const section = group === 'nonfood' && !s.products[p.id] && p.section === 'other' ? 'household' : p.section;
+  const isNew = !s.products[p.id] && !BY_ID.has(p.id);
+  // "makaron soba" typed in "Azjatyckie" belongs there, also when it looks like other pasta
+  const section = isNew && group === 'asian' ? 'asian' : isNew && group === 'nonfood' && p.section === 'other' ? 'household' : p.section;
   const qty = (typed.amount && fitAmount(p, typed.amount).qty) ?? defaultQty(p);
   return setProduct(s, { ...p, section, usual: { qty, place: p.usual?.place ?? defaultPlace({ id: p.id, section }) } });
 }
