@@ -79,6 +79,9 @@ How the app behaves, and why. The [README](README.md) lists the features; this f
 
 - Opened with a tap on a name in "Lista", or with "Zmień" in "W domu": the amount and note, the tile, and rarely changed settings folded under "Więcej ustawień".
 - The pack size turns "mleko 2 l" into two pieces, also in lists from Przepisnik.
+- The first amount is what people usually buy: 200 g of ham, 1,5 kg of potatoes, ten eggs. It is in the catalog, and the tile keeps its own once changed. What is cut or weighed at the counter (cold cuts, "Ser żółty", mince) is sold by weight; what mostly comes packed (Parówki, Kabanosy, Feta) is counted in packs.
+- A new name takes the weight of its first word ("Szynka parmeńska": 200 g), but not a number of pieces ("Woda utleniona" is not six bottles).
+- When cold cuts, "Ser żółty" and mince changed from pieces to weight, phones in use got it once, also on the list and in past shopping. One with an amount or pack size set by hand stayed in pieces.
 - Changing how a product is sold (pieces or weight) sets its amounts again, because they would mean something else.
 
 ## Poprzednie zakupy

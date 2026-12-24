@@ -10,6 +10,8 @@ export interface CatalogEntry {
   also?: string[];
   section: SectionId;
   sold: Sold;
+  /** how much we usually buy: pieces, or grams for a product sold by weight */
+  qty: number;
   pack?: { qty: number; unit: 'g' | 'ml' };
 }
 
@@ -49,7 +51,9 @@ export const OWN_PLACE = new Map<string, PlaceId>(Object.entries({
   clean: ['liquid-soap'],
 }).flatMap(([place, ids]) => ids.map((id): [string, PlaceId] => [id, place as PlaceId])));
 
-// id | Polish | English | picture | kg = sold by weight, or the size of one pack, or nothing | other names
+// id | Polish | English | picture | size | other names
+// size: "kg" = sold by weight, usually 500 g; "kg 200" = usually 200 g; "500 g" = one pack; "x10" = usually ten pieces;
+// "1000 ml x2" = usually two such packs; nothing = one piece, packs differ
 // The picture is an emoji, or * for our own drawing with the same name as the id. No two products share one.
 const RAW: Partial<Record<SectionId, string>> = {
   produce: `
@@ -57,9 +61,9 @@ tomatoes|Pomidory|Tomatoes|🍅|kg|pomidor,tomato
 cherry-tomatoes|Pomidorki koktajlowe|Cherry tomatoes|*|250 g
 cucumber|Ogórek szklarniowy|Cucumber|🥒||ogórek szklarn.,ogórek,ogórki
 pickling-cucumbers|Ogórki gruntowe|Small cucumbers|*|kg
-potatoes|Ziemniaki|Potatoes|🥔|kg|ziemniak
+potatoes|Ziemniaki|Potatoes|🥔|kg 1500|ziemniak
 carrots|Marchew|Carrots|🥕|kg
-parsley-root|Pietruszka korzeń|Parsley root|*|kg
+parsley-root|Pietruszka korzeń|Parsley root|*|kg 200
 celeriac|Seler|Celeriac|*|kg
 onion|Cebula|Onions|🧅|kg|cebule,onion
 red-onion|Czerwona cebula|Red onions|*|kg|cebula czerwona
@@ -80,13 +84,13 @@ mushrooms|Pieczarki|Mushrooms|*|500 g
 parsley|Natka pietruszki|Parsley|🌿|
 dill|Koperek|Dill|*||koper
 bean-sprouts|Kiełki fasoli mung|Mung bean sprouts|*||kiełki mung
-ginger|Imbir|Ginger|*|kg
+ginger|Imbir|Ginger|*|kg 100
 avocado|Awokado|Avocado|🥑||avocados
-apples|Jabłka|Apples|🍎|kg
-bananas|Banany|Bananas|🍌|kg|banan,banana
-oranges|Pomarańcze|Oranges|*|kg
-mandarins|Mandarynki|Mandarins|🍊|kg
-lemon|Cytryna|Lemons|🍋|kg
+apples|Jabłka|Apples|🍎|kg 1000
+bananas|Banany|Bananas|🍌|kg 1000|banan,banana
+oranges|Pomarańcze|Oranges|*|kg 1000
+mandarins|Mandarynki|Mandarins|🍊|kg 1000
+lemon|Cytryna|Lemons|🍋|kg 300
 lime|Limonka|Limes|*|
 grapes|Winogrona|Grapes|🍇|kg
 pears|Gruszki|Pears|🍐|kg
@@ -94,8 +98,8 @@ strawberries|Truskawki|Strawberries|🍓|500 g
 blueberries|Borówki|Blueberries|*|250 g`,
   bakery: `
 bread|Chleb|Bread|🍞|
-rolls|Bułki|Bread rolls|*|
-kajzerka|Kajzerki|Kaiser rolls|*|
+rolls|Bułki|Bread rolls|*|x4
+kajzerka|Kajzerki|Kaiser rolls|*|x4
 baguette|Bagietka|Baguette|🥖|
 toast-bread|Chleb tostowy|Toast bread|*|500 g
 tortilla|Wrapy do tortilli|Tortilla wraps|*||tortilla,tortille,tortillas,wrapy,wrappy,wraps,wrappy do tortilli
@@ -104,10 +108,10 @@ crispbread|Pieczywo chrupkie|Crispbread|*||chleb chrupki,wasa,pieczywo wasa
 croissant|Croissant|Croissants|🥐|
 donut|Pączki|Doughnuts|*|`,
   dairy: `
-milk|Mleko|Milk|*|1000 ml
+milk|Mleko|Milk|*|1000 ml x2
 butter|Masło|Butter|🧈|200 g
-cheese|Ser żółty|Cheese|🧀|
-cheese-block|Ser w kawałku|Block of cheese|*|kg
+cheese|Ser żółty|Cheese|🧀|kg 200
+cheese-block|Ser w kawałku|Block of cheese|*|kg 300
 cottage-cheese|Twaróg|Curd cheese|*|250 g
 country-cheese|Serek wiejski|Cottage cheese|*|200 g
 grani|Serek Grani|Grani cheese|*||grani
@@ -120,29 +124,29 @@ parmesan|Parmezan|Parmesan|*|
 mascarpone|Mascarpone|Mascarpone|*||serek mascarpone,ser mascarpone
 ricotta|Ricotta|Ricotta|*||ser ricotta,serek ricotta
 halloumi|Halloumi|Halloumi|*||ser halloumi,hallumi,haloumi,halumi
-yogurt|Jogurt naturalny|Natural yogurt|*|
+yogurt|Jogurt naturalny|Natural yogurt|*|x2
 fruit-yogurt|Jogurt owocowy|Fruit yogurt|*|
 skyr|Skyr|Skyr|*|
 kefir|Kefir|Kefir|*|
 buttermilk|Maślanka|Buttermilk|*||maślanka naturalna
 cream-18|Śmietana 18%|Soured cream|*|
 cream-30|Śmietanka 30%|Whipping cream|*|
-eggs|Jajka|Eggs|🥚||jajko,jaja,jaj,egg
+eggs|Jajka|Eggs|🥚|x10|jajko,jaja,jaj,egg
 tofu|Tofu|Tofu|*|
 margarine|Margaryna|Margarine|*|250 g`,
   meat: `
 chicken-breast|Filet z kurczaka|Chicken breast fillet|*|kg|filet z piersi kurczaka,pierś z kurczaka,chicken breast
-chicken-thighs|Udka z kurczaka|Chicken thighs|🍗|kg
-minced-meat|Mięso mielone|Minced meat|*|
-minced-beef|Wołowina mielona|Minced beef|*||mielona wołowina,mięso mielone wołowe
+chicken-thighs|Udka z kurczaka|Chicken thighs|🍗|kg 1000
+minced-meat|Mięso mielone|Minced meat|*|kg
+minced-beef|Wołowina mielona|Minced beef|*|kg|mielona wołowina,mięso mielone wołowe
 pork-loin|Schab|Pork loin|*|kg
 pork-neck|Karkówka|Pork neck|*|kg
 pork-shoulder|Łopatka wieprzowa|Pork shoulder|*|kg|łopatka
 beef|Wołowina|Beef|🥩|kg
-sopocka|Polędwica sopocka|Sopocka pork loin|*||sopocka
-ham|Szynka|Ham|*|
-bacon|Boczek|Bacon|🥓|
-sausage|Kiełbasa|Sausage|*|
+sopocka|Polędwica sopocka|Sopocka pork loin|*|kg 200|sopocka
+ham|Szynka|Ham|*|kg 200
+bacon|Boczek|Bacon|🥓|kg 200
+sausage|Kiełbasa|Sausage|*|kg
 frankfurters|Parówki|Frankfurters|*|
 kabanosy|Kabanosy|Kabanos sausages|*|
 salmon|Łosoś|Salmon|*|kg
@@ -221,8 +225,8 @@ raisins|Rodzynki|Raisins|*||rodzynek,rodzynka
 popcorn|Popcorn|Popcorn|🍿|
 gummies|Żelki|Gummy sweets|*|`,
   drinks: `
-water|Woda|Water|*|1500 ml
-sparkling-water|Woda gazowana|Sparkling water|*|1500 ml
+water|Woda|Water|*|1500 ml x6
+sparkling-water|Woda gazowana|Sparkling water|*|1500 ml x6
 juice|Sok|Juice|🧃|1000 ml
 cola|Cola|Cola|*|
 cola-zero|Cola Zero|Cola Zero|*||coca-cola zero,coca cola zero
@@ -319,11 +323,14 @@ msg|Glutaminian sodu|MSG|*||glutaminian`,
 export const CATALOG: CatalogEntry[] = Object.entries(RAW).flatMap(([section, text]) =>
   text.trim().split('\n').map((line) => {
     const [id, pl, en, picture, size, also] = line.split('|');
-    const pack = size.match(/^(\d+) (g|ml)$/);
+    const pack = size.match(/^(\d+) (g|ml)/);
+    const weight = size.startsWith('kg');
+    const qty = size.match(/(?:^kg |x)(\d+)$/);
     return {
       id, pl, en, icon: picture === '*' ? id : picture,
       section: section as SectionId,
-      sold: size === 'kg' ? 'weight' : 'pcs',
+      sold: weight ? 'weight' : 'pcs',
+      qty: qty ? +qty[1] : weight ? 500 : 1,
       ...(also && { also: also.split(',') }),
       ...(pack && { pack: { qty: +pack[1], unit: pack[2] as 'g' | 'ml' } }),
     };
@@ -332,41 +339,44 @@ export const CATALOG: CatalogEntry[] = Object.entries(RAW).flatMap(([section, te
 
 export const BY_ID = new Map(CATALOG.map((c) => [c.id, c]));
 
+/** Counted in pieces before version 10, by weight since then. */
+export const NOW_BY_WEIGHT = ['cheese', 'minced-meat', 'minced-beef', 'sopocka', 'ham', 'bacon', 'sausage'];
+
 /**
  * Tiles in "W domu" on a new phone. `since` is the version of this list that added a tile:
  * phones with an older one get it at the next start, once, so a removed tile stays removed.
+ * The amount is the usual one of the catalog.
  */
-export const STARTER_VERSION = 9;
-export const STARTER_TILES: { id: string; qty: number; since: number; place?: PlaceId }[] = [
-  ...Object.entries({
-    butter: 1, milk: 2, cheese: 1, eggs: 1, yogurt: 2, ham: 1, bread: 1, water: 6, coffee: 1, pasta: 1, rice: 1,
-    'toilet-paper': 1, 'dish-soap': 1,
-  }).map(([id, qty]) => ({ id, qty, since: 1 })),
-  ...Object.entries({
-    'cottage-cheese': 1, grani: 1, almette: 1, 'chicken-breast': 500, 'smoked-salmon': 1, sopocka: 1,
-    cucumber: 1, tomatoes: 500, pepper: 500, 'cooked-beetroot': 1, avocado: 1, 'vegan-mayo': 1, mustard: 1,
-  }).map(([id, qty]) => ({ id, qty, since: 2, place: 'fridge' as const })),
-  ...Object.entries({
-    garlic: 1, onion: 500, potatoes: 1500, bananas: 1000, tortilla: 1, 'pizza-bases': 1, flour: 1, sweetcorn: 1, 'cola-zero': 1,
-  }).map(([id, qty]) => ({ id, qty, since: 2, place: 'cupboard' as const })),
+export const STARTER_VERSION = 10;
+export const STARTER_TILES: { id: string; since: number; place?: PlaceId }[] = [
+  ...[
+    'butter', 'milk', 'cheese', 'eggs', 'yogurt', 'ham', 'bread', 'water', 'coffee', 'pasta', 'rice', 'toilet-paper', 'dish-soap',
+  ].map((id) => ({ id, since: 1 })),
+  ...[
+    'cottage-cheese', 'grani', 'almette', 'chicken-breast', 'smoked-salmon', 'sopocka',
+    'cucumber', 'tomatoes', 'pepper', 'cooked-beetroot', 'avocado', 'vegan-mayo', 'mustard',
+  ].map((id) => ({ id, since: 2, place: 'fridge' as const })),
+  ...[
+    'garlic', 'onion', 'potatoes', 'bananas', 'tortilla', 'pizza-bases', 'flour', 'sweetcorn', 'cola-zero',
+  ].map((id) => ({ id, since: 2, place: 'cupboard' as const })),
   ...[
     'coffee-machine-tablets', 'descaling-tablets', 'fabric-softener', 'washing-liquid-black', 'washing-liquid-colour',
     'dishwasher-liquid', 'paper-towels', 'dishwasher-cleaner', 'washing-machine-cleaner', 'floor-cleaner', 'glass-cleaner',
     'surface-cleaner', 'domestos', 'cream-cleaner',
-  ].map((id) => ({ id, qty: 1, since: 3, place: OWN_PLACE.get(id) ?? 'clean' })),
+  ].map((id) => ({ id, since: 3, place: OWN_PLACE.get(id) ?? 'clean' })),
   ...[
     'feta', 'goat-cheese', 'guacamole', 'zywiec-zero', 'coffee-beans', 'rapeseed-oil', 'vinegar', 'sugar', 'lemon-juice', 'lime-juice',
     'shampoo', 'shower-gel', 'soap', 'cotton-pads', 'face-toner', 'face-cream', 'face-serum', 'eye-cream', 'eye-serum', 'liquid-soap',
-  ].map((id) => ({ id, qty: 1, since: 5 })),
+  ].map((id) => ({ id, since: 5 })),
   ...[
     'soy-sauce', 'mirin', 'rice-vinegar', 'sesame-oil', 'gochujang', 'gochugaru', 'sriracha', 'tonkatsu-sauce', 'worcester-sauce', 'nori', 'shiitake',
-  ].map((id) => ({ id, qty: 1, since: 6 })),
+  ].map((id) => ({ id, since: 6 })),
   ...[
     'oyster-sauce', 'fish-sauce', 'chilli-oil', 'doubanjiang', 'miso', 'tamarind', 'tahini', 'udon', 'rice-noodles', 'rice-flour', 'panko', 'curry-roux', 'sesame', 'msg',
-  ].map((id) => ({ id, qty: 1, since: 7 })),
-  ...['semolina', 'matcha-granola', 'hot-smoked-salmon'].map((id) => ({ id, qty: 1, since: 8 })),
+  ].map((id) => ({ id, since: 7 })),
+  ...['semolina', 'matcha-granola', 'hot-smoked-salmon'].map((id) => ({ id, since: 8 })),
   ...[
     'cotton-buds', 'aluminium-foil', 'cling-film', 'baking-paper', 'drain-cleaner', 'rinse-aid',
     'minced-meat', 'parmesan', 'oats', 'buckwheat', 'tuna', 'baking-powder', 'olives',
-  ].map((id) => ({ id, qty: 1, since: 9 })),
+  ].map((id) => ({ id, since: 9 })),
 ];

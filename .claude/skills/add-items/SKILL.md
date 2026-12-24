@@ -25,7 +25,7 @@ Catalog: `id|Polish|English|picture|size|other names`
 - **id**: English, lower case, with dashes. It is saved on phones: never rename or reuse one.
 - **Polish**: as on a Polish shopping list, with a capital: plural for things bought by the piece or weight (`Pomidory`), singular otherwise (`Mleko`). No brands, unless people only know it by the brand. No commas or brackets. At most two lines on a tile at 360 px, with no word broken: take a shorter everyday name, or abbreviate ("Mąka ziemniacz."), and put the full name in the other names.
 - **picture**: an emoji, or `*` for our drawing with the same name as the id.
-- **size**: `kg` (sold by weight), one pack (`500 g`, `1000 ml`), or empty when packs differ.
+- **size**: how it is sold, and how much we usually buy. `kg` (by weight, 500 g), `kg 200` (by weight, 200 g; whole hundreds, as − and + go), one pack (`500 g`, `1000 ml`), `x10` (ten pieces), `1000 ml x2` (two packs), or empty (one piece, packs differ). Cold cuts at the counter: `kg 200`. Changing pieces to weight later also needs a step for phones in use, see `NOW_BY_WEIGHT`.
 - **other names**: singular, forms that change inside (`cukru`), old names, common misspellings. One name belongs to one product.
 - Put it next to similar things in its section.
 

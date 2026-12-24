@@ -1,5 +1,5 @@
 import type { Item, PlaceId, Product, State } from '../types';
-import { BY_ID, CATALOG, OWN_PLACE, SECTION_IDS, SECTIONS, STARTER_TILES, STARTER_VERSION, TILE_GROUPS, type TileGroup } from './catalog';
+import { BY_ID, CATALOG, NOW_BY_WEIGHT, OWN_PLACE, SECTION_IDS, SECTIONS, STARTER_TILES, STARTER_VERSION, TILE_GROUPS, type TileGroup } from './catalog';
 import { guessPicture, isRealWord } from './icons';
 import { stem, typoDistance } from './match';
 import { norm, slug } from './norm';
@@ -18,8 +18,37 @@ export const defaultPlace = (p: Pick<Product, 'id' | 'section'>): PlaceId => OWN
 /** The catalog's entry for a product, also for one written by hand before the catalog had it. */
 const known = (p: Product) => BY_ID.get(p.id) ?? CATALOG.find((x) => p.name && [x.pl, ...(x.also ?? [])].some((n) => norm(n) === norm(p.name!)));
 
-/** Gives this phone the starter tiles it has not had yet. */
-export function addStarterTiles(s: State): State {
+/**
+ * Version 10 sells ham and the like by weight. Pieces become the usual weight: on the tile, on the list and in past shopping.
+ * One we set up ourselves (more than one piece, or a pack size) stays in pieces.
+ */
+function piecesToWeight(s: State): State {
+  const products = { ...s.products };
+  const grams = new Map(NOW_BY_WEIGHT.filter((id) => !products[id]).map((id) => [id, BY_ID.get(id)!.qty]));
+  for (const p of Object.values(products)) {
+    const c = known(p);
+    if (!c || !NOW_BY_WEIGHT.includes(c.id) || p.sold !== 'pcs' || p.pack || (p.usual && p.usual.qty !== 1)) continue;
+    products[p.id] = { ...p, sold: 'weight', ...(p.usual && { usual: { ...p.usual, qty: c.qty } }) };
+    grams.set(p.id, c.qty);
+  }
+  const weigh = (id: string, qty: number) => (grams.has(id) ? clampQty('weight', qty * grams.get(id)!) : qty);
+  const items = s.items.map((i) => {
+    if (!grams.has(i.productId)) return i;
+    const { note, ...rest } = i;
+    // "ser 300 g" had to be one piece with a note: now it is the amount
+    const [first, ...others] = note?.split(', ') ?? [];
+    const typed = first ? parseTyped(`x ${first}`).amount : undefined;
+    const qty = typed?.unit === 'g' ? clampQty('weight', typed.n) : undefined;
+    const left = qty ? others.join(', ') : note;
+    return { ...rest, qty: qty ?? weigh(i.productId, i.qty), ...(left && { note: left }) };
+  });
+  const trips = s.trips.map((t) => ({ ...t, items: t.items.map((i) => ({ ...i, qty: weigh(i.productId, i.qty) })) }));
+  return { ...s, products, items, trips };
+}
+
+/** Gives this phone the starter tiles it has not had yet, and what else changed since its last start. */
+export function addStarterTiles(old: State): State {
+  const s = old.starter < 10 ? piecesToWeight(old) : old;
   const products = { ...s.products };
   // version 4 added places: tiles still in the old usual place move there once, one put elsewhere by hand stays
   if (s.starter < 4) {
@@ -44,14 +73,18 @@ export function addStarterTiles(s: State): State {
       products[p.id] = { ...p, section: 'asian', ...(usual && { usual }) };
     }
   }
-  for (const { id, qty, since, place } of STARTER_TILES) {
+  // before version 10 one "piece" of eggs meant a box; an amount set by hand stays
+  if (s.starter < 10 && products.eggs?.usual?.qty === 1) {
+    products.eggs = { ...products.eggs, usual: { ...products.eggs.usual, qty: BY_ID.get('eggs')!.qty } };
+  }
+  for (const { id, since, place } of STARTER_TILES) {
     if (since <= s.starter) continue;
     const c = BY_ID.get(id)!;
     const names = [c.pl, c.en, ...(c.also ?? [])].map(norm);
     // one written by hand before the catalog had it is used instead of making a second one
     const p = products[id] ?? Object.values(products).find((x) => x.name && names.includes(norm(x.name))) ?? fromCatalog(id)!;
     if (p.usual) continue;
-    products[p.id] = { ...p, usual: { qty: p.sold === c.sold ? qty : defaultQty(p), place: place ?? defaultPlace({ id, section: p.section }) } };
+    products[p.id] = { ...p, usual: { qty: p.sold === c.sold ? c.qty : defaultQty(p), place: place ?? defaultPlace({ id, section: p.section }) } };
   }
   return { ...s, products, starter: STARTER_VERSION };
 }
@@ -148,6 +181,12 @@ export function findClose(s: State, name: string): { p: Product; sure: boolean }
   return best && { p: best.p, sure: false };
 }
 
+/** "Mleko bez laktozy" most likely stands next to "Mleko". */
+function sameKind(name: string) {
+  const first = norm(name).split(' ')[0];
+  return CATALOG.find((c) => [c.pl, c.en, ...(c.also ?? [])].some((n) => norm(n) === first));
+}
+
 /** The product with exactly this name, or a new one of our own. */
 export function findOrMake(s: State, name: string): Product {
   const known = findKnown(s, name);
@@ -155,9 +194,7 @@ export function findOrMake(s: State, name: string): Product {
   const typed = name.trim().slice(0, 60);
   const id = 'x-' + (slug(name) || [...name].map((c) => c.codePointAt(0)!.toString(36)).join(''));
   if (s.products[id]) return s.products[id];
-  // "Mleko bez laktozy" most likely stands next to "Mleko"
-  const first = norm(name).split(' ')[0];
-  const like = CATALOG.find((c) => [c.pl, c.en, ...(c.also ?? [])].some((n) => norm(n) === first));
+  const like = sameKind(name);
   return { id, name: typed[0].toUpperCase() + typed.slice(1), section: like?.section ?? 'other', sold: like?.sold ?? 'pcs' };
 }
 
@@ -177,7 +214,13 @@ export const setProduct = (s: State, p: Product): State => ({ ...s, products: { 
 
 export const itemOf = (s: State, id: string): Item | undefined => s.items.find((i) => i.productId === id);
 
-export const defaultQty = (p: Product): number => p.usual?.qty ?? (p.sold === 'weight' ? 500 : 1);
+/** How much is usually bought. "Szynka parmeńska" takes the weight of "Szynka", but "Woda utleniona" not the six bottles of "Woda". */
+function catalogQty(p: Product): number {
+  const c = BY_ID.get(p.id) ?? (p.name && p.sold === 'weight' ? sameKind(p.name) : undefined);
+  return c?.sold === p.sold ? c.qty : p.sold === 'weight' ? 500 : 1;
+}
+
+export const defaultQty = (p: Product): number => p.usual?.qty ?? catalogQty(p);
 
 /** Puts a product on the list, or updates the line that is there. A ticked line comes back. */
 export function addItem(s: State, p: Product, typed: Omit<Typed, 'name'> = {}): State {
@@ -211,7 +254,7 @@ export function setSold(s: State, id: string, sold: Product['sold']): State {
   const p = getProduct(s, id);
   if (!p || p.sold === sold) return s;
   const { pack: _, ...rest } = p;
-  const qty = sold === 'weight' ? 500 : 1;
+  const qty = catalogQty({ ...rest, sold });
   const next: Product = { ...rest, sold, ...(p.usual && { usual: { ...p.usual, qty } }) };
   return patchItem(setProduct(s, next), id, { qty });
 }

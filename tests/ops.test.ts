@@ -192,6 +192,17 @@ describe('shopping', () => {
   it('writes amounts for the shop', () => {
     expect([o.amountText({ sold: 'pcs' }, 1, 'pl'), o.amountText({ sold: 'pcs' }, 6, 'pl'), o.amountText({ sold: 'weight' }, 1500, 'pl')]).toEqual(['', '× 6', '1,5 kg']);
   });
+  it('starts with the amount people usually buy', () => {
+    const qty = (text: string) => add({ ...S(), products: {} }, text).items[0].qty;
+    const asked = {
+      'polędwica sopocka': 200, szynka: 200, 'ser żółty': 200, 'ser w kawałku': 300, 'mięso mielone': 500, imbir: 100, 'pietruszka korzeń': 200,
+      ziemniaki: 1500, jabłka: 1000, pomidory: 500, jajka: 10, bułki: 4, woda: 6, mleko: 2, masło: 1, chleb: 1,
+      'szynka parmeńska': 200, 'woda utleniona': 1, 'szynka 30 dag': 300,
+    };
+    expect(Object.fromEntries(Object.keys(asked).map((x) => [x, qty(x)]))).toEqual(asked);
+    // weight in steps of the − and + buttons, and never a whole kilo of ginger again
+    for (const c of CATALOG) expect(c.sold === 'weight' ? c.qty % 100 === 0 && c.qty >= 100 && c.qty <= 1500 : c.qty >= 1 && c.qty <= 10, c.id).toBe(true);
+  });
   it('starts the amount again when the way of selling changes', () => {
     let s = add(S(), 'masło 2');
     s = o.setSold(s, 'butter', 'weight');
@@ -422,6 +433,31 @@ describe('saved data', () => {
     const next = clean(JSON.parse(JSON.stringify({ ...S(), starter: 6, products })));
     expect(o.tiles(next, 'asian').length).toBe(16);
     expect(next.products.mirin).toBeUndefined();
+  });
+  it('turns pieces of ham and the like into weight once', () => {
+    const now = S().products;
+    const pcs = (id: string, qty: number, more: Partial<Product> = {}): Product => ({ ...now[id], sold: 'pcs', usual: { qty, place: 'fridge' }, ...more });
+    const old: State = { ...S(), starter: 9,
+      products: { ...now, sopocka: pcs('sopocka', 1), cheese: pcs('cheese', 1), 'minced-meat': pcs('minced-meat', 1), ham: pcs('ham', 2), eggs: pcs('eggs', 1),
+        bacon: { id: 'bacon', section: 'meat', sold: 'pcs', pack: { qty: 150, unit: 'g' } } },
+      items: [
+        { productId: 'sopocka', qty: 2, done: false }, { productId: 'cheese', qty: 1, note: '300 g, w plastrach', done: false },
+        { productId: 'minced-meat', qty: 1, note: 'wołowe', done: true }, { productId: 'ham', qty: 2, done: false }, { productId: 'bacon', qty: 1, done: false },
+      ],
+      trips: [{ date: D, items: [{ productId: 'sopocka', qty: 1 }, { productId: 'sausage', qty: 1 }, { productId: 'ham', qty: 2 }, { productId: 'butter', qty: 1 }] }],
+    };
+    const next = clean(JSON.parse(JSON.stringify(old)));
+    expect(['sopocka', 'cheese', 'minced-meat', 'ham', 'eggs'].map((id) => [next.products[id].sold, next.products[id].usual?.qty]))
+      .toEqual([['weight', 200], ['weight', 200], ['weight', 500], ['pcs', 2], ['pcs', 10]]); // two packs of ham were chosen by hand
+    expect(next.products.bacon).toEqual(old.products.bacon);
+    expect(next.items).toEqual([
+      { productId: 'sopocka', qty: 400, done: false }, { productId: 'cheese', qty: 300, note: 'w plastrach', done: false },
+      { productId: 'minced-meat', qty: 500, note: 'wołowe', done: true }, { productId: 'ham', qty: 2, done: false }, { productId: 'bacon', qty: 1, done: false },
+    ]);
+    expect(next.trips[0].items.map((i) => i.qty)).toEqual([200, 500, 2, 1]); // sausage is known only from the trip
+    expect(clean(JSON.parse(JSON.stringify(next)))).toEqual(next);
+    const back = o.setSold(next, 'sopocka', 'pcs');
+    expect(clean(JSON.parse(JSON.stringify(back))).products.sopocka).toMatchObject({ sold: 'pcs', usual: { qty: 1 } });
   });
   it('moves tiles to the newer places once', () => {
     const at = (s: State, id: string) => s.products[id].usual?.place;
