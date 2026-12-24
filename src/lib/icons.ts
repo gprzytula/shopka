@@ -78,7 +78,7 @@ ready-meal|danie gotowe,obiad,lunch|ready meal,lunch
   sauces: `
 sauce-jar|sos,sos boloński,sos do makaronu,przecier|sauce,pasta sauce
 pickles|ogórki kiszone,ogórki konserwowe,korniszony|pickles,gherkins
-olives|oliwki,oliwka,kapary|olives,capers
+olives|kapary|capers
 sauerkraut|kapusta kiszona|sauerkraut
 chocolate-spread|krem czekoladowy,krem orzechowy,nutella|chocolate spread`,
   sweets: `
@@ -109,7 +109,6 @@ air-freshener|odświeżacz powietrza,odświeżacz|air freshener
 insect-spray|spray na owady,spray na komary,na komary,na mole|insect spray
 rubber-gloves|rękawice gumowe,rękawiczki,rękawice|rubber gloves,gloves
 cloths|ściereczki,ścierki,ścierka,mikrofibra|cloths
-cling-film|folia spożywcza|cling film
 freezer-bags|woreczki na mrożonki,woreczki do lodu,woreczki,woreczki strunowe|freezer bags,zip bags
 🧹|miotła,szczotka,zmiotka|broom,brush
 🔋|baterie,bateria,akumulatorki|batteries
@@ -133,7 +132,6 @@ hand-cream|krem do rąk|hand cream
 sunscreen|krem z filtrem,krem do opalania,filtr|sunscreen
 wet-wipes|chusteczki nawilżane,mokre chusteczki|wet wipes,wipes
 diapers|pieluchy,pieluszki,pampersy|nappies,diapers
-cotton-buds|patyczki do uszu,patyczki|cotton buds
 nail-polish|lakier do paznokci,zmywacz do paznokci|nail polish
 🛁|płyn do kąpieli,sól do kąpieli|bubble bath
 🪒|maszynka do golenia,maszynki do golenia,pianka do golenia,żyletki|razor,razors

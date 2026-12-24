@@ -100,6 +100,8 @@ describe('natural typing', () => {
   it('suggests known things for typos and endings', () => {
     expect(o.search(S(), 'mlecko')[0].id).toBe('milk');
     expect(o.search(S(), 'sera').map((p) => p.id)).toContain('cheese');
+    expect(o.search(S(), 'sera').map((p) => p.id)).not.toContain('horseradish');
+    expect(o.search({ ...S(), lang: 'en' }, 'radish').map((p) => p.id)).toContain('horseradish');
     expect(o.search(S(), 'jogutr').map((p) => p.id)).toContain('yogurt');
     expect(o.search(S(), 'mlecko', 6, false)).toEqual([]);
   });
@@ -138,8 +140,8 @@ describe('W domu', () => {
       const [m] = meant(S(), text);
       return o.addTile(S(), m, group).products[m.p.id];
     };
-    expect(tile('kret 2', 'nonfood')).toMatchObject({ section: 'household', usual: { qty: 2, place: 'clean' } });
-    expect(tile('kret', 'food')).toMatchObject({ section: 'other', usual: { qty: 1, place: 'cupboard' } });
+    expect(tile('wycieraczka 2', 'nonfood')).toMatchObject({ section: 'household', usual: { qty: 2, place: 'clean' } });
+    expect(tile('wycieraczka', 'food')).toMatchObject({ section: 'other', usual: { qty: 1, place: 'cupboard' } });
     expect(tile('makaron soba', 'asian')).toMatchObject({ section: 'asian', usual: { place: 'asian' } });
     expect(tile('kefir', 'asian').usual?.place).toBe('fridge');
     expect(tile('kimchi', 'food').usual?.place).toBe('asian');
@@ -280,7 +282,7 @@ describe('saved data', () => {
     }
   });
   it('does not take another real word for a typo', () => {
-    for (const { p, guess } of meant(S(), 'mięso\noliwki')) expect([p.id.startsWith('x-'), guess], p.id).toEqual([true, undefined]);
+    for (const { p, guess } of meant(S(), 'mięso\nkrem')) expect([p.id.startsWith('x-'), guess], p.id).toEqual([true, undefined]);
     expect(meant(S(), 'mlecko')[0].guess?.id).toBe('milk');
   });
   it('gives an older phone the new tiles once', () => {
@@ -304,7 +306,7 @@ describe('saved data', () => {
     const ids = o.parseList(asked).map((l) => o.findOrMake(S(), l.name));
     expect(new Set(ids.map((p) => p.id)).size).toBe(26);
     for (const p of ids) expect(p.usual, p.id).toBeTruthy();
-    expect(o.tiles(S()).length).toBe(97);
+    expect(o.tiles(S()).length).toBe(110);
   });
   it('has the usual things that are not food', () => {
     const asked = 'Tabletki do czyszczenia ekspresu\nTabletki odkamieniające do ekspresu\nPłyn do płukania do prania\nPłyn do prania - czarne\nPłyn do prania - kolorowe\nPłyn do zmywarki\nPapier toaletowy\nRęczniki papierowe\nPreparat do czyszczenia zmywarki\nPreparat do czyszczenia pralki\nUniwersalny płyn do podłóg\nPłyn do szyb\nPłyn do różnych powierzchni (Pronto)\nDomestos\nMleczko do czyszczenia';
@@ -313,8 +315,8 @@ describe('saved data', () => {
     for (const { p, guess } of found) expect([TILE_GROUPS.nonfood.includes(p.usual!.place), guess], p.id).toEqual([true, undefined]);
     // a phone with the previous tiles gets them too, and keeps its own
     const old = { ...S(), starter: 2, products: { milk: S().products.milk } };
-    expect(o.tiles(clean(old), 'nonfood').length).toBe(24);
-    expect(o.tiles(clean(old), 'food').length).toBe(14); // milk, the ten of version 5 and the three of version 8
+    expect(o.tiles(clean(old), 'nonfood').length).toBe(30);
+    expect(o.tiles(clean(old), 'food').length).toBe(21); // milk, the ten of version 5, the three of version 8 and the seven of version 9
   });
   it('has the usual things added later, each in its place', () => {
     const asked = {
@@ -372,6 +374,43 @@ describe('saved data', () => {
     expect(next.products.butter).toBeUndefined();
     const typed = meant(S(), 'kasza manna\nkaszy manny\nMusli granola - Matcha smak\ngranola matcha\nLosos wedzony na goraco\nłososia wędzonego na gorąco\nłosoś wędzony\nkasza gryczana');
     expect(typed.map((m) => (m.guess ?? m.p).id)).toEqual(['semolina', 'semolina', 'matcha-granola', 'matcha-granola', 'hot-smoked-salmon', 'hot-smoked-salmon', 'smoked-salmon', 'buckwheat']);
+  });
+  it('gives a phone with version 8 the cotton buds, or uses the ones it already has', () => {
+    const { 'cotton-buds': _, butter: _b, ...products } = S().products;
+    const next = clean(JSON.parse(JSON.stringify({ ...S(), starter: 8, products })));
+    expect(next.products['cotton-buds']?.usual).toEqual({ qty: 1, place: 'care' });
+    expect(next.products.butter).toBeUndefined();
+    const own: Product = { id: 'x-patyczki', name: 'patyczki', icon: 'cotton-buds', section: 'other', sold: 'pcs', usual: { qty: 2, place: 'clean' } };
+    const kept = clean(JSON.parse(JSON.stringify({ ...S(), starter: 8, products: { ...products, 'x-patyczki': own } })));
+    expect(kept.products['cotton-buds']).toBeUndefined();
+    expect(kept.products['x-patyczki']).toMatchObject({ icon: 'cotton-buds', usual: { qty: 2, place: 'clean' } });
+    const typed = meant(S(), 'Patyczki do uszu\npatyczki\npatyczków do uszu\nplatki kosmetyczne');
+    expect(typed.map((m) => (m.guess ?? m.p).id)).toEqual(['cotton-buds', 'cotton-buds', 'cotton-buds', 'cotton-pads']);
+  });
+  it('gives a phone with version 8 the new tiles for the house, however they are typed', () => {
+    const fresh = ['aluminium-foil', 'cling-film', 'baking-paper', 'drain-cleaner', 'rinse-aid'];
+    const products = Object.fromEntries(Object.entries(S().products).filter(([id]) => !fresh.includes(id)));
+    const next = clean(JSON.parse(JSON.stringify({ ...S(), starter: 8, products })));
+    expect(fresh.map((id) => next.products[id]?.usual?.place)).toEqual(['clean', 'clean', 'clean', 'clean', 'dishwasher']);
+    const typed = meant(S(), 'Folia aluminiowa\nfolii spozywczej\npapieru do pieczenia\nkreta\nNableszczacz do zmywarki\nnabłyszczacz\npłyn do zmywarki');
+    expect(typed.map((m) => (m.guess ?? m.p).id)).toEqual([...fresh, 'rinse-aid', 'dishwasher-liquid']);
+    expect(meant(S(), 'krem').map((m) => (m.guess ?? m.p).id)).not.toContain('drain-cleaner');
+  });
+  it('gives a phone with version 8 the new food tiles', () => {
+    const fresh = ['minced-meat', 'parmesan', 'oats', 'buckwheat', 'tuna', 'baking-powder', 'olives'];
+    const products = Object.fromEntries(Object.entries(S().products).filter(([id]) => !fresh.includes(id)));
+    const next = clean(JSON.parse(JSON.stringify({ ...S(), starter: 8, products })));
+    expect(fresh.map((id) => next.products[id]?.usual?.place)).toEqual(['fridge', 'fridge', 'cupboard', 'cupboard', 'cupboard', 'cupboard', 'cupboard']);
+    const typed = meant(S(), 'mieso mielone\nparmezanu\nPlatki owsiane\nkaszy gryczanej\nTunczyk\nproszek do pieczniea\noliwek');
+    expect(typed.map((m) => (m.guess ?? m.p).id)).toEqual(fresh);
+    expect(meant(S(), 'kapary')[0].guess).toBeUndefined(); // only the same picture
+  });
+  it('knows some products without giving them a tile', () => {
+    const typed = meant(S(), 'szpinaku\nsoczewica\nchrzan\nmascarpone\nricotty\nhaloumi\nmaslanka\nrodzynek\npieczywo chrupkie\nmleczko kokosowe');
+    const ids = ['spinach', 'lentils', 'horseradish', 'mascarpone', 'ricotta', 'halloumi', 'buttermilk', 'raisins', 'crispbread', 'coconut-milk'];
+    expect(typed.map((m) => (m.guess ?? m.p).id)).toEqual(ids);
+    for (const id of ids) expect(S().products[id]?.usual, id).toBeUndefined();
+    expect(BY_ID.get('coconut-milk')?.section).toBe('asian');
   });
   it('gives a phone with version 6 the new Asian tiles, and keeps one removed by hand', () => {
     const products = Object.fromEntries(Object.entries(S().products).filter(([, p]) => p.section !== 'asian' || ['soy-sauce', 'nori'].includes(p.id)));

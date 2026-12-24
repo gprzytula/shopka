@@ -43,7 +43,7 @@ export const PLACE_IDS: PlaceId[] = Object.values(TILE_GROUPS).flat();
 export const OWN_PLACE = new Map<string, PlaceId>(Object.entries({
   fridge: ['guacamole'],
   wardrobe: ['milk', 'water'],
-  dishwasher: ['dishwasher-liquid', 'dishwasher-tablets', 'dishwasher-cleaner'],
+  dishwasher: ['dishwasher-liquid', 'dishwasher-tablets', 'dishwasher-cleaner', 'rinse-aid'],
   coffee: ['coffee-machine-tablets', 'descaling-tablets'],
   laundry: ['washing-liquid', 'washing-liquid-black', 'washing-liquid-colour', 'fabric-softener', 'washing-machine-cleaner'],
   clean: ['liquid-soap'],
@@ -75,6 +75,7 @@ cabbage|Kapusta|Cabbage|*|
 napa-cabbage|Kapusta pekińska|Napa cabbage|*|
 lettuce|Sałata|Lettuce|🥬|
 rocket|Rukola|Rocket|*|
+spinach|Szpinak|Spinach|*|
 mushrooms|Pieczarki|Mushrooms|*|500 g
 parsley|Natka pietruszki|Parsley|🌿|
 dill|Koperek|Dill|*||koper
@@ -99,6 +100,7 @@ baguette|Bagietka|Baguette|🥖|
 toast-bread|Chleb tostowy|Toast bread|*|500 g
 tortilla|Wrapy do tortilli|Tortilla wraps|*||tortilla,tortille,tortillas,wrapy,wrappy,wraps,wrappy do tortilli
 pizza-bases|Placki do pizzy|Pizza bases|*||placek do pizzy,spód do pizzy,spody do pizzy,placki na pizzę,placek na pizzę,spody na pizzę,spód na pizzę
+crispbread|Pieczywo chrupkie|Crispbread|*||chleb chrupki,wasa,pieczywo wasa
 croissant|Croissant|Croissants|🥐|
 donut|Pączki|Doughnuts|*|`,
   dairy: `
@@ -115,10 +117,14 @@ mozzarella|Mozzarella|Mozzarella|*|125 g
 feta|Ser feta|Feta|*|
 goat-cheese|Ser kozi|Goat cheese|*||kozi ser,serek kozi
 parmesan|Parmezan|Parmesan|*|
+mascarpone|Mascarpone|Mascarpone|*||serek mascarpone,ser mascarpone
+ricotta|Ricotta|Ricotta|*||ser ricotta,serek ricotta
+halloumi|Halloumi|Halloumi|*||ser halloumi,hallumi,haloumi,halumi
 yogurt|Jogurt naturalny|Natural yogurt|*|
 fruit-yogurt|Jogurt owocowy|Fruit yogurt|*|
 skyr|Skyr|Skyr|*|
 kefir|Kefir|Kefir|*|
+buttermilk|Maślanka|Buttermilk|*||maślanka naturalna
 cream-18|Śmietana 18%|Soured cream|*|
 cream-30|Śmietanka 30%|Whipping cream|*|
 eggs|Jajka|Eggs|🥚||jajko,jaja,jaj,egg
@@ -175,6 +181,7 @@ canned-tomatoes|Pomidory w puszce|Tinned tomatoes|🥫|400 g
 sweetcorn|Kukurydza w puszce|Tinned sweetcorn|*||kukurydza,sweetcorn
 beans|Fasola|Beans|*|
 chickpeas|Ciecierzyca|Chickpeas|*|
+lentils|Soczewica|Lentils|*|
 tuna|Tuńczyk|Tuna|*|
 instant-noodles|Zupka chińska|Instant noodles|🍜|
 black-pepper|Pieprz|Black pepper|*|
@@ -191,9 +198,11 @@ ketchup|Ketchup|Ketchup|*|
 mayonnaise|Majonez|Mayonnaise|*|
 vegan-mayo|Majonez wege|Vegan mayo|*||majonez wegański,wege majonez
 mustard|Musztarda|Mustard|*|
+horseradish|Chrzan|Horseradish|*||chrzan tarty
 tomato-paste|Koncentrat pomid.|Tomato paste|*||koncentrat pomidorowy
 passata|Passata|Passata|*|
 pesto|Pesto|Pesto|*|
+olives|Oliwki|Olives|*||oliwka
 hummus|Hummus|Hummus|*|
 guacamole|Guacamole|Guacamole|*|
 peanut-butter|Masło orzechowe|Peanut butter|*|
@@ -208,6 +217,7 @@ biscuits|Ciastka|Biscuits|🍪|
 sponge-biscuits|Biszkopty|Sponge biscuits|*||biszkopt
 crisps|Chipsy|Crisps|*|
 nuts|Orzechy|Nuts|🥜|
+raisins|Rodzynki|Raisins|*||rodzynek,rodzynka
 popcorn|Popcorn|Popcorn|🍿|
 gummies|Żelki|Gummy sweets|*|`,
   drinks: `
@@ -235,6 +245,7 @@ washing-liquid-colour|Płyn do koloru|Laundry liquid for colours|*||płyn do pra
 fabric-softener|Płyn do płukania|Fabric softener|*||płyn do płukania prania,płyn do płukania do prania
 washing-machine-cleaner|Czyścik do pralki|Washing machine cleaner|*||preparat do czyszczenia pralki,środek do czyszczenia pralki
 dishwasher-liquid|Płyn do zmywarki|Dishwasher liquid|*|
+rinse-aid|Nabłyszczacz do zmywarki|Dishwasher rinse aid|*||nabłyszczacz,płyn nabłyszczający,płyn nabłyszczający do zmywarki,rinse aid
 dishwasher-cleaner|Czyścik do zmyw.|Dishwasher cleaner|*||preparat do czyszczenia zmywarki,środek do czyszczenia zmywarki,czyścik do zmywarki
 coffee-machine-tablets|Tabl. do czyszcz. ekspresu|Coffee machine cleaning tablets|*||tabletki do czyszczenia ekspresu,tabletki do ekspresu
 descaling-tablets|Tabl. odkam. do ekspresu|Coffee machine descaling tablets|*||tabletki odkamieniające do ekspresu,tabletki odkamieniające,odkamieniacz,odkamieniacz do ekspresu
@@ -242,10 +253,12 @@ floor-cleaner|Płyn do podłóg|All-purpose floor cleaner|*||uniwersalny płyn d
 glass-cleaner|Płyn do szyb|Glass cleaner|*||płyn do okien
 surface-cleaner|Płyn Pronto|Pronto multi-surface cleaner|*||płyn pronto do różnych powierzchni,pronto,płyn do różnych powierzchni
 domestos|Domestos|Domestos|*|
+drain-cleaner|Kret|Drain cleaner|*||kret do rur,środek do udrażniania rur,preparat do udrażniania rur,udrażniacz do rur,udrażniacz,granulki do rur
 cream-cleaner|Mleczko do czyszczenia|Cream cleaner|*|
 bin-bags|Worki na śmieci|Bin bags|*|
 baking-paper|Papier do pieczenia|Baking paper|*|
-aluminium-foil|Folia aluminiowa|Tin foil|*|
+aluminium-foil|Folia aluminiowa|Tin foil|*||folia alu,aluminium foil
+cling-film|Folia spożywcza|Cling film|*||folia stretch,folia przezroczysta
 cat-food|Karma dla kota|Cat food|🐱|
 dog-food|Karma dla psa|Dog food|🐶|`,
   hygiene: `
@@ -262,6 +275,7 @@ toothpaste|Pasta do zębów|Toothpaste|*|
 deodorant|Dezodorant|Deodorant|*|
 tissues|Chusteczki|Tissues|*|
 cotton-pads|Płatki kosmetyczne|Cotton pads|*|
+cotton-buds|Patyczki do uszu|Cotton buds|*||patyczki,patyczek do uszu,patyczki higieniczne,patyczki kosmetyczne
 pads|Podpaski|Sanitary pads|*|`,
   asian: `
 soy-sauce|Sos sojowy|Soy sauce|*|
@@ -279,6 +293,7 @@ doenjang|Pasta doenjang|Doenjang paste|*||doenjang
 miso|Pasta miso|Miso paste|*||miso
 tamarind|Pasta tamarynd.|Tamarind paste|*||pasta tamaryndowa,pasta z tamaryndowca,tamaryndowiec,tamarynd
 wasabi|Wasabi|Wasabi|*||pasta wasabi,chrzan wasabi
+coconut-milk|Mleko kokosowe|Coconut milk|*||mleczko kokosowe,mleko kokosowe w puszce
 tahini|Tahini|Tahini|*||pasta tahini,pasta sezamowa
 gochugaru|Papryka Gochugaru|Gochugaru chilli flakes|*||gochugaru,papryka chilli gochugaru,papryka chili gochugaru,płatki gochugaru
 sriracha|Sos sriracha|Sriracha|*||sriracha,sos chilli sriracha,sos chili sriracha
@@ -321,7 +336,7 @@ export const BY_ID = new Map(CATALOG.map((c) => [c.id, c]));
  * Tiles in "W domu" on a new phone. `since` is the version of this list that added a tile:
  * phones with an older one get it at the next start, once, so a removed tile stays removed.
  */
-export const STARTER_VERSION = 8;
+export const STARTER_VERSION = 9;
 export const STARTER_TILES: { id: string; qty: number; since: number; place?: PlaceId }[] = [
   ...Object.entries({
     butter: 1, milk: 2, cheese: 1, eggs: 1, yogurt: 2, ham: 1, bread: 1, water: 6, coffee: 1, pasta: 1, rice: 1,
@@ -350,4 +365,8 @@ export const STARTER_TILES: { id: string; qty: number; since: number; place?: Pl
     'oyster-sauce', 'fish-sauce', 'chilli-oil', 'doubanjiang', 'miso', 'tamarind', 'tahini', 'udon', 'rice-noodles', 'rice-flour', 'panko', 'curry-roux', 'sesame', 'msg',
   ].map((id) => ({ id, qty: 1, since: 7 })),
   ...['semolina', 'matcha-granola', 'hot-smoked-salmon'].map((id) => ({ id, qty: 1, since: 8 })),
+  ...[
+    'cotton-buds', 'aluminium-foil', 'cling-film', 'baking-paper', 'drain-cleaner', 'rinse-aid',
+    'minced-meat', 'parmesan', 'oats', 'buckwheat', 'tuna', 'baking-powder', 'olives',
+  ].map((id) => ({ id, qty: 1, since: 9 })),
 ];

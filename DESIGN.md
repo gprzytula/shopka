@@ -22,6 +22,7 @@ How the app behaves, and why. The [README](README.md) lists the features; this f
 
 - Typed text is split into name and amount: `mleko 2`, `2 mleka`, `ser 300 g`. A comma separates things. Polish accents are ignored.
 - A different ending ("mleka", "bułek") finds the known product. A likely typo is only asked about ("Chodziło o Mleko?"), never replaced without a yes. A word we have a picture for ("mięso", "wódka") is a real word, so it is never taken for a typo ("miso", "woda"). Words that change inside ("cukru") are not understood. A product really called "7 days" keeps its number.
+- While the app is in Polish, the English names help only from the start of a word: "sera" must not offer Chrzan because of hor*sera*dish.
 - There is no separate search here: the same box says under a suggestion that it is already on the list, and how much, or in the basket. Two text boxes would only be mixed up.
 - A tap on the box ticks a thing, and it moves to "W koszyku" at the bottom. A tap on the name opens its page.
 - − and + work in steps of one piece or 100 g and never remove a thing. Removing is on its page.

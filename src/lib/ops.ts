@@ -87,9 +87,12 @@ const everything = (s: State): Product[] => [
   ...CATALOG.filter((c) => !s.products[c.id]).map((c) => fromCatalog(c.id)!),
 ];
 
+/** In Polish, the middle of an English word does not count: "sera" is not horSERAdish. */
+const insideNames = (s: State, p: Product): string[] => (s.lang === 'en' ? namesOf(p) : polishNamesOf(p).map(norm));
+
 /** For what no name contains: "mleka", "sera", "mlecko", "jogutr". */
 function looseScore(s: State, p: Product, q: string): number {
-  const names = s.lang === 'en' ? namesOf(p) : polishNamesOf(p).map(norm);
+  const names = insideNames(s, p);
   const root = stem(q);
   return Math.min(9, ...names.map((n) => {
     if (stem(n) === root) return 0;
@@ -104,8 +107,10 @@ function looseScore(s: State, p: Product, q: string): number {
 function matching(s: State, all: Product[], text: string, loose = true): Product[] {
   const q = norm(text);
   if (!q) return [];
-  const score = (p: Product) =>
-    Math.min(...namesOf(p).map((n) => (n === q ? 0 : n.startsWith(q) ? 1 : n.includes(' ' + q) ? 2 : n.includes(q) ? 3 : 9)));
+  const score = (p: Product) => Math.min(
+    insideNames(s, p).some((n) => n.includes(q)) ? 3 : 9,
+    ...namesOf(p).map((n) => (n === q ? 0 : n.startsWith(q) ? 1 : n.includes(' ' + q) ? 2 : 9)),
+  );
   const ranked = (by: (p: Product) => number) => all.map((p) => ({ p, k: by(p) })).filter((x) => x.k < 9);
   const direct = ranked(score);
   return (direct.length || !loose ? direct : ranked((p) => looseScore(s, p, q)))
