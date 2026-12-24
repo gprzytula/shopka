@@ -58,11 +58,13 @@ export function HomeView() {
                       navigator.vibrate?.(15);
                       update((st) => toggleTile(st, p.id), item?.done ? t('removed', { x: nameOf(p, s.lang) }) : undefined);
                     }}>
-                    {!editing && <span class="mark"><Icon name={!item ? 'check' : item.done ? 'basketFull' : 'basket'} size={20} /></span>}
                     <ProductPicture p={p} />
                     <span class="tile-name">{nameOf(p, s.lang)}</span>
-                    <small>{editing ? qtyText(p, p.usual!.qty, s.lang)
-                      : !item ? t('here') : item.done ? t('tileBasket') : t('buy', { x: qtyText(p, item.qty, s.lang) })}</small>
+                    <small>
+                      {!editing && <Icon name={!item ? 'check' : item.done ? 'basketFull' : 'basket'} size={14} />}
+                      <span>{editing ? qtyText(p, p.usual!.qty, s.lang)
+                        : !item ? t('here') : item.done ? t('tileBasket') : t('buy', { x: qtyText(p, item.qty, s.lang) })}</span>
+                    </small>
                   </button>
                 );
               })}

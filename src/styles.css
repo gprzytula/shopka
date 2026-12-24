@@ -16,6 +16,7 @@
   --accent: #1d6d50;      /* green text */
   --mint: #cfeedd; --on-mint: #17573f;
   --plate: #eff8f2; /* under pictures */
+  --strip: rgb(23 87 63 / .1); /* the bottom of a tile */
   --yellow: #ffd95a; --on-yellow: #4a3800; /* yellow means only: to buy, or on promotion */
   --warn: #8a5a00; --danger: #a8322a;
   --bar: 68px; --safe: env(safe-area-inset-bottom, 0px); --sum: 0px; /* height of the total, set by it */
@@ -23,7 +24,7 @@
 }
 :root[data-theme='dark'] {
   --bg: #14201a; --card: #1f2e27; --ink: #e9f4ee; --soft: #a3bbaf; --line: #33463d;
-  --plate: #e4f1e9;
+  --plate: #e4f1e9; --strip: rgb(0 0 0 / .18);
   --accent: #86d9b6; --mint: #234a3a; --on-mint: #c5efdc;
   --warn: #ffd95a; --danger: #ff9d94;
   color-scheme: dark;
@@ -179,15 +180,15 @@ details[open] > summary svg { transform: rotate(180deg); }
 .switch button { display: flex; align-items: center; justify-content: center; gap: 7px; flex: 1; min-width: 0; min-height: 44px; padding: 4px 8px; border-radius: 22px; color: var(--soft); font-weight: 800; line-height: 1.15; }
 .switch [aria-pressed='true'] { background: var(--mint); color: var(--on-mint); }
 .count { flex: none; min-width: 1.5rem; padding: 2px 6px; border-radius: 12px; background: var(--yellow); color: var(--on-yellow); font-size: calc(14rem / 16); font-weight: 900; }
-.mark { position: absolute; top: 7px; right: 7px; line-height: 0; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 9px; }
 .tiles.nonfood { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); } /* longer names */
-.tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100px; padding: 8px 5px; border-radius: 20px; background: var(--mint); color: var(--on-mint); line-height: 1.2; transition: background .2s, transform .12s; }
-.tile .pic { width: 3.6rem; height: 3.6rem; margin-bottom: 4px; border-radius: 50%; background: #fff; font-size: calc(36rem / 16); }
+.tile { display: flex; flex-direction: column; align-items: center; min-height: 100px; padding-top: 8px; overflow: hidden; border-radius: 20px; background: var(--mint); color: var(--on-mint); line-height: 1.2; transition: background .2s, transform .12s; }
+.tile .pic { width: 3.6rem; height: 3.6rem; margin: auto 0 4px; border-radius: 50%; background: #fff; font-size: calc(36rem / 16); }
 .tile.basket .pic { background: var(--plate); }
-.tile-name { font-weight: 900; overflow-wrap: anywhere; hyphens: auto; }
-.tile small { font-weight: 800; }
-.tile.buy { background: var(--yellow); color: var(--on-yellow); }
+.tile-name { margin: 0 3px auto; font-weight: 900; overflow-wrap: anywhere; hyphens: auto; }
+/* The state, apart from the name. One line high: when it is too narrow for both, the icon wraps below and is cut off. */
+.tile small { display: flex; flex-wrap: wrap-reverse; align-content: flex-end; align-items: center; justify-content: center; gap: 12px 3px; width: 100%; height: calc(1.2em + 10px); margin-top: 7px; padding: 5px 4px; overflow: hidden; background: var(--strip); font-weight: 800; white-space: nowrap; }
+.tile.buy { --strip: rgb(74 56 0 / .16); background: var(--yellow); color: var(--on-yellow); }
 .tile.basket { background: var(--card); color: var(--soft); }
 .tile:active { transform: scale(.95); }
 

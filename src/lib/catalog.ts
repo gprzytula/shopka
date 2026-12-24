@@ -46,7 +46,7 @@ const RAW: Partial<Record<SectionId, string>> = {
   produce: `
 tomatoes|Pomidory|Tomatoes|🍅|kg|pomidor,tomato
 cherry-tomatoes|Pomidorki koktajlowe|Cherry tomatoes|*|250 g
-cucumber|Ogórek szklarniowy|Cucumber|🥒||ogórek,ogórki
+cucumber|Ogórek szklarn.|Cucumber|🥒||ogórek szklarniowy,ogórek,ogórki
 pickling-cucumbers|Ogórki gruntowe|Small cucumbers|*|kg
 potatoes|Ziemniaki|Potatoes|🥔|kg|ziemniak
 carrots|Marchew|Carrots|🥕|kg
@@ -97,8 +97,8 @@ cheese-block|Ser w kawałku|Block of cheese|*|kg
 cottage-cheese|Twaróg|Curd cheese|*|250 g
 country-cheese|Serek wiejski|Cottage cheese|*|200 g
 grani|Serek Grani|Grani cheese|*||grani
-almette|Serek à la Almette|Almette-style soft cheese|*||almette,serek almette,biały serek ala almette,biały serek ala amette
-cream-cheese|Serek śmietankowy|Cream cheese|*|
+almette|Serek à la Almette|Almette-style cheese|*||almette-style soft cheese,almette,serek almette,biały serek ala almette,biały serek ala amette
+cream-cheese|Serek śmietank.|Cream cheese|*||serek śmietankowy
 mozzarella|Mozzarella|Mozzarella|*|125 g
 feta|Ser feta|Feta|*|
 parmesan|Parmezan|Parmesan|*|
@@ -111,7 +111,7 @@ cream-30|Śmietanka 30%|Whipping cream|*|
 eggs|Jajka|Eggs|🥚||jajko,jaja,jaj,egg
 tofu|Tofu|Tofu|*|`,
   meat: `
-chicken-breast|Filet z piersi kurczaka|Chicken breast fillet|*|kg|pierś z kurczaka,filet z kurczaka,chicken breast
+chicken-breast|Filet z kurczaka|Chicken breast fillet|*|kg|filet z piersi kurczaka,pierś z kurczaka,chicken breast
 chicken-thighs|Udka z kurczaka|Chicken thighs|🍗|kg
 minced-meat|Mięso mielone|Minced meat|*|
 pork-loin|Schab|Pork loin|*|kg
@@ -124,7 +124,7 @@ sausage|Kiełbasa|Sausage|*|
 frankfurters|Parówki|Frankfurters|*|
 kabanosy|Kabanosy|Kabanos sausages|*|
 salmon|Łosoś|Salmon|*|kg
-smoked-salmon|Łosoś wędzony na zimno|Cold-smoked salmon|*||łosoś wędzony,łosoś wędzony na zimno plastry,smoked salmon
+smoked-salmon|Łosoś wędz. na zimno|Smoked salmon|*||cold-smoked salmon,łosoś wędzony na zimno,łosoś wędzony,łosoś wędzony na zimno plastry
 herring|Śledzie|Herring|🐟|
 shrimp|Krewetki|Prawns|🦐|`,
   frozen: `
@@ -143,7 +143,7 @@ flour|Mąka|Flour|*|1000 g
 sugar|Cukier|Sugar|*|1000 g
 salt|Sól|Salt|🧂|
 oats|Płatki owsiane|Oats|*|
-cereal|Płatki śniadaniowe|Breakfast cereal|🥣|
+cereal|Płatki śniadan.|Breakfast cereal|🥣||płatki śniadaniowe
 oil|Olej|Oil|*|1000 ml
 olive-oil|Oliwa z oliwek|Olive oil|*|
 canned-tomatoes|Pomidory w puszce|Tinned tomatoes|🥫|400 g
@@ -160,7 +160,7 @@ mayonnaise|Majonez|Mayonnaise|*|
 vegan-mayo|Majonez wege|Vegan mayo|*||majonez wegański,wege majonez
 mustard|Musztarda|Mustard|*|
 soy-sauce|Sos sojowy|Soy sauce|*|
-tomato-paste|Koncentrat pomidorowy|Tomato paste|*|
+tomato-paste|Koncentrat pomid.|Tomato paste|*||koncentrat pomidorowy
 passata|Passata|Passata|*|
 pesto|Pesto|Pesto|*|
 hummus|Hummus|Hummus|*|
@@ -190,20 +190,20 @@ oat-milk|Napój owsiany|Oat drink|*|1000 ml`,
 toilet-paper|Papier toaletowy|Toilet paper|🧻|
 paper-towels|Ręczniki papierowe|Kitchen roll|*|
 dish-soap|Płyn do naczyń|Washing-up liquid|*|
-dishwasher-tablets|Tabletki do zmywarki|Dishwasher tablets|*|
+dishwasher-tablets|Tabl. do zmyw.|Dishwasher tablets|*||tabletki do zmywarki
 sponges|Gąbki|Sponges|🧽|
 washing-liquid|Płyn do prania|Laundry liquid|*|
-washing-liquid-black|Płyn do prania - czarne|Laundry liquid for black|*||płyn do prania czarne,płyn do prania czarnego,płyn do czarnego
-washing-liquid-colour|Płyn do prania - kolorowe|Laundry liquid for colours|*||płyn do prania kolorowe,płyn do prania kolorowego,płyn do prania kolor,płyn do koloru
+washing-liquid-black|Płyn do czarnego|Laundry liquid for black|*||płyn do prania - czarne,płyn do prania czarne,płyn do prania czarnego
+washing-liquid-colour|Płyn do koloru|Laundry liquid for colours|*||płyn do prania - kolorowe,płyn do prania kolorowe,płyn do prania kolorowego,płyn do prania kolor
 fabric-softener|Płyn do płukania|Fabric softener|*||płyn do płukania prania,płyn do płukania do prania
-washing-machine-cleaner|Preparat do czyszczenia pralki|Washing machine cleaner|*||środek do czyszczenia pralki,czyścik do pralki
+washing-machine-cleaner|Czyścik do pralki|Washing machine cleaner|*||preparat do czyszczenia pralki,środek do czyszczenia pralki
 dishwasher-liquid|Płyn do zmywarki|Dishwasher liquid|*|
-dishwasher-cleaner|Preparat do czyszczenia zmywarki|Dishwasher cleaner|*||środek do czyszczenia zmywarki,czyścik do zmywarki
-coffee-machine-tablets|Tabletki do czyszczenia ekspresu|Coffee machine cleaning tablets|*||tabletki do ekspresu
-descaling-tablets|Tabletki odkamieniające do ekspresu|Coffee machine descaling tablets|*||tabletki odkamieniające,odkamieniacz,odkamieniacz do ekspresu
-floor-cleaner|Uniwersalny płyn do podłóg|All-purpose floor cleaner|*||płyn do podłóg,płyn do podłogi,floor cleaner
+dishwasher-cleaner|Czyścik do zmyw.|Dishwasher cleaner|*||preparat do czyszczenia zmywarki,środek do czyszczenia zmywarki,czyścik do zmywarki
+coffee-machine-tablets|Tabl. do czyszcz. ekspresu|Coffee machine cleaning tablets|*||tabletki do czyszczenia ekspresu,tabletki do ekspresu
+descaling-tablets|Tabl. odkam. do ekspresu|Coffee machine descaling tablets|*||tabletki odkamieniające do ekspresu,tabletki odkamieniające,odkamieniacz,odkamieniacz do ekspresu
+floor-cleaner|Płyn do podłóg|All-purpose floor cleaner|*||uniwersalny płyn do podłóg,płyn do podłogi,floor cleaner
 glass-cleaner|Płyn do szyb|Glass cleaner|*||płyn do okien
-surface-cleaner|Płyn Pronto do różnych powierzchni|Pronto multi-surface cleaner|*||pronto,płyn do różnych powierzchni
+surface-cleaner|Płyn Pronto|Pronto multi-surface cleaner|*||płyn pronto do różnych powierzchni,pronto,płyn do różnych powierzchni
 domestos|Domestos|Domestos|*|
 cream-cleaner|Mleczko do czyszczenia|Cream cleaner|*|
 bin-bags|Worki na śmieci|Bin bags|*|

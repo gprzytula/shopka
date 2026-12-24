@@ -22,7 +22,7 @@ export function addStarterTiles(s: State): State {
   // version 4 added places: tiles still in the old usual place move there once, one put elsewhere by hand stays
   if (s.starter < 4) {
     for (const p of Object.values(products)) {
-      const c = BY_ID.get(p.id) ?? CATALOG.find((x) => p.name && norm(x.pl) === norm(p.name));
+      const c = BY_ID.get(p.id) ?? CATALOG.find((x) => p.name && [x.pl, ...(x.also ?? [])].some((n) => norm(n) === norm(p.name!)));
       const place = c && OWN_PLACE.get(c.id);
       if (place && p.usual?.place === SECTIONS[c.section].place) products[p.id] = { ...p, usual: { ...p.usual, place } };
     }
@@ -97,10 +97,11 @@ export function search(s: State, text: string, limit = 6, loose = true): Product
     .map((x) => x.p);
 }
 
-/** The product with exactly this name. */
+/** The product with exactly this name. A dot at the end does not count: "Czyścik do zmyw." loses it in a pasted list. */
 export function findKnown(s: State, name: string): Product | undefined {
-  const q = norm(name);
-  return everything(s).find((p) => namesOf(p).includes(q));
+  const key = (n: string) => norm(n).replace(/\.$/, '');
+  const q = key(name);
+  return everything(s).find((p) => namesOf(p).some((n) => key(n) === q));
 }
 
 /** A product with almost this name. `sure`: only the ending differs ("mleka"); otherwise it may be a typo, so ask. */

@@ -44,6 +44,16 @@ describe('products', () => {
     const names = CATALOG.map((c) => c.pl.toLowerCase());
     expect(new Set(names).size).toBe(names.length);
   });
+  it('short names survive a shared list, and the full ones still work', () => {
+    for (const c of CATALOG) {
+      const s = o.addItem({ ...S(), products: {} }, o.fromCatalog(c.id)!);
+      const text = o.listText(s, 'Lista', (x) => x);
+      expect(meant(S(), text).map((m) => [m.p.id, m.guess]), text).toEqual([[c.id, undefined]]);
+    }
+    expect(o.findKnown(S(), 'Preparat do czyszczenia zmywarki')?.id).toBe('dishwasher-cleaner');
+    expect(o.findKnown(S(), 'czyscik do zmyw')?.id).toBe('dishwasher-cleaner');
+    expect(o.search(S(), 'tabletki').map((p) => p.id)).toEqual(expect.arrayContaining(['dishwasher-tablets', 'coffee-machine-tablets', 'descaling-tablets']));
+  });
   it('searches without accents', () => {
     expect(o.search(S(), 'maslo')[0].id).toBe('butter');
     expect(o.search(S(), 'ogor').map((p) => p.id)).toContain('cucumber');
