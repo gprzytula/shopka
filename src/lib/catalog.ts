@@ -141,6 +141,7 @@ frankfurters|Parówki|Frankfurters|*|
 kabanosy|Kabanosy|Kabanos sausages|*|
 salmon|Łosoś|Salmon|*|kg
 smoked-salmon|Łosoś wędz. na zimno|Smoked salmon|*||cold-smoked salmon,łosoś wędzony na zimno,łosoś wędzony,łosoś wędzony na zimno plastry
+hot-smoked-salmon|Łosoś wędz. na gorąco|Hot-smoked salmon|*||łosoś wędzony na gorąco,łosoś wędzony na ciepło,łosoś na gorąco
 herring|Śledzie|Herring|🐟|
 shrimp|Krewetki|Prawns|🦐|`,
   frozen: `
@@ -155,6 +156,7 @@ fish-fingers|Paluszki rybne|Fish fingers|*|`,
 pasta|Makaron|Pasta|🍝|500 g
 rice|Ryż|Rice|🍚|1000 g
 buckwheat|Kasza gryczana|Buckwheat|*|
+semolina|Kasza manna|Semolina|*||manna,kaszka manna,kasza manna błyskawiczna
 flour|Mąka|Flour|*|1000 g|mąka pszenna
 corn-flour|Mąka kukurydz.|Corn flour|*||mąka kukurydziana
 potato-starch|Mąka ziemniacz.|Potato starch|*||mąka ziemniaczana,skrobia ziemniaczana
@@ -165,6 +167,7 @@ jelly|Galaretka|Jelly|*||galaretka w proszku
 salt|Sól|Salt|🧂|
 oats|Płatki owsiane|Oats|*|
 cereal|Płatki śniadan.|Breakfast cereal|🥣||płatki śniadaniowe
+matcha-granola|Granola matcha|Matcha granola|*||musli granola matcha,musli matcha,granola o smaku matcha,musli granola o smaku matcha,musli granola matcha smak,matcha muesli
 oil|Olej|Oil|*|1000 ml
 rapeseed-oil|Olej rzepakowy|Rapeseed oil|*|1000 ml
 olive-oil|Oliwa z oliwek|Olive oil|*||oliwa
@@ -318,7 +321,7 @@ export const BY_ID = new Map(CATALOG.map((c) => [c.id, c]));
  * Tiles in "W domu" on a new phone. `since` is the version of this list that added a tile:
  * phones with an older one get it at the next start, once, so a removed tile stays removed.
  */
-export const STARTER_VERSION = 7;
+export const STARTER_VERSION = 8;
 export const STARTER_TILES: { id: string; qty: number; since: number; place?: PlaceId }[] = [
   ...Object.entries({
     butter: 1, milk: 2, cheese: 1, eggs: 1, yogurt: 2, ham: 1, bread: 1, water: 6, coffee: 1, pasta: 1, rice: 1,
@@ -346,4 +349,5 @@ export const STARTER_TILES: { id: string; qty: number; since: number; place?: Pl
   ...[
     'oyster-sauce', 'fish-sauce', 'chilli-oil', 'doubanjiang', 'miso', 'tamarind', 'tahini', 'udon', 'rice-noodles', 'rice-flour', 'panko', 'curry-roux', 'sesame', 'msg',
   ].map((id) => ({ id, qty: 1, since: 7 })),
+  ...['semolina', 'matcha-granola', 'hot-smoked-salmon'].map((id) => ({ id, qty: 1, since: 8 })),
 ];
