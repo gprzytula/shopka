@@ -49,6 +49,11 @@ describe('products', () => {
     }
     expect(o.findKnown(S(), 'Preparat do czyszczenia zmywarki')?.id).toBe('dishwasher-cleaner');
     expect(o.findKnown(S(), 'czyscik do zmyw')?.id).toBe('dishwasher-cleaner');
+    // names from before, still in lists sent earlier
+    const before = { 'Ogórek szklarn.': 'cucumber', 'Tabl. do czyszcz. ekspresu': 'coffee-machine-tablets', 'Tabl. odkam. do ekspresu': 'descaling-tablets', 'Płyn do czarnego': 'washing-liquid-black', 'Płyn do koloru': 'washing-liquid-colour', 'Pasta tamarynd.': 'tamarind', 'Corn flour': 'corn-flour' };
+    for (const [name, id] of Object.entries(before)) expect(o.findKnown(S(), name)?.id, name).toBe(id);
+    // Przepisnik calls dymka "spring onion" and szczypiorek "chives"
+    expect(['spring onion', 'chives'].map((n) => o.findKnown({ ...S(), lang: 'en' }, n)?.id)).toEqual(['green-onion', 'spring-onion']);
     expect(o.search(S(), 'tabletki').map((p) => p.id)).toEqual(expect.arrayContaining(['dishwasher-tablets', 'coffee-machine-tablets', 'descaling-tablets']));
   });
   it('searches without accents', () => {

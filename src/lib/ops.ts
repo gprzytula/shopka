@@ -120,7 +120,7 @@ function matching(s: State, all: Product[], text: string, loose = true): Product
 
 export const search = (s: State, text: string, limit = 6, loose = true): Product[] => matching(s, everything(s), text, loose).slice(0, limit);
 
-/** The product with exactly this name. A dot at the end does not count: "Czyścik do zmyw." loses it in a pasted list. */
+/** The product with exactly this name. A dot at the end does not count: "Mąka ziemniacz." loses it in a pasted list. */
 export function findKnown(s: State, name: string): Product | undefined {
   const key = (n: string) => norm(n).replace(/\.$/, '');
   const q = key(name);

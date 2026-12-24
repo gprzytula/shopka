@@ -55,7 +55,7 @@ const RAW: Partial<Record<SectionId, string>> = {
   produce: `
 tomatoes|Pomidory|Tomatoes|🍅|kg|pomidor,tomato
 cherry-tomatoes|Pomidorki koktajlowe|Cherry tomatoes|*|250 g
-cucumber|Ogórek szklarn.|Cucumber|🥒||ogórek szklarniowy,ogórek,ogórki
+cucumber|Ogórek szklarniowy|Cucumber|🥒||ogórek szklarn.,ogórek,ogórki
 pickling-cucumbers|Ogórki gruntowe|Small cucumbers|*|kg
 potatoes|Ziemniaki|Potatoes|🥔|kg|ziemniak
 carrots|Marchew|Carrots|🥕|kg
@@ -63,8 +63,8 @@ parsley-root|Pietruszka korzeń|Parsley root|*|kg
 celeriac|Seler|Celeriac|*|kg
 onion|Cebula|Onions|🧅|kg|cebule,onion
 red-onion|Czerwona cebula|Red onions|*|kg|cebula czerwona
-green-onion|Dymka|Scallions|*||cebula dymka,cebulka dymka
-spring-onion|Szczypiorek|Spring onions|*|
+green-onion|Dymka|Spring onions|*||spring onion,scallions,cebula dymka,cebulka dymka
+spring-onion|Szczypiorek|Chives|*|
 garlic|Czosnek|Garlic|🧄|
 pepper|Papryka|Peppers|*|kg|papryki,pepper
 courgette|Cukinia|Courgette|*|kg
@@ -164,7 +164,7 @@ rice|Ryż|Rice|🍚|1000 g
 buckwheat|Kasza gryczana|Buckwheat|*|
 semolina|Kasza manna|Semolina|*||manna,kaszka manna,kasza manna błyskawiczna
 flour|Mąka|Flour|*|1000 g|mąka pszenna
-corn-flour|Mąka kukurydz.|Corn flour|*||mąka kukurydziana
+corn-flour|Mąka kukurydz.|Maize flour|*||corn flour,mąka kukurydziana
 potato-starch|Mąka ziemniacz.|Potato starch|*||mąka ziemniaczana,skrobia ziemniaczana
 baking-powder|Proszek do pieczenia|Baking powder|*|
 sugar|Cukier|Sugar|*|1000 g
@@ -172,7 +172,7 @@ icing-sugar|Cukier puder|Icing sugar|*|
 jelly|Galaretka|Jelly|*||galaretka w proszku
 salt|Sól|Salt|🧂|
 oats|Płatki owsiane|Oats|*|
-cereal|Płatki śniadan.|Breakfast cereal|🥣||płatki śniadaniowe
+cereal|Płatki śniadaniowe|Breakfast cereal|🥣||płatki śniadan.
 matcha-granola|Granola matcha|Matcha granola|*||musli granola matcha,musli matcha,granola o smaku matcha,musli granola o smaku matcha,musli granola matcha smak,matcha muesli
 oil|Olej|Oil|*|1000 ml
 rapeseed-oil|Olej rzepakowy|Rapeseed oil|*|1000 ml
@@ -199,7 +199,7 @@ mayonnaise|Majonez|Mayonnaise|*|
 vegan-mayo|Majonez wege|Vegan mayo|*||majonez wegański,wege majonez
 mustard|Musztarda|Mustard|*|
 horseradish|Chrzan|Horseradish|*||chrzan tarty
-tomato-paste|Koncentrat pomid.|Tomato paste|*||koncentrat pomidorowy
+tomato-paste|Koncentrat pomidorowy|Tomato paste|*||koncentrat pomid.
 passata|Passata|Passata|*|
 pesto|Pesto|Pesto|*|
 olives|Oliwki|Olives|*||oliwka
@@ -237,18 +237,18 @@ oat-milk|Napój owsiany|Oat drink|*|1000 ml`,
 toilet-paper|Papier toaletowy|Toilet paper|🧻|
 paper-towels|Ręczniki papierowe|Kitchen roll|*|
 dish-soap|Płyn do naczyń|Washing-up liquid|*||płyn do mycia naczyń
-dishwasher-tablets|Tabl. do zmyw.|Dishwasher tablets|*||tabletki do zmywarki
+dishwasher-tablets|Tabletki do zmywarki|Dishwasher tablets|*||tabl. do zmyw.
 sponges|Gąbki|Sponges|🧽|
 washing-liquid|Płyn do prania|Laundry liquid|*|
-washing-liquid-black|Płyn do czarnego|Laundry liquid for black|*||płyn do prania - czarne,płyn do prania czarne,płyn do prania czarnego
-washing-liquid-colour|Płyn do koloru|Laundry liquid for colours|*||płyn do prania - kolorowe,płyn do prania kolorowe,płyn do prania kolorowego,płyn do prania kolor
+washing-liquid-black|Płyn do prania czarnego|Laundry liquid for black|*||płyn do prania - czarne,płyn do prania czarne,płyn do czarnego
+washing-liquid-colour|Płyn do prania kolorowego|Laundry liquid for colours|*||płyn do prania - kolorowe,płyn do prania kolorowe,płyn do koloru,płyn do prania kolor
 fabric-softener|Płyn do płukania|Fabric softener|*||płyn do płukania prania,płyn do płukania do prania
 washing-machine-cleaner|Czyścik do pralki|Washing machine cleaner|*||preparat do czyszczenia pralki,środek do czyszczenia pralki
 dishwasher-liquid|Płyn do zmywarki|Dishwasher liquid|*|
 rinse-aid|Nabłyszczacz do zmywarki|Dishwasher rinse aid|*||nabłyszczacz,płyn nabłyszczający,płyn nabłyszczający do zmywarki,rinse aid
-dishwasher-cleaner|Czyścik do zmyw.|Dishwasher cleaner|*||preparat do czyszczenia zmywarki,środek do czyszczenia zmywarki,czyścik do zmywarki
-coffee-machine-tablets|Tabl. do czyszcz. ekspresu|Coffee machine cleaning tablets|*||tabletki do czyszczenia ekspresu,tabletki do ekspresu
-descaling-tablets|Tabl. odkam. do ekspresu|Coffee machine descaling tablets|*||tabletki odkamieniające do ekspresu,tabletki odkamieniające,odkamieniacz,odkamieniacz do ekspresu
+dishwasher-cleaner|Czyścik do zmywarki|Dishwasher cleaner|*||preparat do czyszczenia zmywarki,środek do czyszczenia zmywarki,czyścik do zmyw.
+coffee-machine-tablets|Tabletki czyszczące do ekspresu|Coffee machine cleaning tablets|*||tabl. do czyszcz. ekspresu,tabletki do czyszczenia ekspresu,tabletki do ekspresu
+descaling-tablets|Odkamieniacz do ekspresu|Coffee machine descaling tablets|*||tabletki odkamieniające do ekspresu,tabletki odkamieniające,odkamieniacz,tabl. odkam. do ekspresu
 floor-cleaner|Płyn do podłóg|All-purpose floor cleaner|*||uniwersalny płyn do podłóg,płyn do podłogi,floor cleaner
 glass-cleaner|Płyn do szyb|Glass cleaner|*||płyn do okien
 surface-cleaner|Płyn Pronto|Pronto multi-surface cleaner|*||płyn pronto do różnych powierzchni,pronto,płyn do różnych powierzchni
@@ -287,17 +287,17 @@ shaoxing-wine|Wino shaoxing|Shaoxing wine|*||shaoxing,wino ryżowe,wino ryżowe 
 rice-vinegar|Ocet ryżowy|Rice vinegar|*|
 sesame-oil|Olej sezamowy|Sesame oil|*|
 chilli-oil|Olej chilli|Chilli oil|*||olej chili,olej z chilli
-gochujang|Pasta Gochujang|Gochujang paste|*||gochujang,pasta paprykowa gochujang
+gochujang|Pasta gochujang|Gochujang paste|*||gochujang,pasta paprykowa gochujang
 doubanjiang|Pasta doubanjiang|Doubanjiang paste|*||doubanjiang
 doenjang|Pasta doenjang|Doenjang paste|*||doenjang
 miso|Pasta miso|Miso paste|*||miso
-tamarind|Pasta tamarynd.|Tamarind paste|*||pasta tamaryndowa,pasta z tamaryndowca,tamaryndowiec,tamarynd
+tamarind|Tamarynd|Tamarind paste|*||pasta tamarynd.,pasta tamaryndowa,pasta z tamaryndowca,tamaryndowiec
 wasabi|Wasabi|Wasabi|*||pasta wasabi,chrzan wasabi
 coconut-milk|Mleko kokosowe|Coconut milk|*||mleczko kokosowe,mleko kokosowe w puszce
 tahini|Tahini|Tahini|*||pasta tahini,pasta sezamowa
-gochugaru|Papryka Gochugaru|Gochugaru chilli flakes|*||gochugaru,papryka chilli gochugaru,papryka chili gochugaru,płatki gochugaru
+gochugaru|Papryka gochugaru|Gochugaru chilli flakes|*||gochugaru,papryka chilli gochugaru,papryka chili gochugaru,płatki gochugaru
 sriracha|Sos sriracha|Sriracha|*||sriracha,sos chilli sriracha,sos chili sriracha
-tonkatsu-sauce|Sos Tonkatsu|Tonkatsu sauce|*||tonkatsu
+tonkatsu-sauce|Sos tonkatsu|Tonkatsu sauce|*||tonkatsu
 worcester-sauce|Sos Worcester|Worcester sauce|*||worcester,sos worcestershire,worcestershire,worcestershire sauce
 kimchi|Kimchi|Kimchi|*|
 nori|Nori|Nori|*||glony nori,wodorosty nori,algi nori
