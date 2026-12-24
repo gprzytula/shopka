@@ -1,18 +1,21 @@
+import { signal } from '@preact/signals';
 import { useState } from 'preact/hooks';
 import { placeName, t } from '../i18n';
-import { PLACE_IDS, SECTIONS } from '../lib/catalog';
-import { allAtHome, allMissing, defaultQty, emojiOf, itemOf, nameOf, qtyText, setProduct, tiles, toggleTile } from '../lib/ops';
-import { fitAmount } from '../lib/parse';
-import type { State } from '../types';
+import { PLACE_IDS } from '../lib/catalog';
+import { addTile, allAtHome, allMissing, emojiOf, itemOf, nameOf, qtyText, tiles, toggleTile, type TileGroup } from '../lib/ops';
 import { back, go, state, update } from '../state';
 import { Hamster } from './Hamster';
 import { namesText, QuickAdd } from './QuickAdd';
 import { BackBar, Icon, Round } from './ui';
 
+const GROUPS: TileGroup[] = ['food', 'nonfood'];
+/** Kept outside, so coming back from a product shows the same tab. */
+const group = signal<TileGroup>('food');
+
 export function HomeView() {
   const [editing, setEditing] = useState(false);
   const s = state.value;
-  const all = tiles(s);
+  const all = tiles(s, group.value);
   const missing = all.filter((p) => itemOf(s, p.id)).length;
   return (
     <main>
@@ -24,10 +27,20 @@ export function HomeView() {
         <Hamster mood={missing ? 'hungry' : 'happy'} cheeks={all.length ? 1 - missing / all.length : 0} />
         <div><h1>{t(missing || !all.length ? 'homeTitle' : 'homeFull')}</h1><p>{t(editing ? 'editTilesText' : 'homeText')}</p></div>
       </div>
-      {!editing && (
+      <div class="switch" role="group" aria-label={t('home')}>
+        {GROUPS.map((g) => {
+          const n = tiles(s, g).filter((p) => itemOf(s, p.id) && !itemOf(s, p.id)!.done).length;
+          return (
+            <button type="button" key={g} aria-pressed={g === group.value} onClick={() => (group.value = g)}>
+              {t(g)}{n > 0 && <span class="count" aria-label={t('toBuy', { n })}>{n}</span>}
+            </button>
+          );
+        })}
+      </div>
+      {!editing && all.length > 0 && (
         <div class="pair">
-          <button type="button" class="main-btn" onClick={() => update(allMissing, t('allMissingDone'))}>{t('allMissing')}</button>
-          <button type="button" class="wide" onClick={() => update(allAtHome, t('allHereDone'))}>{t('allHere')}</button>
+          <button type="button" class="main-btn" onClick={() => update((st) => allMissing(st, group.value), t('allMissingDone', { x: t(group.value) }))}>{t('allMissing')}</button>
+          <button type="button" class="wide" onClick={() => update((st) => allAtHome(st, group.value), t('allHereDone', { x: t(group.value) }))}>{t('allHere')}</button>
         </div>
       )}
       {PLACE_IDS.map((place) => {
@@ -35,7 +48,7 @@ export function HomeView() {
         return here.length > 0 && (
           <section key={place}>
             <h2>{placeName(place)}</h2>
-            <div class="tiles">
+            <div class={'tiles ' + group.value}>
               {here.map((p) => {
                 const item = itemOf(s, p.id);
                 return (
@@ -67,10 +80,10 @@ export function NewTile() {
     <main>
       <BackBar title={t('newTileTitle')} />
       <QuickAdd focus onAdd={(all) => {
-        update((s) => all.reduce((acc: State, { p, typed }) => {
-          const qty = (typed.amount && fitAmount(p, typed.amount).qty) ?? defaultQty(p);
-          return setProduct(acc, { ...p, usual: { qty, place: p.usual?.place ?? SECTIONS[p.section].place } });
-        }, s), t('tileAdded', { x: namesText(all) }));
+        update((s) => all.reduce((acc, x) => addTile(acc, x, group.value), s), t('tileAdded', { x: namesText(all) }));
+        // butter typed in the other tab: show where it went
+        const last = all.at(-1)!.p.id;
+        group.value = GROUPS.find((g) => tiles(state.value, g).some((p) => p.id === last)) ?? group.value;
         back();
       }} />
     </main>

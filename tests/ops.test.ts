@@ -111,11 +111,29 @@ describe('W domu', () => {
   it('everything at once, keeping what is there', () => {
     let s = o.addItem(S(), o.getProduct(S(), 'milk')!, { amount: { n: 5, unit: 'pcs', raw: '5' } });
     s = add(s, 'gruszki');
-    s = o.allMissing(s);
-    expect(s.items.length).toBe(o.tiles(s).length + 1);
+    s = o.allMissing(s, 'food');
+    expect(s.items.length).toBe(o.tiles(s, 'food').length + 1);
     expect(o.itemOf(s, 'milk')?.qty).toBe(5);
     s = o.patchItem(s, 'milk', { done: true });
-    expect(o.allAtHome(s).items.map((i) => i.productId)).toEqual(['milk', 'pears']);
+    expect(o.allAtHome(s, 'food').items.map((i) => i.productId)).toEqual(['milk', 'pears']);
+  });
+  it('keeps food and other things in separate tabs', () => {
+    const [food, nonfood] = [o.tiles(S(), 'food'), o.tiles(S(), 'nonfood')];
+    expect(food.length + nonfood.length).toBe(o.tiles(S()).length);
+    expect(food.some((p) => p.section === 'household')).toBe(false);
+    const s = o.allMissing(o.toggleTile(S(), 'milk'), 'nonfood');
+    expect(s.items.length).toBe(nonfood.length + 1);
+    expect(o.allAtHome(s, 'nonfood').items.map((i) => i.productId)).toEqual(['milk']);
+  });
+  it('puts a new tile in the tab it was typed in, unless it is known', () => {
+    const tile = (text: string, group: o.TileGroup) => {
+      const [m] = meant(S(), text);
+      return o.addTile(S(), m, group).products[m.p.id];
+    };
+    expect(tile('kret 2', 'nonfood')).toMatchObject({ section: 'household', usual: { qty: 2, place: 'clean' } });
+    expect(tile('kret', 'food')).toMatchObject({ section: 'other', usual: { qty: 1, place: 'cupboard' } });
+    expect(tile('kefir', 'nonfood').usual?.place).toBe('fridge');
+    expect(tile('szampon', 'food').usual?.place).toBe('clean');
   });
 });
 
@@ -217,7 +235,7 @@ describe('saved data', () => {
   });
   it('survives nonsense', () => {
     expect(clean(null)).toEqual(S());
-    const s = clean({ v: 1, starter: 2, products: { milk: { sold: 'x', price: -5, history: 'no' }, '<b>': { name: 'a' } }, items: [{ productId: 'nope' }, { productId: 'milk', qty: 'a' }], sections: ['zzz', 'dairy'] });
+    const s = clean({ v: 1, starter: S().starter, products: { milk: { sold: 'x', price: -5, history: 'no' }, '<b>': { name: 'a' } }, items: [{ productId: 'nope' }, { productId: 'milk', qty: 'a' }], sections: ['zzz', 'dairy'] });
     expect(Object.keys(s.products)).toEqual(['milk']);
     expect(s.items).toEqual([{ productId: 'milk', qty: 1, done: false }]);
     expect(s.sections[0]).toBe('dairy');
@@ -250,7 +268,17 @@ describe('saved data', () => {
     const ids = o.parseList(asked).map((l) => o.findOrMake(S(), l.name));
     expect(new Set(ids.map((p) => p.id)).size).toBe(26);
     for (const p of ids) expect(p.usual, p.id).toBeTruthy();
-    expect(o.tiles(S()).length).toBe(35);
+    expect(o.tiles(S()).length).toBe(49);
+  });
+  it('has the usual things that are not food', () => {
+    const asked = 'Tabletki do czyszczenia ekspresu\nTabletki odkamieniające do ekspresu\nPłyn do płukania do prania\nPłyn do prania - czarne\nPłyn do prania - kolorowe\nPłyn do zmywarki\nPapier toaletowy\nRęczniki papierowe\nPreparat do czyszczenia zmywarki\nPreparat do czyszczenia pralki\nUniwersalny płyn do podłóg\nPłyn do szyb\nPłyn do różnych powierzchni (Pronto)\nDomestos\nMleczko do czyszczenia';
+    const found = meant(S(), asked);
+    expect(new Set(found.map((m) => m.p.id)).size).toBe(15);
+    for (const { p, guess } of found) expect([p.usual?.place, guess], p.id).toEqual(['clean', undefined]);
+    // a phone with the previous tiles gets them too, and keeps its own
+    const old = { ...S(), starter: 2, products: { milk: S().products.milk } };
+    expect(o.tiles(clean(old), 'nonfood').length).toBe(14);
+    expect(o.tiles(clean(old), 'food').map((p) => p.id)).toEqual(['milk']);
   });
   it('recognises a backup', () => {
     expect(readBackup('{}')).toBeUndefined();

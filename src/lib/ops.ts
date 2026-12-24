@@ -179,7 +179,18 @@ export function setSold(s: State, id: string, sold: Product['sold']): State {
 
 /* ---- W domu ---- */
 
-export const tiles = (s: State): Product[] => Object.values(s.products).filter((p) => p.usual);
+export type TileGroup = 'food' | 'nonfood';
+
+/** A tile's place decides its tab in "W domu". Without a group: all tiles. */
+export const tiles = (s: State, group?: TileGroup): Product[] =>
+  Object.values(s.products).filter((p) => p.usual && (!group || (p.usual.place === 'clean') === (group === 'nonfood')));
+
+/** Gives a product a tile. A new thing the catalog does not know goes to the tab it was typed in. */
+export function addTile(s: State, { p, typed }: Meant, group: TileGroup): State {
+  const section = group === 'nonfood' && !s.products[p.id] && p.section === 'other' ? 'household' : p.section;
+  const qty = (typed.amount && fitAmount(p, typed.amount).qty) ?? defaultQty(p);
+  return setProduct(s, { ...p, section, usual: { qty, place: p.usual?.place ?? SECTIONS[section].place } });
+}
 
 /** One tap on a tile: missing ↔ at home. */
 export function toggleTile(s: State, id: string): State {
@@ -188,14 +199,14 @@ export function toggleTile(s: State, id: string): State {
   return itemOf(s, id) ? removeItem(s, id) : addItem(s, p);
 }
 
-export const allMissing = (s: State): State =>
-  tiles(s).reduce((acc, p) => (itemOf(acc, p.id) ? acc : addItem(acc, p)), s);
+export const allMissing = (s: State, group: TileGroup): State =>
+  tiles(s, group).reduce((acc, p) => (itemOf(acc, p.id) ? acc : addItem(acc, p)), s);
 
-/** Everything is at home. What is already in the basket stays there. */
-export const allAtHome = (s: State): State => ({
-  ...s,
-  items: s.items.filter((i) => i.done || !s.products[i.productId]?.usual),
-});
+/** Everything in this tab is at home. What is already in the basket stays there. */
+export function allAtHome(s: State, group: TileGroup): State {
+  const here = new Set(tiles(s, group).map((p) => p.id));
+  return { ...s, items: s.items.filter((i) => i.done || !here.has(i.productId)) };
+}
 
 /* ---- Shopping ---- */
 

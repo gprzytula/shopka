@@ -181,7 +181,19 @@ dish-soap|Płyn do naczyń|Washing-up liquid|🧽|
 dishwasher-tablets|Tabletki do zmywarki|Dishwasher tablets|🍽️|
 sponges|Gąbki|Sponges|🧽|
 washing-liquid|Płyn do prania|Laundry liquid|🧺|
-fabric-softener|Płyn do płukania|Fabric softener|🧺|
+washing-liquid-black|Płyn do prania - czarne|Laundry liquid for black|🖤||płyn do prania czarne,płyn do prania czarnego,płyn do czarnego
+washing-liquid-colour|Płyn do prania - kolorowe|Laundry liquid for colours|🌈||płyn do prania kolorowe,płyn do prania kolorowego,płyn do prania kolor,płyn do koloru
+fabric-softener|Płyn do płukania|Fabric softener|🌸||płyn do płukania prania,płyn do płukania do prania
+washing-machine-cleaner|Preparat do czyszczenia pralki|Washing machine cleaner|🫧||środek do czyszczenia pralki,czyścik do pralki
+dishwasher-liquid|Płyn do zmywarki|Dishwasher liquid|🍽️|
+dishwasher-cleaner|Preparat do czyszczenia zmywarki|Dishwasher cleaner|✨||środek do czyszczenia zmywarki,czyścik do zmywarki
+coffee-machine-tablets|Tabletki do czyszczenia ekspresu|Coffee machine cleaning tablets|☕||tabletki do ekspresu
+descaling-tablets|Tabletki odkamieniające do ekspresu|Coffee machine descaling tablets|💧||tabletki odkamieniające,odkamieniacz,odkamieniacz do ekspresu
+floor-cleaner|Uniwersalny płyn do podłóg|All-purpose floor cleaner|🧹||płyn do podłóg,płyn do podłogi,floor cleaner
+glass-cleaner|Płyn do szyb|Glass cleaner|🪟||płyn do okien
+surface-cleaner|Płyn Pronto do różnych powierzchni|Pronto multi-surface cleaner|🪑||pronto,płyn do różnych powierzchni
+domestos|Domestos|Domestos|🚽|
+cream-cleaner|Mleczko do czyszczenia|Cream cleaner|🧴|
 bin-bags|Worki na śmieci|Bin bags|🗑️|
 baking-paper|Papier do pieczenia|Baking paper|📜|
 aluminium-foil|Folia aluminiowa|Tin foil|✨|
@@ -218,7 +230,7 @@ export const BY_ID = new Map(CATALOG.map((c) => [c.id, c]));
  * Tiles in "W domu" on a new phone. `since` is the version of this list that added a tile:
  * phones with an older one get it at the next start, once, so a removed tile stays removed.
  */
-export const STARTER_VERSION = 2;
+export const STARTER_VERSION = 3;
 export const STARTER_TILES: { id: string; qty: number; since: number; place?: PlaceId }[] = [
   ...Object.entries({
     butter: 1, milk: 2, cheese: 1, eggs: 1, yogurt: 2, ham: 1, bread: 1, water: 6, coffee: 1, pasta: 1, rice: 1,
@@ -231,4 +243,9 @@ export const STARTER_TILES: { id: string; qty: number; since: number; place?: Pl
   ...Object.entries({
     garlic: 1, onion: 500, potatoes: 1500, bananas: 1000, tortilla: 1, 'pizza-bases': 1, flour: 1, sweetcorn: 1, 'cola-zero': 1,
   }).map(([id, qty]) => ({ id, qty, since: 2, place: 'cupboard' as const })),
+  ...[
+    'coffee-machine-tablets', 'descaling-tablets', 'fabric-softener', 'washing-liquid-black', 'washing-liquid-colour',
+    'dishwasher-liquid', 'paper-towels', 'dishwasher-cleaner', 'washing-machine-cleaner', 'floor-cleaner', 'glass-cleaner',
+    'surface-cleaner', 'domestos', 'cream-cleaner',
+  ].map((id) => ({ id, qty: 1, since: 3, place: 'clean' as const })),
 ];

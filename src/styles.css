@@ -161,11 +161,16 @@ details[open] > summary svg { transform: rotate(180deg); }
 .tabs [aria-current] { background: var(--mint); color: var(--on-mint); }
 
 /* tiles */
+.switch { display: flex; padding: 3px; border-radius: 26px; background: var(--card); border: 1.5px solid var(--line); }
+.switch button { display: flex; align-items: center; justify-content: center; gap: 7px; flex: 1; min-width: 0; min-height: 44px; padding: 4px 8px; border-radius: 22px; color: var(--soft); font-weight: 800; line-height: 1.15; }
+.switch [aria-pressed='true'] { background: var(--mint); color: var(--on-mint); }
+.count { flex: none; min-width: 1.5rem; padding: 2px 6px; border-radius: 12px; background: var(--yellow); color: var(--on-yellow); font-size: calc(14rem / 16); font-weight: 900; }
 .mark { position: absolute; top: 7px; right: 7px; line-height: 0; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 9px; }
+.tiles.nonfood { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); } /* longer names */
 .tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100px; padding: 8px 5px; border-radius: 20px; background: var(--mint); color: var(--on-mint); line-height: 1.2; transition: background .2s, transform .12s; }
 .tile .emoji { width: auto; font-size: calc(30rem / 16); }
-.tile-name { font-weight: 900; overflow-wrap: anywhere; }
+.tile-name { font-weight: 900; overflow-wrap: anywhere; hyphens: auto; }
 .tile small { font-weight: 800; }
 .tile.buy { background: var(--yellow); color: var(--on-yellow); }
 .tile.basket { background: var(--card); color: var(--soft); }

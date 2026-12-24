@@ -61,6 +61,9 @@ How the app behaves, and why. The [README](README.md) lists the features; this f
 | white, full basket, "w koszyku" | Ticked in the shop, not brought home yet |
 
 - A tile has no state of its own: it shows whether its product is on the list. The two screens can therefore never disagree.
+- Two tabs: "Jedzenie" and "Dom i chemia". The tab follows from the tile's place: "Łazienka i sprzątanie" is the second tab, every other place the first. Nothing extra is saved.
+- "Dorzuć wszystko", "Wszystko jest" and Chomik's mood count only the open tab, so nothing changes out of sight. The yellow number on a tab says how many of its things are still to buy.
+- A new tile the catalog does not know goes to the tab it was typed in. A known one goes to its own place, and that tab opens.
 - "Wszystko jest" leaves alone what is already in the basket.
 - When the starter tiles grow, phones already in use get only the added ones, once. A tile removed by hand stays removed.
 - A tile is added with the button at the bottom, or with "Kupujemy stale" on any product. "Zmień" opens a tile to change its amount or place.
