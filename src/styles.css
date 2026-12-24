@@ -185,7 +185,7 @@ details[open] > summary svg { transform: rotate(180deg); }
 .tile { display: flex; flex-direction: column; align-items: center; min-height: 100px; padding-top: 8px; overflow: hidden; border-radius: 20px; background: var(--mint); color: var(--on-mint); line-height: 1.2; transition: background .2s, transform .12s; }
 .tile .pic { width: 3.6rem; height: 3.6rem; margin: auto 0 4px; border-radius: 50%; background: #fff; font-size: calc(36rem / 16); }
 .tile.basket .pic { background: var(--plate); }
-.tile-name { margin: 0 3px auto; font-weight: 900; overflow-wrap: anywhere; hyphens: auto; }
+.tile-name { margin: 0 2px auto; font-weight: 900; overflow-wrap: anywhere; hyphens: auto; }
 /* The state, apart from the name. One line high: when it is too narrow for both, the icon wraps below and is cut off. */
 .tile small { display: flex; flex-wrap: wrap-reverse; align-content: flex-end; align-items: center; justify-content: center; gap: 12px 3px; width: 100%; height: calc(1.2em + 10px); margin-top: 7px; padding: 5px 4px; overflow: hidden; background: var(--strip); font-weight: 800; white-space: nowrap; }
 .tile.buy { --strip: rgb(74 56 0 / .16); background: var(--yellow); color: var(--on-yellow); }

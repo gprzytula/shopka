@@ -127,7 +127,7 @@ cat-litter|żwirek dla kota,żwirek|cat litter
 toothbrush|szczoteczka do zębów,szczoteczki|toothbrush
 mouthwash|płyn do płukania ust|mouthwash
 dental-floss|nić dentystyczna|dental floss
-body-lotion|balsam do ciała,balsam,mleczko do ciała,krem do twarzy,krem|body lotion,lotion,face cream
+body-lotion|balsam do ciała,balsam,mleczko do ciała,krem|body lotion,lotion
 hand-cream|krem do rąk|hand cream
 sunscreen|krem z filtrem,krem do opalania,filtr|sunscreen
 wet-wipes|chusteczki nawilżane,mokre chusteczki|wet wipes,wipes

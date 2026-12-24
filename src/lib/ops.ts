@@ -16,15 +16,25 @@ export function fromCatalog(id: string): Product | undefined {
 /** Where a product is kept, unless we chose another place. */
 export const defaultPlace = (p: Pick<Product, 'id' | 'section'>): PlaceId => OWN_PLACE.get(p.id) ?? SECTIONS[p.section].place;
 
+/** The catalog's entry for a product, also for one written by hand before the catalog had it. */
+const known = (p: Product) => BY_ID.get(p.id) ?? CATALOG.find((x) => p.name && [x.pl, ...(x.also ?? [])].some((n) => norm(n) === norm(p.name!)));
+
 /** Gives this phone the starter tiles it has not had yet. */
 export function addStarterTiles(s: State): State {
   const products = { ...s.products };
   // version 4 added places: tiles still in the old usual place move there once, one put elsewhere by hand stays
   if (s.starter < 4) {
     for (const p of Object.values(products)) {
-      const c = BY_ID.get(p.id) ?? CATALOG.find((x) => p.name && [x.pl, ...(x.also ?? [])].some((n) => norm(n) === norm(p.name!)));
+      const c = known(p);
       const place = c && OWN_PLACE.get(c.id);
       if (place && p.usual?.place === SECTIONS[c.section].place) products[p.id] = { ...p, usual: { ...p.usual, place } };
+    }
+  }
+  // version 5 added "care": shampoo and the like move there from "clean" in the same way
+  if (s.starter < 5) {
+    for (const p of Object.values(products)) {
+      const c = known(p);
+      if (p.usual?.place === 'clean' && (c ?? p).section === 'hygiene' && !OWN_PLACE.has(c?.id ?? p.id)) products[p.id] = { ...p, usual: { ...p.usual, place: 'care' } };
     }
   }
   for (const { id, qty, since, place } of STARTER_TILES) {

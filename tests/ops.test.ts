@@ -143,7 +143,7 @@ describe('W domu', () => {
     expect(tile('kret 2', 'nonfood')).toMatchObject({ section: 'household', usual: { qty: 2, place: 'clean' } });
     expect(tile('kret', 'food')).toMatchObject({ section: 'other', usual: { qty: 1, place: 'cupboard' } });
     expect(tile('kefir', 'nonfood').usual?.place).toBe('fridge');
-    expect(tile('szampon', 'food').usual?.place).toBe('clean');
+    expect(tile('szampon', 'food').usual?.place).toBe('care');
   });
 });
 
@@ -278,7 +278,7 @@ describe('saved data', () => {
     const ids = o.parseList(asked).map((l) => o.findOrMake(S(), l.name));
     expect(new Set(ids.map((p) => p.id)).size).toBe(26);
     for (const p of ids) expect(p.usual, p.id).toBeTruthy();
-    expect(o.tiles(S()).length).toBe(49);
+    expect(o.tiles(S()).length).toBe(69);
   });
   it('has the usual things that are not food', () => {
     const asked = 'Tabletki do czyszczenia ekspresu\nTabletki odkamieniające do ekspresu\nPłyn do płukania do prania\nPłyn do prania - czarne\nPłyn do prania - kolorowe\nPłyn do zmywarki\nPapier toaletowy\nRęczniki papierowe\nPreparat do czyszczenia zmywarki\nPreparat do czyszczenia pralki\nUniwersalny płyn do podłóg\nPłyn do szyb\nPłyn do różnych powierzchni (Pronto)\nDomestos\nMleczko do czyszczenia';
@@ -287,8 +287,33 @@ describe('saved data', () => {
     for (const { p, guess } of found) expect([NONFOOD_PLACES.includes(p.usual!.place), guess], p.id).toEqual([true, undefined]);
     // a phone with the previous tiles gets them too, and keeps its own
     const old = { ...S(), starter: 2, products: { milk: S().products.milk } };
-    expect(o.tiles(clean(old), 'nonfood').length).toBe(14);
-    expect(o.tiles(clean(old), 'food').map((p) => p.id)).toEqual(['milk']);
+    expect(o.tiles(clean(old), 'nonfood').length).toBe(24);
+    expect(o.tiles(clean(old), 'food').length).toBe(11); // milk, and the ten of version 5
+  });
+  it('has the usual things added later, each in its place', () => {
+    const asked = {
+      fridge: 'Guacamole\nSer Feta\nSer kozi',
+      cupboard: 'Piwo żywiec zero\nKawa w ziarniach 1 kg\nOlej rzepakowy\nOcet\nCukier (1 kg)\nSok z limonki (koncentrat)\nSok z cytryny (koncentrat)\nSpody na pizze (Placki na pizze)',
+      clean: 'Mydło w płynie\nPlyn do mycia naczyn',
+      care: 'Platki kosmetyczne\nŻel pod prysznic\nSzampon\nTonik do Twarzy\nKrem do twarzy\nSerum do twarzy\nKrem pod oczy\nSerum pod oczy\nMydło w kostce',
+    };
+    for (const [place, text] of Object.entries(asked)) {
+      const found = meant(S(), text);
+      expect(new Set(found.map((m) => m.p.id)).size).toBe(text.split('\n').length);
+      for (const { p, guess } of found) expect([p.usual?.place, guess], p.id).toEqual([place, undefined]);
+    }
+  });
+  it('moves shampoo and the like from cleaning to care once', () => {
+    const tile = (id: string, more = {}) => ({ ...o.getProduct(S(), id), id, history: [], sold: 'pcs' as const, usual: { qty: 2, place: 'clean' as const }, ...more });
+    const old = { ...S(), starter: 4, products: {
+      shampoo: tile('shampoo'), domestos: tile('domestos'), toothpaste: tile('toothpaste', { usual: { qty: 1, place: 'cupboard' } }),
+      'x-krem': tile('x-krem', { name: 'krem pod oczy', section: 'other' }), 'x-mydlo': tile('x-mydlo', { name: 'mydło w płynie', section: 'other' }),
+    } };
+    const next = clean(JSON.parse(JSON.stringify(old)));
+    expect(Object.keys(old.products).map((id) => next.products[id].usual?.place)).toEqual(['care', 'clean', 'cupboard', 'care', 'clean']);
+    expect([next.products['eye-cream'], next.products['liquid-soap']]).toEqual([undefined, undefined]); // ours are used instead
+    const back = o.setProduct(next, { ...next.products.shampoo, usual: { qty: 2, place: 'clean' } });
+    expect(clean(JSON.parse(JSON.stringify(back))).products.shampoo.usual?.place).toBe('clean');
   });
   it('moves tiles to the newer places once', () => {
     const at = (s: State, id: string) => s.products[id].usual?.place;

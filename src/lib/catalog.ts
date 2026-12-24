@@ -24,20 +24,22 @@ export const SECTIONS: Record<SectionId, { icon: string; place: PlaceId }> = {
   sweets: { icon: '🍪', place: 'cupboard' },
   drinks: { icon: '🧃', place: 'cupboard' },
   household: { icon: '🧽', place: 'clean' },
-  hygiene: { icon: '🧴', place: 'clean' },
+  hygiene: { icon: '🧴', place: 'care' },
   other: { icon: '🛍️', place: 'cupboard' },
 };
 export const SECTION_IDS = Object.keys(SECTIONS) as SectionId[];
 const FOOD_PLACES: PlaceId[] = ['fridge', 'cupboard', 'wardrobe', 'freezer'];
-export const NONFOOD_PLACES: PlaceId[] = ['dishwasher', 'coffee', 'laundry', 'clean'];
+export const NONFOOD_PLACES: PlaceId[] = ['dishwasher', 'coffee', 'laundry', 'clean', 'care'];
 export const PLACE_IDS: PlaceId[] = [...FOOD_PLACES, ...NONFOOD_PLACES];
 
 /** Products kept somewhere else than the rest of their section. */
 export const OWN_PLACE = new Map<string, PlaceId>(Object.entries({
+  fridge: ['guacamole'],
   wardrobe: ['milk', 'water'],
   dishwasher: ['dishwasher-liquid', 'dishwasher-tablets', 'dishwasher-cleaner'],
   coffee: ['coffee-machine-tablets', 'descaling-tablets'],
   laundry: ['washing-liquid', 'washing-liquid-black', 'washing-liquid-colour', 'fabric-softener', 'washing-machine-cleaner'],
+  clean: ['liquid-soap'],
 }).flatMap(([place, ids]) => ids.map((id): [string, PlaceId] => [id, place as PlaceId])));
 
 // id | Polish | English | picture | kg = sold by weight, or the size of one pack, or nothing | other names
@@ -86,7 +88,7 @@ kajzerka|Kajzerki|Kaiser rolls|*|
 baguette|Bagietka|Baguette|🥖|
 toast-bread|Chleb tostowy|Toast bread|*|500 g
 tortilla|Wrapy do tortilli|Tortilla wraps|*||tortilla,tortille,tortillas,wrapy,wrappy,wraps,wrappy do tortilli
-pizza-bases|Placki do pizzy|Pizza bases|*||placek do pizzy,spód do pizzy,spody do pizzy
+pizza-bases|Placki do pizzy|Pizza bases|*||placek do pizzy,spód do pizzy,spody do pizzy,placki na pizzę,placek na pizzę,spody na pizzę,spód na pizzę
 croissant|Croissant|Croissants|🥐|
 donut|Pączki|Doughnuts|*|`,
   dairy: `
@@ -101,6 +103,7 @@ almette|Serek à la Almette|Almette-style cheese|*||almette-style soft cheese,al
 cream-cheese|Serek śmietank.|Cream cheese|*||serek śmietankowy
 mozzarella|Mozzarella|Mozzarella|*|125 g
 feta|Ser feta|Feta|*|
+goat-cheese|Ser kozi|Goat cheese|*||kozi ser,serek kozi
 parmesan|Parmezan|Parmesan|*|
 yogurt|Jogurt naturalny|Natural yogurt|*|
 fruit-yogurt|Jogurt owocowy|Fruit yogurt|*|
@@ -145,6 +148,7 @@ salt|Sól|Salt|🧂|
 oats|Płatki owsiane|Oats|*|
 cereal|Płatki śniadan.|Breakfast cereal|🥣||płatki śniadaniowe
 oil|Olej|Oil|*|1000 ml
+rapeseed-oil|Olej rzepakowy|Rapeseed oil|*|1000 ml
 olive-oil|Oliwa z oliwek|Olive oil|*|
 canned-tomatoes|Pomidory w puszce|Tinned tomatoes|🥫|400 g
 sweetcorn|Kukurydza w puszce|Tinned sweetcorn|*||kukurydza,sweetcorn
@@ -164,10 +168,13 @@ tomato-paste|Koncentrat pomid.|Tomato paste|*||koncentrat pomidorowy
 passata|Passata|Passata|*|
 pesto|Pesto|Pesto|*|
 hummus|Hummus|Hummus|*|
+guacamole|Guacamole|Guacamole|*|
 peanut-butter|Masło orzechowe|Peanut butter|*|
 jam|Dżem|Jam|*|
 honey|Miód|Honey|🍯|
-vinegar|Ocet|Vinegar|*|`,
+vinegar|Ocet|Vinegar|*|
+lemon-juice|Sok z cytryny|Lemon juice|*||koncentrat soku z cytryny,sok cytrynowy
+lime-juice|Sok z limonki|Lime juice|*||koncentrat soku z limonki,sok limonkowy`,
   sweets: `
 chocolate|Czekolada|Chocolate|🍫|100 g
 biscuits|Ciastka|Biscuits|🍪|
@@ -182,14 +189,16 @@ juice|Sok|Juice|🧃|1000 ml
 cola|Cola|Cola|*|
 cola-zero|Cola Zero|Cola Zero|*||coca-cola zero,coca cola zero
 coffee|Kawa|Coffee|☕|
+coffee-beans|Kawa w ziarnach|Coffee beans|*|1000 g|kawa ziarnista,kawa w ziarniach
 tea|Herbata|Tea|*|
 beer|Piwo|Beer|🍺|500 ml
+zywiec-zero|Piwo Żywiec Zero|Żywiec Zero beer|*|500 ml|żywiec zero,piwo zero
 wine|Wino|Wine|🍷|750 ml
 oat-milk|Napój owsiany|Oat drink|*|1000 ml`,
   household: `
 toilet-paper|Papier toaletowy|Toilet paper|🧻|
 paper-towels|Ręczniki papierowe|Kitchen roll|*|
-dish-soap|Płyn do naczyń|Washing-up liquid|*|
+dish-soap|Płyn do naczyń|Washing-up liquid|*||płyn do mycia naczyń
 dishwasher-tablets|Tabl. do zmyw.|Dishwasher tablets|*||tabletki do zmywarki
 sponges|Gąbki|Sponges|🧽|
 washing-liquid|Płyn do prania|Laundry liquid|*|
@@ -214,7 +223,13 @@ dog-food|Karma dla psa|Dog food|🐶|`,
   hygiene: `
 shampoo|Szampon|Shampoo|*|
 shower-gel|Żel pod prysznic|Shower gel|🚿|
-soap|Mydło|Soap|🧼|
+soap|Mydło w kostce|Bar of soap|🧼||mydło,soap
+liquid-soap|Mydło w płynie|Liquid soap|*||mydło do rąk
+face-toner|Tonik do twarzy|Face toner|*|
+face-cream|Krem do twarzy|Face cream|*|
+face-serum|Serum do twarzy|Face serum|*|
+eye-cream|Krem pod oczy|Eye cream|*|
+eye-serum|Serum pod oczy|Eye serum|*|
 toothpaste|Pasta do zębów|Toothpaste|*|
 deodorant|Dezodorant|Deodorant|*|
 tissues|Chusteczki|Tissues|*|
@@ -242,7 +257,7 @@ export const BY_ID = new Map(CATALOG.map((c) => [c.id, c]));
  * Tiles in "W domu" on a new phone. `since` is the version of this list that added a tile:
  * phones with an older one get it at the next start, once, so a removed tile stays removed.
  */
-export const STARTER_VERSION = 4;
+export const STARTER_VERSION = 5;
 export const STARTER_TILES: { id: string; qty: number; since: number; place?: PlaceId }[] = [
   ...Object.entries({
     butter: 1, milk: 2, cheese: 1, eggs: 1, yogurt: 2, ham: 1, bread: 1, water: 6, coffee: 1, pasta: 1, rice: 1,
@@ -260,4 +275,8 @@ export const STARTER_TILES: { id: string; qty: number; since: number; place?: Pl
     'dishwasher-liquid', 'paper-towels', 'dishwasher-cleaner', 'washing-machine-cleaner', 'floor-cleaner', 'glass-cleaner',
     'surface-cleaner', 'domestos', 'cream-cleaner',
   ].map((id) => ({ id, qty: 1, since: 3, place: OWN_PLACE.get(id) ?? 'clean' })),
+  ...[
+    'feta', 'goat-cheese', 'guacamole', 'zywiec-zero', 'coffee-beans', 'rapeseed-oil', 'vinegar', 'sugar', 'lemon-juice', 'lime-juice',
+    'shampoo', 'shower-gel', 'soap', 'cotton-pads', 'face-toner', 'face-cream', 'face-serum', 'eye-cream', 'eye-serum', 'liquid-soap',
+  ].map((id) => ({ id, qty: 1, since: 5 })),
 ];

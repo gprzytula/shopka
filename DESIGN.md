@@ -63,8 +63,10 @@ How the app behaves, and why. The [README](README.md) lists the features; this f
 - The state stands on its own darker strip at the bottom of the tile, so it never reads as part of a long name. The strip is one line high; when it is too narrow for the icon and the text, the icon goes.
 - Names in the catalog are short enough for two lines on a tile at 360 px, without breaking a word. When a shorter everyday name exists, we use it ("Płyn do podłóg"); otherwise a clear abbreviation ("Czyścik do zmyw."). "Płyn do zmywarki" stays whole, because "zmyw." could also mean "zmywania". The full name always stays among the other names, so typing it and lists from others still work.
 - A tile has no state of its own: it shows whether its product is on the list. The two screens can therefore never disagree.
-- Two tabs: "Jedzenie" and "Dom i chemia". The tab follows from the tile's place: "Zmywarka", "Ekspres", "Pralka" and "Sprzątanie" are in the second tab, "Lodówka", "Szafka", "Szafa" and "Zamrażarka" in the first. Nothing extra is saved.
+- Two tabs: "Jedzenie" and "Dom i chemia". The tab follows from the tile's place: "Zmywarka", "Ekspres", "Pralka", "Sprzątanie" and "Pielęgnacja" are in the second tab, "Lodówka", "Szafka", "Szafa" and "Zamrażarka" in the first. Nothing extra is saved.
 - Milk and water have their own usual place, "Szafa". When a place is added, tiles still in the old usual place move there once; one put elsewhere by hand stays.
+- "Pielęgnacja" is the usual place of the whole section "Higiena". Only "Mydło w płynie" is in "Sprzątanie", next to the washing-up liquid: it stands at the sink.
+- "Mydło" alone means the bar ("Mydło w kostce").
 - "Dorzuć wszystko", "Wszystko jest" and Chomik's mood count only the open tab, so nothing changes out of sight. The yellow number on a tab says how many of its things are still to buy.
 - A new tile the catalog does not know goes to the tab it was typed in. A known one goes to its own place, and that tab opens.
 - "Wszystko jest" leaves alone what is already in the basket.

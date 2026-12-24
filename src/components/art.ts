@@ -48,6 +48,12 @@ const cow = () => g(e(-10, -4, 4, 2.6, BLACK, 25), e(10, -4, 4, 2.6, BLACK, -25)
 const heart = (color = RED) => p('M0 9C-9 3-11-2-9-6-6-10-2-9 0-5 2-9 6-10 9-6 11-2 9 3 0 9z', color);
 const toilet = () => g(r(-8, -11, 6, 11, 1.5, W), p('M-9 0H9C9 6 5 8 3 8L4 12H-5L-5 8C-8 7-9 4-9 0z', W));
 const tooth = () => p('M-7-8C-3-10-2-8 0-8S3-10 7-8C10-5 8 1 6 5 5 10 3 10 2 5 1 2-1 2-2 5-3 10-5 10-6 5-8 1-10-5-7-8z', W);
+const face = (hair = '#7a4a1e') => g(c(0, -1, 11, hair), c(0, 1.5, 9, '#ffd9b8'), l('M-5.5 1c1 1.6 2.6 1.6 3.6 0M1.9 1c1 1.6 2.6 1.6 3.6 0', BLACK, 1.8), l('M-2.5 5.5c1.6 1.6 3.4 1.6 5 0', RED, 1.8));
+const eye = (color = BLUE) => g(l('M-9-6l-2-3M-3-8l-1-4M3-8l1-4M9-6l2-3', BLACK, 2.2), p('M-13 0C-6-9 6-9 13 0 6 9-6 9-13 0z', W), l('M-13 0C-6-9 6-9 13 0', BLACK, 2.4), c(0, 0, 5.4, color), c(0, 0, 2.6, BLACK), c(-1.8, -1.8, 1.3, W));
+/** a cut half of a lemon or lime */
+const slice = (rind: string, flesh: string) => g(c(0, 0, 12, rind), c(0, 0, 10, '#fffde7'), ...[0, 60, 120, 180, 240, 300].map((a) => at(0, 0, .82, p('M0-1.5L4.3-8.5A10.5 10.5 0 0 0-4.3-8.5z', flesh), a)));
+const coffeeBean = (color: string, dark: string) => g(e(0, 0, 6.5, 9, color), l('M0-7.5C3-3-3 3 0 7.5', dark, 2));
+const goat = () => g(p('M-4-7C-5-13-9-14-12-12-9-12-8-9-8-5zM4-7C5-13 9-14 12-12 9-12 8-9 8-5z', '#8d6e63'), e(-10, -2, 5, 2.4, '#e6d5c3', -15), e(10, -2, 5, 2.4, '#e6d5c3', 15), p('M-3 8h6L0 15z', '#cbb9a6'), p('M-7-5C-6-9 6-9 7-5 7 1 5 10 0 10S-7 1-7-5z', W), c(-3.4, -2, 1.5, BLACK), c(3.4, -2, 1.5, BLACK), e(0, 7, 2.8, 1.8, '#ff9db0'));
 const nut = () => g(e(-1, -5, 5, 5.5, '#d09048'), e(1, 5, 5.5, 6, '#d09048'), r(-4, -3, 8, 6, 3, '#d09048'), l('M-3-6v3M1-7v3M-2 3v4M3 4v4', '#a4682a', 1.4));
 
 /* ---- packages: (colours, sign) ---- */
@@ -87,6 +93,10 @@ const aerosol = (color: string, cap: string, sign: V, scale = .85): V => g(r(17,
 const tube = (color: string, cap: string, sign: V, scale = .85): V => g(r(17, 37, 14, 8, 2, cap), p('M9 5h30l-6 33H15z', color), r(8, 3, 32, 5, 1.5, SHADE), at(24, 20, scale, sign));
 /** shampoo and the like */
 const pump = (color: string, cap: string, sign: V, scale = .95): V => g(r(17, 4, 14, 9, 2.5, cap), r(11, 12, 26, 33, 7, color), at(24, 28, scale, sign), l('M15.5 20v15', SHINE, 2.4));
+/** a jar of cosmetic cream */
+const creamJar = (color: string, lid: string, sign: V, scale = .95): V => g(r(3, 17, 42, 28, 8, color), r(6, 5, 36, 13, 3.5, lid), l('M12 8.5v6M18 8.5v6M24 8.5v6M30 8.5v6M36 8.5v6', SHADE, 1.8), at(24, 32, scale, sign));
+/** small bottle with a dropper */
+const dropper = (color: string, cap: string, sign: V, scale = .95): V => g(r(19, 1, 10, 12, 5, cap), r(16, 10, 16, 7, 2, '#dba63a'), r(9, 17, 30, 28, 7, color), at(24, 31.5, scale, sign));
 /** a roll lying down, with a sheet pulled out */
 const roll = (color: string, dark: string, sheet: string): V => g(p('M9 20h31v18l-4-2-4 2-4-2-4 2-4-2-4 2-3-2-4 2z', sheet), r(6, 8, 36, 16, 8, color), e(38, 16, 4.5, 8, dark), e(38, 16, 1.8, 3.5, W), l('M12 12.5h18', SHINE, 2.4));
 const bowl = (color: string, inside: V): V => g(e(24, 22, 20, 8, W), e(24, 22, 20, 8, SHADE), inside, p('M4 23h40c0 12-8 20-20 20S4 35 4 23z', color), l('M9 28c1 4 3 7 6 9', SHINE, 2.4));
@@ -138,6 +148,7 @@ export const ART: Record<string, () => V> = {
   'cream-cheese': () => g(p('M5 21h38l-3 17a4 4 0 0 1-4 3H12a4 4 0 0 1-4-3z', '#5b8def'), r(2.5, 14, 43, 8, 3.5, '#dbe8ff'), p('M13 31c3-6 7 1 11-3s7 3 11-1c0 7-4 9-11 9s-11-1-11-5z', W)),
   mozzarella: () => g(c(32, 30, 14, '#c62828'), c(32, 30, 12, '#ff6b5e'), ...[20, 100, 180, 260, 340].map((a) => at(32, 30, 1, e(0, -7, 2.6, 3.8, '#ffc1a6'), a)), c(17, 22, 15.5, '#9fb6c8'), c(17, 21.5, 14.5, W), l('M8 19c1-4 4-6 7-7', '#cfdce6', 2.8), at(28, 10, .95, leaf(GREEN))),
   feta: () => g(...[[6, 20], [24, 18], [15, 5]].map(([x, y]) => g(p(`M${x} ${y + 5}l5-5h14v12l-5 5H${x}z`, '#aec4d6'), r(x, y + 5, 14, 12, 1, W), p(`M${x} ${y + 5}l5-5h14l-5 5z`, '#e6eef5'))), p('M2 30h44c0 9-7 15-15 15H17C9 45 2 39 2 30z', '#1976d2'), l('M7 34c1 3 3 5 5 6', SHINE, 2.4), at(38, 14, .85, olive()), at(9, 14, .75, olive())),
+  'goat-cheese': () => g(c(24, 24, 21, '#00796b'), c(24, 24, 18, '#26a69a'), at(24, 23, 1.2, goat())),
   parmesan: () => g(p('M3 32L31 7c7 2 12 8 13 15v13L3 42z', '#e2a63c'), p('M3 32L31 7c7 2 12 8 13 15z', '#ffe08a'), p('M31 7c7 2 12 8 13 15v13l-4 .7V23C39 16 35 11 28 9.5z', '#9c5a1c'), l('M10 36l4-1M20 31l5-1M30 32l4-1M18 37l3-.5', '#fff0bd', 2)),
   yogurt: () => cup('#b9dcfa', BLUE, g(p('M-15-6H15L13.4 9H-13.4z', BLUE), text(0, 5.8, 11.5, W, 'JOG'))),
   'fruit-yogurt': () => cup('#ff9ebb', '#d81b60', berry(), 1.05),
@@ -171,6 +182,7 @@ export const ART: Record<string, () => V> = {
   sugar: () => paper('#64b5f6', g(...[[-11, 0], [1, 0], [-5, -11]].map(([x, y]) => g(r(x, y, 11, 11, 1.5, W), h('rect', { x, y, width: 11, height: 11, rx: 1.5, fill: 'none', stroke: '#9fc3e2', 'stroke-width': 1.3 })))), 1.05, NAVY),
   oats: () => box('#f6c343', g(at(0, -7, .85, wheat('#8a4b12')), p('M-10 5H10C10 12 6 15 0 15S-10 12-10 5z', '#c0392b'), e(0, 5, 10, 3, '#fff3dc'))),
   oil: () => bottle('#ffd43b', '#f08c00', '#fff8dc', sun('#ffb300'), .65),
+  'rapeseed-oil': () => bottle('#f2b600', GREEN, GREEN, g(...[45, 135, 225, 315].map((a) => at(0, 0, 1, e(0, -6, 5, 6, '#ffeb3b'), a)), c(0, 0, 3, '#7cb342')), .68),
   'olive-oil': () => bottle('#4f6b1f', '#2f3d14', '#f3efd2', olive(), .72),
   sweetcorn: () => can('#2e9e5b', corn(), 1),
   beans: () => can('#fff3dc', bean('#a3262a'), 1.15),
@@ -189,9 +201,13 @@ export const ART: Record<string, () => V> = {
   passata: () => bottle('#d93025', '#2e7d32', '#fff3dc', tomato(), .75),
   pesto: () => jar('#558b2f', '#33691e', g(at(-4, 1, .8, leaf('#2e9e3b')), at(6, 1, .65, leaf('#66bb6a'))), .9),
   hummus: () => bowl('#e07b39', g(e(24, 21, 17, 6.5, '#edcf95'), l('M14 21c3-5 18-5 18 0 0 3-11 3-11 0', '#c99b52', 2.2), c(31, 18, 2.2, '#c9362b'), c(17, 24, 1.5, GREEN), c(24, 21, 2.5, '#f6e2ae'))),
+  guacamole: () => g(bowl('#8d5a34', g(e(24, 21, 17, 6.5, '#8bc34a'), l('M13 21c3-4 9-4 12-1', '#c5e1a5', 2.4), c(22, 23.5, 1.8, RED), c(14, 23, 1.5, RED))), p('M27 22L31 3 45 16z', '#ffc33d'), l('M33 9l1 1M37 13l1 1M32 15l1 1', '#d98e00', 2)),
   'peanut-butter': () => jar('#c98a43', '#c62828', nut(), .72, '#ffe9bd'),
   jam: () => jar('#c2185b', '#ff8a80', berry(), .75),
   vinegar: () => bottle('#8fd4f2', '#6d4c41', '#558b2f', text(0, 5.5, 16, W, 'OCET'), .5),
+
+  'lemon-juice': () => g(bottle('#ffe135', GREEN, '#ffe135', g()), at(29, 31, 1.15, slice('#f5b800', '#ffd21f'))),
+  'lime-juice': () => g(bottle('#8bc34a', DARK, '#8bc34a', g()), at(29, 31, 1.15, slice('#558b2f', '#9ccc3c'))),
 
   /* ---- sweets and drinks ---- */
   crisps: () => bag('#e53935', g(e(-3, 1, 11, 7.5, '#ffcf4a', -20), e(4, 5, 9, 6, '#ffb81f', 25), l('M-9 1c4-3 8-4 12-3M0 6c3 1 6 1 8 0', '#d98e00', 1.6)), 1.05),
@@ -200,6 +216,8 @@ export const ART: Record<string, () => V> = {
   'sparkling-water': () => g(bottle('#8fe3c4', '#00796b', '#00a27f', g(c(-6, 4, 4, W), c(3, -3, 5, W), c(8, 6, 3, W)), .7), c(18, 42, 1.5, W), c(28, 41, 1.5, W), c(29, 20, 1.5, W)),
   cola: () => bottle('#4a1d10', RED, RED, l('M-13 2C-7-7 0 7 6-1S12-3 13-4', W, 4.5), .8),
   'cola-zero': () => bottle('#33150c', BLACK, BLACK, text(0, 6.5, 18, '#ff5252', '0'), .95),
+  'coffee-beans': () => bag('#5a2d14', g(c(0, 0, 13, '#ffe0b2'), at(-4.5, -1, .85, coffeeBean('#8d5a34', '#3b1f14'), 20), at(5, 2, .85, coffeeBean('#8d5a34', '#3b1f14'), -25)), 1, '#c62828'),
+  'zywiec-zero': () => tin('#f0a51e', g(r(-13, -9, 26, 18, 0, W), text(0, 6, 16, '#1565c0', '0%'))),
   tea: () => g(r(5, 16, 30, 24, 8, '#26a69a'), l('M35 21h3a5 5 0 0 1 0 11h-3', '#26a69a', 4), e(20, 16, 15, 4.5, W), e(20, 16, 12.5, 3.2, '#c8702a'), l('M24 16c0 5 1 6 1 9', W, 1.8), r(20, 24, 11, 11, 1.5, '#ffd54f'), at(25.5, 29.5, .42, leaf(DARK)), r(3, 41, 34, 4, 2, '#80cbc4'), l('M14 9c-2-2 2-4 0-6M22 9c-2-2 2-4 0-6', '#9fb4c4', 2.2)),
   'oat-milk': () => carton('#d9a45b', '#8a5a24', wheat('#c57f1d'), .85, '#fff6e2'),
 
@@ -227,6 +245,12 @@ export const ART: Record<string, () => V> = {
 
   /* ---- hygiene ---- */
   shampoo: () => pump('#9b51e0', '#ffd54f', g(l('M-6-8c-6 8 2 9-2 17M0-8c-6 8 2 9-2 17M6-8c-6 8 2 9-2 17', W, 3))),
+  'liquid-soap': () => g(l('M14 5h10v8', '#00897b', 4.5), r(18, 9, 12, 7, 2, '#00897b'), r(10, 15, 28, 30, 7, '#4dd0b1'), at(24, 30, 1.15, bubbles(W)), c(8, 13, 3, '#4dd0b1')),
+  'face-toner': () => g(r(9, 3, 14, 10, 2.5, '#ff8a65'), r(3, 12, 26, 33, 6, '#ffb199'), at(16, 28, .85, face()), e(35, 38, 11, 7, PINK), e(35, 35, 11, 7, W), e(35, 35, 6.5, 3.6, '#ffd3c4')),
+  'face-cream': () => creamJar('#f48fb1', '#c2185b', face()),
+  'face-serum': () => dropper('#ef6c00', '#5d2c0c', face()),
+  'eye-cream': () => creamJar('#9575cd', '#4527a0', eye('#7e57c2'), 1.1),
+  'eye-serum': () => dropper('#29b6f6', NAVY, eye(), 1.05),
   toothpaste: () => g(l('M4 40L38 6', '#1e88e5', 5.5), p('M29 6L42 19l-4 4L25 10z', W), h('path', { d: 'M29 6L42 19l-4 4L25 10z', fill: 'none', stroke: EDGE, 'stroke-width': 1.2 }), l('M27 7c3-6 8-2 6 1 5-2 9 3 5 6', '#26c6da', 5), at(33, 35, .75, g(p('M-16-9l21-4v26l-21-4z', '#ff5a5f'), r(5, -5, 7, 10, 2, W), l('M-11-3h9M-11 3h9', W, 2.6)))),
   deodorant: () => g(aerosol('#26c6da', '#006978', g(l('M-8-4c5-5 8 3 16-2M-8 4c5-5 8 3 16-2', W, 3.2)), .9), ...[[39, 5], [44, 9], [38, 11], [44, 2]].map(([x, y]) => c(x, y, 1.7, '#26c6da'))),
   tissues: () => g(p('M14 25C10 14 17 12 18 4c5 5 8 1 13 3-2 7 5 9 2 18z', W), h('path', { d: 'M14 25C10 14 17 12 18 4c5 5 8 1 13 3-2 7 5 9 2 18', fill: 'none', stroke: EDGE, 'stroke-width': 1.7 }), r(3, 21, 42, 24, 4, '#42a5f5'), e(24, 23, 13, 3, NAVY), p('M14 23C12 17 16 14 18 9c4 7 9 3 13 5-1 4 3 6 2 9z', W), ...[[11, 36], [24, 36], [37, 36]].map(([x, y]) => at(x, y, .5, flower(W)))),
