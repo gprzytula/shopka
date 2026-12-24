@@ -164,7 +164,7 @@ export function ListView() {
         {!m && <div class="hero"><Hamster mood={first ? 'idle' : mood} cheeks={cheeks} /><div><h1>{title}</h1><p>{t(first ? 'firstText' : 'emptyText')}</p></div></div>}
         <ClosedNote />
         <InboxCard />
-        <QuickAdd onAdd={addToList} />
+        <QuickAdd toList onAdd={addToList} />
         {!m && <button type="button" class={first ? 'main-btn' : 'wide'} onClick={() => tab('home')}>{t('checkHome')}</button>}
         <RunningOut />
         <Lines />
@@ -199,7 +199,7 @@ export function ShopView() {
             <Hamster mood={mood} cheeks={cheeks} size={52} />
             <Round icon={adding ? 'x' : 'plus'} label={t(adding ? 'close' : 'add')} onClick={() => setAdding(!adding)} />
           </BackBar>
-          {adding && <QuickAdd focus onAdd={(all) => { addToList(all); setAdding(false); }} />}
+          {adding && <QuickAdd toList focus onAdd={(all) => { addToList(all); setAdding(false); }} />}
         </div>
         <Lines shop />
       </main>

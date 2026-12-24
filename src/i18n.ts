@@ -88,6 +88,10 @@ const T = {
   editTiles: ['Zmień', 'Edit'],
   doneEditing: ['Gotowe', 'Done'],
   editTilesText: ['Dotknij, żeby zmienić ilość lub miejsce', 'Tap to change the amount or place'],
+  findTile: ['Szukaj w domu', 'Search at home'],
+  findTileText: ['Szuka we wszystkich zakładkach naraz.', 'Looks in all the tabs at once.'],
+  noTile: ['Nie ma takiego kafelka', 'There is no such tile'],
+  clear: ['Wyczyść', 'Clear'],
   newTileTitle: ['Co kupujemy stale?', 'What do we always buy?'],
   tileAdded: ['W domu: {x}', 'At home: {x}'],
 

@@ -47,6 +47,7 @@ dev/pictures.html every picture at its real sizes, on the dev server only
 | `#/shop` | W sklepie | `ListView.tsx` (`ShopView`) |
 | `#/text`, `#/inbox` | list as text, list from Przepisnik | `TextPage.tsx` |
 | `#/home`, `#/tile` | W domu, new tile | `HomeView.tsx` |
+| `#/find`, `#/find/edit` | search in all tiles; with `edit` a tap opens the product | `HomeView.tsx` (`FindTile`) |
 | `#/p/<id>` | product | `ProductPage.tsx` |
 | `#/trips` | Poprzednie zakupy, from the settings | `TripsPage.tsx` |
 | `#/settings` | settings | `Settings.tsx` |

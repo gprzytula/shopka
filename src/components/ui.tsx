@@ -19,6 +19,7 @@ const PATHS = {
   up: 'M6 15l6-6 6 6',
   down: 'M6 9l6 6 6-6',
   x: 'M6 6l12 12M18 6L6 18',
+  search: 'M10.500 4a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13zM15.500 15.500l5 5',
 };
 type IconName = keyof typeof PATHS;
 export const Icon = ({ name, size = 24 }: { name: IconName; size?: number }) => (

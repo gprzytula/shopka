@@ -100,19 +100,20 @@ function looseScore(s: State, p: Product, q: string): number {
   }));
 }
 
-export function search(s: State, text: string, limit = 6, loose = true): Product[] {
+/** Those of `all` that fit the text, best first. Other endings and typos count only when nothing contains it. */
+function matching(s: State, all: Product[], text: string, loose = true): Product[] {
   const q = norm(text);
   if (!q) return [];
   const score = (p: Product) =>
     Math.min(...namesOf(p).map((n) => (n === q ? 0 : n.startsWith(q) ? 1 : n.includes(' ' + q) ? 2 : n.includes(q) ? 3 : 9)));
-  const all = everything(s);
   const ranked = (by: (p: Product) => number) => all.map((p) => ({ p, k: by(p) })).filter((x) => x.k < 9);
   const direct = ranked(score);
   return (direct.length || !loose ? direct : ranked((p) => looseScore(s, p, q)))
     .sort((a, b) => a.k - b.k)
-    .slice(0, limit)
     .map((x) => x.p);
 }
+
+export const search = (s: State, text: string, limit = 6, loose = true): Product[] => matching(s, everything(s), text, loose).slice(0, limit);
 
 /** The product with exactly this name. A dot at the end does not count: "Czyścik do zmyw." loses it in a pasted list. */
 export function findKnown(s: State, name: string): Product | undefined {
@@ -215,6 +216,9 @@ export function setSold(s: State, id: string, sold: Product['sold']): State {
 /** A tile's place decides its tab in "W domu". Without a group: all tiles. */
 export const tiles = (s: State, group?: TileGroup): Product[] =>
   Object.values(s.products).filter((p) => p.usual && (!group || TILE_GROUPS[group].includes(p.usual.place)));
+
+/** Looks for a tile in all tabs at once. */
+export const findTiles = (s: State, text: string): Product[] => matching(s, tiles(s), text);
 
 /** Gives a product a tile. A new thing the catalog does not know goes to the tab it was typed in. */
 export function addTile(s: State, { p, typed }: Meant, group: TileGroup): State {

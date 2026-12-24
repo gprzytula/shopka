@@ -22,6 +22,7 @@ How the app behaves, and why. The [README](README.md) lists the features; this f
 
 - Typed text is split into name and amount: `mleko 2`, `2 mleka`, `ser 300 g`. A comma separates things. Polish accents are ignored.
 - A different ending ("mleka", "bułek") finds the known product. A likely typo is only asked about ("Chodziło o Mleko?"), never replaced without a yes. A word we have a picture for ("mięso", "wódka") is a real word, so it is never taken for a typo ("miso", "woda"). Words that change inside ("cukru") are not understood. A product really called "7 days" keeps its number.
+- There is no separate search here: the same box says under a suggestion that it is already on the list, and how much, or in the basket. Two text boxes would only be mixed up.
 - A tap on the box ticks a thing, and it moves to "W koszyku" at the bottom. A tap on the name opens its page.
 - − and + work in steps of one piece or 100 g and never remove a thing. Removing is on its page.
 - One large button at the bottom is always the next step: "W sklepie", or "Koniec zakupów" when everything is ticked. How far we are stands at the top, next to Chomik.
@@ -71,6 +72,7 @@ How the app behaves, and why. The [README](README.md) lists the features; this f
 - "Wszystko jest" leaves alone what is already in the basket.
 - When the starter tiles grow, phones already in use get only the added ones, once. A tile removed by hand stays removed.
 - A tile is added with the button at the bottom, or with "Kupujemy stale" on any product. "Zmień" opens a tile to change its amount or place.
+- The magnifying glass opens a search in all three tabs at once, because it is not always clear which tab a thing is in. It finds other endings and typos like the text box on "Lista", and a tap on a tile does the same as in its tab. Opened while "Zmień" is on, a tap opens the product instead. When there is no such tile, the button below adds one with the typed name.
 
 ## Product page
 

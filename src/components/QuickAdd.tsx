@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
-import { amountText, findKnown, findOrMake, iconOf, nameOf, parseList, resolve, search, type Meant } from '../lib/ops';
+import { amountText, findKnown, findOrMake, iconOf, itemOf, nameOf, parseList, qtyText, resolve, search, type Meant } from '../lib/ops';
 import { suggestPictures } from '../lib/icons';
 import { fitAmount, parseTyped, type Typed } from '../lib/parse';
 import { state } from '../state';
@@ -14,9 +14,9 @@ export const namesText = (all: Meant[]): string =>
 /** Neither in the catalog nor saved yet. */
 const isNew = (p: Product) => p.id.startsWith('x-') && !state.value.products[p.id];
 
-/** One text box: type a thing with its amount, or several with commas, or tap a suggestion. */
-export function QuickAdd({ onAdd, focus }: { onAdd: (all: Meant[]) => void; focus?: boolean }) {
-  const [text, setText] = useState('');
+/** One text box: type a thing with its amount, or several with commas, or tap a suggestion. `toList`: says what is on the list already. */
+export function QuickAdd({ onAdd, focus, start = '', toList }: { onAdd: (all: Meant[]) => void; focus?: boolean; start?: string; toList?: boolean }) {
+  const [text, setText] = useState(start);
   const [asking, setAsking] = useState(false);
   /** typed name → was the known product meant? */
   const [answers, setAnswers] = useState<ReadonlyMap<string, boolean>>(new Map());
@@ -64,23 +64,24 @@ export function QuickAdd({ onAdd, focus }: { onAdd: (all: Meant[]) => void; focu
         </div>
       ) : many ? (
         <ul class="suggest card">
-          {all.map((x, i) => <li class="row plain" key={i}><Line p={x.p} typed={x.typed} /></li>)}
+          {all.map((x, i) => <li class="row plain" key={i}><Line p={x.p} typed={x.typed} toList={toList} /></li>)}
           <li><button type="submit"><span class="emoji"><Icon name="plus" size={20} /></span>{t('addAll', { n: all.length })}</button></li>
         </ul>
-      ) : usable && <Suggestions one={all[0]} whole={typed.whole} onPick={(x) => add([x])} icon={icon} onIcon={setIcon} />}
+      ) : usable && <Suggestions one={all[0]} whole={typed.whole} onPick={(x) => add([x])} toList={toList} icon={icon} onIcon={setIcon} />}
     </form>
   );
 }
 
-function Line({ p, typed }: { p: Product; typed: Typed }) {
+function Line({ p, typed, toList }: { p: Product; typed: Typed; toList?: boolean }) {
   const { lang } = state.value;
+  const item = toList ? itemOf(state.value, p.id) : undefined;
   const qty = typed.amount && fitAmount(p, typed.amount).qty;
   const amount = qty ? amountText(p, qty, lang) : typed.amount && typed.amount.n !== 1 ? typed.amount.raw : '';
-  return <><ProductPicture p={p} /><span class="name">{nameOf(p, lang)}</span>{amount && <b>{amount}</b>}</>;
+  return <><ProductPicture p={p} /><span class="name">{nameOf(p, lang)}{item && <small>{item.done ? t('basket') : `${t('onList')}: ${qtyText(p, item.qty, lang)}`}</small>}</span>{amount && <b>{amount}</b>}</>;
 }
 
-function Suggestions({ one, whole, onPick, icon, onIcon }: {
-  one: Meant; whole?: string; onPick: (x: Meant) => void; icon?: string; onIcon: (icon: string) => void;
+function Suggestions({ one, whole, onPick, toList, icon, onIcon }: {
+  one: Meant; whole?: string; onPick: (x: Meant) => void; toList?: boolean; icon?: string; onIcon: (icon: string) => void;
 }) {
   const s = state.value;
   const { typed } = one;
@@ -98,7 +99,7 @@ function Suggestions({ one, whole, onPick, icon, onIcon }: {
   const choose = made.length > 0 && isNew(made[0].p) && byWhole.length + found.length < 3;
   return (
     <ul class="suggest card">
-      {[...byWhole, ...found].map((x) => <li key={x.p.id}><button type="button" onClick={() => onPick(x)}><Line {...x} /></button></li>)}
+      {[...byWhole, ...found].map((x) => <li key={x.p.id}><button type="button" onClick={() => onPick(x)}><Line {...x} toList={toList} /></button></li>)}
       {made.map((x) => (
         <li key={'+' + x.typed.name}><button type="button" onClick={() => onPick(x)}>
           <Picture icon={(isNew(x.p) && icon) || iconOf(x.p, s.lang)} /><span class="name">{t('addNew', { x: x.typed.name })}</span><Icon name="plus" size={20} /></button></li>

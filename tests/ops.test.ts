@@ -148,6 +148,25 @@ describe('W domu', () => {
   });
 });
 
+describe('looking for a tile', () => {
+  const ids = (s: State, text: string) => o.findTiles(s, text).map((p) => p.id);
+  it('looks in all tabs, without accents, with other endings and typos', () => {
+    expect(ids(S(), 'maslo')[0]).toBe('butter');
+    expect(ids(S(), 'mleka')).toContain('milk');
+    expect(ids(S(), 'mlecko')).toContain('milk');
+    const groups = (Object.keys(TILE_GROUPS) as TileGroup[]).filter((g) => o.tiles(S(), g).some((p) => ids(S(), 's').includes(p.id)));
+    expect(groups).toEqual(Object.keys(TILE_GROUPS));
+  });
+  it('finds only what has a tile, and all of it', () => {
+    expect(o.findKnown(S(), 'kimchi')).toBeTruthy();
+    expect(ids(S(), 'kimchi')).toEqual([]);
+    expect(ids(S(), ' ')).toEqual([]);
+    expect(ids(S(), 'a').length).toBeGreaterThan(6);
+    const s = o.addTile(S(), meant(S(), 'kimchi')[0], 'asian');
+    expect(ids(s, 'kimchi')).toHaveLength(1);
+  });
+});
+
 describe('shopping', () => {
   it('finishes and keeps the rest', () => {
     let s = add(S(), 'masło 2, chleb, banany 1 kg');

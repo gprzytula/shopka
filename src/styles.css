@@ -53,6 +53,8 @@ main { padding: calc(8px + env(safe-area-inset-top, 0px)) 16px calc(var(--bar) +
 .top { display: flex; align-items: center; gap: 8px; min-height: 56px; }
 .top h1 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .brand { flex: 1; font-size: calc(25rem / 16); font-weight: 900; color: var(--accent); }
+.top .chip { padding: 0 12px; }
+@media (max-width: 359px) { .top:has(.chip) .brand { font-size: 0; } } /* the buttons need the whole width */
 .round { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--card); border: 1.5px solid var(--line); }
 .hero { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .hero p { color: var(--soft); }
@@ -106,6 +108,8 @@ details[open] > summary svg { transform: rotate(180deg); }
 .add:focus-within { border-color: var(--accent); }
 .add input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: 0; }
 .add button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--brand); color: #fff; }
+.top .add { flex: 1; min-width: 0; margin: 0; }
+.add .clear { background: none; color: var(--soft); }
 ::placeholder { color: var(--soft); opacity: 1; }
 .suggest { position: absolute; z-index: 5; top: 60px; left: 0; right: 0; border: 1.5px solid var(--line); box-shadow: 0 10px 26px rgb(0 0 0 / 18%); }
 .suggest { max-height: 60vh; overflow-y: auto; }
@@ -156,7 +160,7 @@ details[open] > summary svg { transform: rotate(180deg); }
 .switch [aria-pressed='true'] { background: var(--mint); color: var(--on-mint); }
 .count { position: absolute; top: -1rem; right: 3px; min-width: 1.5rem; padding: 2px 6px; border-radius: 12px; background: var(--yellow); color: var(--on-yellow); font-size: calc(14rem / 16); font-weight: 900; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 9px; }
-.tiles.nonfood { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); } /* longer names */
+.tiles:is(.nonfood, .mixed) { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); } /* longer names */
 .tile { display: flex; flex-direction: column; align-items: center; min-height: 100px; padding-top: 8px; overflow: hidden; border-radius: 20px; background: var(--mint); color: var(--on-mint); line-height: 1.2; transition: background .2s, transform .12s; }
 .tile .pic { width: 3.6rem; height: 3.6rem; margin: auto 0 4px; border-radius: 50%; background: #fff; font-size: calc(36rem / 16); }
 .tile.basket .pic { background: var(--plate); }
