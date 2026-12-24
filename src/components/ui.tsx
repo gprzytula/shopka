@@ -1,11 +1,10 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
-import { money, t } from '../i18n';
+import { useEffect, useState } from 'preact/hooks';
+import { t } from '../i18n';
 import { pictureName } from '../lib/icons';
 import { iconOf, qtyText } from '../lib/ops';
-import { clampQty, parsePrice } from '../lib/parse';
-import { activePromo, cost, endsSoon, missingForPromo } from '../lib/price';
-import { back, state, today } from '../state';
+import { clampQty } from '../lib/parse';
+import { back, state } from '../state';
 import type { Product } from '../types';
 import { ART } from './art';
 
@@ -84,77 +83,24 @@ export const Switch = ({ label, hint, on, onChange }: { label: string; hint?: st
     <input type="checkbox" class="tick" checked={on} onChange={(e) => onChange(e.currentTarget.checked)} /></label>
 );
 
-/** A text field that keeps what is typed and passes on only what `parse` accepts (null = empty). */
-export function Field<T>({ label, value, show, parse, onValue, suffix, error, ...rest }: {
-  label: ComponentChildren; value: T | undefined; show: (v: T) => string; parse: (s: string) => T | undefined;
-  onValue: (v: T | undefined) => void; suffix?: string; error?: string; inputMode?: 'decimal' | 'numeric'; class?: string;
-  /** put the cursor here at once */
-  focus?: boolean;
-  /** instead of only closing the keyboard */
-  onEnter?: (input: HTMLInputElement) => void;
-}) {
-  const [text, setText] = useState(value === undefined ? '' : show(value));
+/** A whole number from 1 to `max`. What is typed stays in the box; only a good number, or an empty box, is passed on. */
+export function NumberField({ label, value, max, onValue }: { label: ComponentChildren; value: number | undefined; max: number; onValue: (n: number | undefined) => void }) {
+  const [text, setText] = useState(String(value ?? ''));
   const [busy, setBusy] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (!rest.focus) return;
-    input.current?.focus();
-    input.current?.scrollIntoView({ block: 'center' }); // not behind the total at the bottom
-  }, []);
-  useEffect(() => { if (!busy) setText(value === undefined ? '' : show(value)); }, [value, busy]);
-  const bad = text.trim() !== '' && parse(text) === undefined;
+  useEffect(() => { if (!busy) setText(String(value ?? '')); }, [value, busy]);
+  const read = (s: string) => (/^\d+$/.test(s.trim()) && +s >= 1 && +s <= max ? +s : undefined);
   return (
-    <label class={'num ' + (rest.class ?? '')}>
+    <label class="num">
       <span>{label}</span>
-      <span class="num-in">
-        <input ref={input} type="text" inputMode={rest.inputMode ?? 'numeric'} value={text} aria-invalid={bad} autocomplete="off" enterkeyhint="done"
-          onFocus={(e) => { setBusy(true); e.currentTarget.select(); }}
-          onBlur={() => setBusy(false)}
-          onKeyDown={(e) => { if (e.key === 'Enter') (rest.onEnter ?? ((el) => el.blur()))(e.currentTarget); }}
-          onInput={(e) => {
-            const s = e.currentTarget.value;
-            setText(s);
-            const v = s.trim() === '' ? undefined : parse(s);
-            if (v !== undefined || s.trim() === '') onValue(v);
-          }} />
-        {suffix && <small>{suffix}</small>}
-      </span>
-      {bad && error && <small class="err">{error}</small>}
+      <input type="text" inputMode="numeric" value={text} aria-invalid={text.trim() !== '' && read(text) === undefined} autocomplete="off" enterkeyhint="done"
+        onFocus={(e) => { setBusy(true); e.currentTarget.select(); }}
+        onBlur={() => setBusy(false)}
+        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+        onInput={(e) => {
+          const s = e.currentTarget.value;
+          setText(s);
+          if (read(s) !== undefined || s.trim() === '') onValue(read(s));
+        }} />
     </label>
   );
-}
-export const wholeNumber = (min: number, max: number) => (s: string) => {
-  const n = /^\d+$/.test(s.trim()) ? +s : NaN;
-  return n >= min && n <= max ? n : undefined;
-};
-
-/** The price of a line: what we pay, and crossed out what it would normally be. */
-export function LinePrice({ p, qty }: { p: Product; qty: number }) {
-  const c = cost(p, qty, today.value);
-  if (!c) return null;
-  return (
-    <span class="price">
-      {c.saved > 0 && <s>{money(c.total + c.saved)}</s>}
-      {c.promo ? <span class="tag">{money(c.total)}</span> : money(c.total)}
-    </span>
-  );
-}
-
-export function endsHint(p: Product): string | undefined {
-  const when = endsSoon(p, today.value);
-  return when && t(when === 'today' ? 'endsToday' : 'endsTomorrow');
-}
-
-export const showPrice = (g: number) => (g / 100).toFixed(2).replace('.', state.value.lang === 'en' ? '.' : ',');
-
-/** The normal price of a product, per piece or per kg. */
-export const PriceField = ({ p, onPrice, ...rest }: {
-  p: Product; onPrice: (price: number | undefined) => void; label?: ComponentChildren; suffix?: string; focus?: boolean; onEnter?: (input: HTMLInputElement) => void;
-}) => (
-  <Field label={t('normal')} suffix="zł" {...rest} value={p.price} show={showPrice} parse={parsePrice} inputMode="decimal" error={t('badPrice')} onValue={onPrice} />
-);
-
-export function promoHint(p: Product, qty: number): string | undefined {
-  const n = missingForPromo(p, qty, today.value);
-  return n ? t(activePromo(p, today.value)?.kind === 'free' ? 'moreForFree' : 'moreForPromo', { n }) : undefined;
 }

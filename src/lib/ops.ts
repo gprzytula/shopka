@@ -1,16 +1,15 @@
-import type { Item, PlaceId, Product, State, Trip } from '../types';
+import type { Item, PlaceId, Product, State } from '../types';
 import { BY_ID, CATALOG, OWN_PLACE, SECTION_IDS, SECTIONS, STARTER_TILES, STARTER_VERSION, TILE_GROUPS, type TileGroup } from './catalog';
 import { guessPicture, isRealWord } from './icons';
 import { stem, typoDistance } from './match';
 import { norm, slug } from './norm';
 import { clampQty, fitAmount, parseTyped, type Typed } from './parse';
-import { cost, setPrice } from './price';
 
 /* Every change of the saved state is a pure function here: old state in, new state out. */
 
 export function fromCatalog(id: string): Product | undefined {
   const c = BY_ID.get(id);
-  return c && { id, section: c.section, sold: c.sold, ...(c.pack && { pack: c.pack }), history: [] };
+  return c && { id, section: c.section, sold: c.sold, ...(c.pack && { pack: c.pack }) };
 }
 
 /** Where a product is kept, unless we chose another place. */
@@ -153,7 +152,7 @@ export function findOrMake(s: State, name: string): Product {
   // "Mleko bez laktozy" most likely stands next to "Mleko"
   const first = norm(name).split(' ')[0];
   const like = CATALOG.find((c) => [c.pl, c.en, ...(c.also ?? [])].some((n) => norm(n) === first));
-  return { id, name: typed[0].toUpperCase() + typed.slice(1), section: like?.section ?? 'other', sold: like?.sold ?? 'pcs', history: [] };
+  return { id, name: typed[0].toUpperCase() + typed.slice(1), section: like?.section ?? 'other', sold: like?.sold ?? 'pcs' };
 }
 
 /** What a typed line means. With `guess`, `p` is a new product, but this known one was probably meant. */
@@ -201,13 +200,13 @@ export function forgetProduct(s: State, id: string): State {
   return { ...removeItem(s, id), products };
 }
 
-/** Changing how a product is sold changes the meaning of its amounts and prices, so they start again. */
+/** Changing how a product is sold changes the meaning of its amounts, so they start again. */
 export function setSold(s: State, id: string, sold: Product['sold']): State {
   const p = getProduct(s, id);
   if (!p || p.sold === sold) return s;
-  const { price: _p, promo: _x, pack: _k, ...rest } = p;
+  const { pack: _, ...rest } = p;
   const qty = sold === 'weight' ? 500 : 1;
-  const next: Product = { ...rest, sold, history: [], ...(p.usual && { usual: { ...p.usual, qty } }) };
+  const next: Product = { ...rest, sold, ...(p.usual && { usual: { ...p.usual, qty } }) };
   return patchItem(setProduct(s, next), id, { qty });
 }
 
@@ -244,64 +243,12 @@ export function allAtHome(s: State, group: TileGroup): State {
 
 /* ---- Shopping ---- */
 
-export interface Totals { total: number; basket: number; saved: number; unpriced: number }
-
-export function totals(s: State, today: string): Totals {
-  const t: Totals = { total: 0, basket: 0, saved: 0, unpriced: 0 };
-  for (const i of s.items) {
-    const p = getProduct(s, i.productId);
-    const c = p && cost(p, i.qty, today);
-    if (!c) { t.unpriced++; continue; }
-    t.total += c.total;
-    t.saved += c.saved;
-    if (i.done) t.basket += c.total;
-  }
-  return t;
-}
-
 /** Ends the trip: ticked things leave the list and are remembered, the rest stays. */
 export function finish(s: State, today: string): State {
   const done = s.items.filter((i) => i.done);
   if (!done.length) return s;
-  const t = totals({ ...s, items: done }, today);
-  const items = done.map((i) => {
-    const p = getProduct(s, i.productId);
-    const paid = p && cost(p, i.qty, today)?.total;
-    return { productId: i.productId, qty: i.qty, ...(paid !== undefined && { paid }) };
-  });
-  return {
-    ...s,
-    items: s.items.filter((i) => !i.done),
-    trips: [...s.trips, { date: today, items, total: t.total, saved: t.saved }].slice(-300),
-  };
-}
-
-/** Things from the last trip that still have no price. */
-export function unpricedBought(s: State): Trip['items'] {
-  const trip = s.trips.at(-1);
-  return trip?.items.filter((i) => {
-    const p = getProduct(s, i.productId);
-    return p && i.paid === undefined && !cost(p, i.qty, trip.date);
-  }) ?? [];
-}
-
-/** A price typed after shopping: the product keeps it, and the last trip is counted again with it. */
-export function priceBought(s: State, id: string, price: number | undefined, today: string): State {
-  const p = getProduct(s, id);
-  const trip = s.trips.at(-1);
-  const item = trip?.items.find((i) => i.productId === id);
-  if (!p || !trip || !item) return s;
-  const next = setPrice(p, price, today);
-  const was = item.paid === undefined ? undefined : cost(p, item.qty, trip.date);
-  const now = cost(next, item.qty, trip.date);
-  const { paid: _, ...rest } = item;
-  const counted: Trip = {
-    ...trip,
-    items: trip.items.map((i) => (i === item ? { ...rest, ...(now && { paid: now.total }) } : i)),
-    total: trip.total - (item.paid ?? 0) + (now?.total ?? 0),
-    saved: trip.saved - (was?.saved ?? 0) + (now?.saved ?? 0),
-  };
-  return { ...setProduct(s, next), trips: [...s.trips.slice(0, -1), counted] };
+  const items = done.map(({ productId, qty }) => ({ productId, qty }));
+  return { ...s, items: s.items.filter((i) => !i.done), trips: [...s.trips, { date: today, items }].slice(-300) };
 }
 
 /** What is still to buy, by section. `ticked` can keep a line in its old place for a moment. */

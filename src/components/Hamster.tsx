@@ -1,4 +1,4 @@
-export type Mood = 'hungry' | 'chew' | 'happy' | 'sleep' | 'star' | 'idle';
+export type Mood = 'hungry' | 'chew' | 'happy' | 'sleep' | 'idle';
 
 const INK = '#4A2A17';
 const line = { fill: 'none', stroke: INK, 'stroke-width': 3.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } as const;
@@ -6,16 +6,6 @@ const line = { fill: 'none', stroke: INK, 'stroke-width': 3.6, 'stroke-linecap':
 function Eyes({ mood }: { mood: Mood }) {
   if (mood === 'sleep') return <path d="M39 56q6 6 12 0M69 56q6 6 12 0" {...line} />;
   if (mood === 'happy') return <path d="M39 57q6-10 12 0M69 57q6-10 12 0" {...line} />;
-  if (mood === 'star') {
-    return (
-      <>
-        {[45, 75].map((x) => (
-          <path key={x} transform={`translate(${x} 54)`} d="M0-9l2.6 6 6.4.6-4.8 4.3 1.4 6.3L0 5l-5.6 3.2 1.4-6.3L-9-2.4l6.4-.6z"
-            fill="#FFD95A" stroke={INK} stroke-width="2.2" stroke-linejoin="round" />
-        ))}
-      </>
-    );
-  }
   return (
     <g class="h-eyes">
       {[45, 75].map((x) => (

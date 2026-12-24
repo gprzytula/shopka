@@ -69,7 +69,7 @@ export function clearInbox() {
 }
 readInbox();
 
-/* ---- Where we are: #/list #/home #/prices #/shop #/settings #/text #/missing #/trips #/inbox #/tile #/p/<id> ---- */
+/* ---- Where we are: #/list #/home #/shop #/settings #/text #/trips #/inbox #/tile #/p/<id> ---- */
 
 const read = () => location.hash.replace(/^#\/?/, '') || 'list';
 export const route = signal(read());

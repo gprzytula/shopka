@@ -1,4 +1,4 @@
-import type { Item, PricePoint, Product, Promo, SectionId, State, Trip } from '../types';
+import type { Item, Product, SectionId, State, Trip } from '../types';
 import { BY_ID, PLACE_IDS, SECTION_IDS } from './catalog';
 import { isPicture } from './icons';
 import { addStarterTiles, initialState } from './ops';
@@ -12,18 +12,8 @@ const int = (x: unknown, min: number, max: number): number | undefined =>
   typeof x === 'number' && Number.isInteger(x) && x >= min && x <= max ? x : undefined;
 const day = (x: unknown): string | undefined => (typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x) ? x : undefined);
 const str = (x: unknown, max: number): string | undefined => (typeof x === 'string' && x.trim() ? x.slice(0, max) : undefined);
-const price = (x: unknown) => int(x, 1, 9_999_999);
 /** Leaves out the keys that have no value. */
 const only = <T extends object>(o: T): T => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
-
-function cleanPromo(x: unknown): Promo | undefined {
-  const o = obj(x);
-  if (o.kind !== 'price' && o.kind !== 'free' && o.kind !== 'second') return undefined;
-  return only<Promo>({
-    kind: o.kind, price: price(o.price), min: int(o.min, 1, 99), buy: int(o.buy, 1, 20), free: int(o.free, 1, 20),
-    percent: int(o.percent, 1, 100), until: day(o.until), card: o.card === true || undefined,
-  });
-}
 
 function cleanProduct(id: string, x: unknown): Product | undefined {
   const o = obj(x);
@@ -39,16 +29,10 @@ function cleanProduct(id: string, x: unknown): Product | undefined {
     section: SECTION_IDS.includes(o.section as SectionId) ? (o.section as SectionId) : 'other',
     pack: packQty && (pack.unit === 'g' || pack.unit === 'ml') ? { qty: packQty, unit: pack.unit } : undefined,
     usual: o.usual ? { qty: clampQty(sold, Number(usual.qty) || 1), place: PLACE_IDS.find((p) => p === usual.place) ?? 'cupboard' } : undefined,
-    price: price(o.price),
-    promo: cleanPromo(o.promo),
-    history: arr(o.history).flatMap((h): PricePoint[] => {
-      const { date, price: pr, promo } = obj(h);
-      return day(date) && price(pr) ? [{ date: date as string, price: pr as number, promo: promo === true }] : [];
-    }).slice(-60),
   });
 }
 
-/** Accepts anything (an old save, a backup file) and returns a state the app can use. */
+/** Accepts anything (an old save, a backup file) and returns a state the app can use. Prices from older versions are left out. */
 export function clean(x: unknown): State {
   const o = obj(x);
   const base = initialState();
@@ -73,8 +57,8 @@ export function clean(x: unknown): State {
     const date = day(t.date);
     if (!date) return [];
     const bought = arr(t.items).map(obj).filter((i) => typeof i.productId === 'string' && int(i.qty, 1, 20_000))
-      .map((i) => only({ productId: i.productId as string, qty: i.qty as number, paid: price(i.paid) }));
-    return [{ date, items: bought, total: int(t.total, 0, 1e9) ?? 0, saved: int(t.saved, 0, 1e9) ?? 0 }];
+      .map((i) => ({ productId: i.productId as string, qty: i.qty as number }));
+    return [{ date, items: bought }];
   });
   return addStarterTiles(only<State>({
     v: 1, starter: int(o.starter, 0, 1e6) ?? 1, products, items, trips,

@@ -9,7 +9,7 @@
 
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/screenshots/list.jpg" alt="Shopping list with sections, prices and a hamster" width="230"></td>
+    <td align="center"><img src="docs/screenshots/list.jpg" alt="Shopping list with sections, amounts and a hamster" width="230"></td>
     <td align="center"><img src="docs/screenshots/home.jpg" alt="Tiles of usual things: at home, to buy or in the basket" width="230"></td>
     <td align="center"><img src="docs/screenshots/shop.jpg" alt="Shop mode with large rows and bold amounts" width="230"></td>
   </tr>
@@ -17,12 +17,12 @@
     <td align="center"><b>Lista</b>: the shopping list</td><td align="center"><b>W domu</b>: what is at home</td><td align="center"><b>W sklepie</b>: shop mode</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/price.jpg" alt="Normal price, promotion and price history of butter" width="230"></td>
+    <td align="center"><img src="docs/screenshots/product.jpg" alt="Amount, note and usual place of bread" width="230"></td>
     <td align="center"><img src="docs/screenshots/recipes.jpg" alt="A list sent from the recipe app, waiting to be added" width="230"></td>
-    <td align="center"><img src="docs/screenshots/trips.jpg" alt="Spending by month with every trip, in dark mode" width="230"></td>
+    <td align="center"><img src="docs/screenshots/trips.jpg" alt="What was bought, by month, in dark mode" width="230"></td>
   </tr>
   <tr>
-    <td align="center"><b>Ceny</b>: prices and promotions</td><td align="center"><b>Lista z Przepisnika</b>: from recipes</td><td align="center"><b>Zakupy i wydatki</b>: spending</td>
+    <td align="center"><b>Product</b>: amount, note and place</td><td align="center"><b>Lista z Przepisnika</b>: from recipes</td><td align="center"><b>Poprzednie zakupy</b>: past shopping</td>
   </tr>
 </table>
 
@@ -43,7 +43,6 @@
 - **A picture for everything**: every known product has its own, and a new thing gets one that fits its name. You can choose another from more than 350.
 - **Shop order**: things are grouped by shop section, in the order you walk. You can change the order.
 - **Amounts** change with − and + right on the list. Each thing can have a note, like "the green one".
-- **Running total**, with what the promotions save and how many things have no price yet.
 - **List as text**: send the list by SMS, or paste one someone sent you.
 - **From recipes**: [Przepisnik](https://github.com/gprzytula/przepisnik), our recipe app, sends its shopping list here with one tap.
 
@@ -57,20 +56,13 @@
 ### 🛒 In the shop
 
 - **Large rows, and the screen stays on.** A ticked row waits a moment before it moves, so a wrong tap is easy to undo.
-- **Add a thing or type a price** without leaving shop mode.
-- **After shopping**, one screen asks for the prices that are still missing. You can skip any of them.
-
-### 🏷️ Prices
-
-- **Promotions as shops really do them**: a lower price, a lower price from N pieces, 1 + 1 free, the second one cheaper. Each can have an end date and a "with a card" mark.
-- **Hints**: "take 1 more to pay less", or "promotion ends tomorrow".
-- **Price per kg or litre**, and a **price history** that shows whether it is really a bargain. Chomik gets stars in his eyes when it is.
-- **Trips and spending**: what was bought and what it cost, month by month.
+- **Add a thing** without leaving shop mode.
 
 ### 🐹 A helpful hamster
 
 - Warns a day before **Polish shops are closed**: holidays and non-trading Sundays.
 - Notices what is **probably running out**, from how often you buy it.
+- Remembers **past shopping**: what you bought and when, month by month.
 - Reminds you about the **backup** once a month.
 
 ### ⚙️ Settings
@@ -82,7 +74,7 @@ Anything that removes or adds many things can be undone.
 
 ## Your data
 
-You type the prices, and everything stays on your phone. There is no server, so nothing is shared between phones unless you send it yourself.
+Everything stays on your phone. There is no server, so nothing is shared between phones unless you send it yourself.
 
 ## Install it on Android
 

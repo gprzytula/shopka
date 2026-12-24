@@ -1,6 +1,6 @@
 import { sectionName, shortDate, t } from '../i18n';
 import { readBackup } from '../lib/store';
-import { say, state, today, update } from '../state';
+import { go, say, state, today, update } from '../state';
 import { BackBar, Choice, Round } from './ui';
 
 export function saveFile() {
@@ -32,6 +32,7 @@ export function Settings() {
   return (
     <main>
       <BackBar title={t('settings')} />
+      <button type="button" class="wide" onClick={() => go('trips')}>{t('trips')}</button>
       <h2>{t('language')}</h2>
       <Choice label={t('language')} value={s.lang} options={[['pl', 'polski'], ['en', 'English']]} onPick={(lang) => update((st) => ({ ...st, lang }))} />
       <h2>{t('theme')}</h2>

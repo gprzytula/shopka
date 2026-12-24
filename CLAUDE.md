@@ -5,7 +5,7 @@ Shopping list PWA for Android phones, made for Polish shops, with a hamster masc
 - [README.md](README.md): every feature, for visitors.
 - [DESIGN.md](DESIGN.md): the rules and reasons behind each screen, ideas for later, and what is left out on purpose. Read it before changing behaviour.
 
-Do not bring back without asking: syncing between phones, scraping prices, accounts.
+Do not bring back without asking: prices (also promotions, totals and spending), syncing between phones, accounts.
 
 ## Commands
 
@@ -24,21 +24,20 @@ src/
   App.tsx         picks the screen from the route, tabs, messages
   state.ts        saved state (signal), update() with undo, routes, tab/go/back, inbox
   types.ts        data model
-  i18n.ts         every text (pl, en), money(), dates
+  i18n.ts         every text (pl, en), dates
   styles.css      all styles, light and dark
   lib/            pure logic, no DOM
-    ops.ts        changes of the state, search, totals, list as text
-    price.ts      promotions, cost, price history
-    trips.ts      spending by month, what runs out, backup reminder
+    ops.ts        changes of the state, search, list as text
+    trips.ts      past shopping by month, what runs out, backup reminder
     days.ts       dates, days when shops are closed
-    parse.ts      "mleko 2", "2 mleka", "4,99"
+    parse.ts      "mleko 2", "2 mleka", "ser 300 g"
     match.ts      other endings and typos: "mleka", "mlecko"
     norm.ts       text without accents, slugs
     catalog.ts    known products, sections, starter tiles
     icons.ts      every picture with its names, which one fits a typed name
     store.ts      load, save, cleaning of saved data and backups
   components/     screens, plus Hamster, QuickAdd, ui (shared parts) and art (our drawings)
-tests/            one file per topic: days, icons, ops, price, trips
+tests/            one file per topic: days, icons, ops, trips
 dev/pictures.html every picture at its real sizes, on the dev server only
 ```
 
@@ -46,12 +45,10 @@ dev/pictures.html every picture at its real sizes, on the dev server only
 |---|---|---|
 | `#/list` | Lista | `ListView.tsx` |
 | `#/shop` | W sklepie | `ListView.tsx` (`ShopView`) |
-| `#/missing` | Dopisz ceny | `MissingPrices.tsx` |
 | `#/text`, `#/inbox` | list as text, list from Przepisnik | `TextPage.tsx` |
 | `#/home`, `#/tile` | W domu, new tile | `HomeView.tsx` |
-| `#/prices` | Ceny | `PricesView.tsx` |
 | `#/p/<id>` | product | `ProductPage.tsx` |
-| `#/trips` | Zakupy i wydatki | `TripsPage.tsx` |
+| `#/trips` | Poprzednie zakupy, from the settings | `TripsPage.tsx` |
 | `#/settings` | settings | `Settings.tsx` |
 
 ## Rules
@@ -59,11 +56,11 @@ dev/pictures.html every picture at its real sizes, on the dev server only
 **Data**
 - **Never break saved data** (key `shopka.v1`): phones in use have it. Never rename or reuse a catalog id; its names may change.
 - The state changes only through `update()`. The logic goes in `lib/`, with a test.
-- Money is whole grosze. An amount is pieces, or grams for things sold by weight.
+- An amount is pieces, or grams for things sold by weight.
 - A product is on the list at most once. A tile in "W domu" has no state of its own.
 - Pasted lists and backup files are untrusted: clean them, never use `innerHTML`.
 - A picture is an emoji or the name of a drawing in `art.ts`. Phones save it (`Product.icon`): never rename or remove one.
-- The catalog has no prices: made-up prices would give false totals.
+- Old saves and backups can still hold `price`, `promo`, `history`, `paid`, `total` and `saved`. `clean()` leaves them out: do not give these names a new meaning.
 
 **Shared address**
 - Our other apps live on the same address: storage keys and cache names start with `shopka`.
@@ -72,7 +69,7 @@ dev/pictures.html every picture at its real sizes, on the dev server only
 **Look and texts**
 - Every text goes in `i18n.ts` in both languages. Polish is the default.
 - Text sizes in `styles.css` are in rem, so the larger text works.
-- Yellow means only "to buy" and "on promotion" (pictures of things may be yellow). Tap targets are at least 44 px.
+- Yellow means only "to buy" (pictures of things may be yellow). Tap targets are at least 44 px.
 - No two products share a picture. Pictures always sit on a light plate (`.pic`).
 - No Biedronka logo, ladybird or colours.
 

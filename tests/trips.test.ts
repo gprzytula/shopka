@@ -4,14 +4,13 @@ import { backupDue, months, removeTrip, runningOut } from '../src/lib/trips';
 import type { State, Trip } from '../src/types';
 
 const S = o.initialState;
-const trip = (date: string, ids: string[], total = 0): Trip =>
-  ({ date, total, saved: 0, items: ids.map((productId) => ({ productId, qty: 1, ...(total && { paid: total }) })) });
+const trip = (date: string, ids: string[]): Trip => ({ date, items: ids.map((productId) => ({ productId, qty: 1 })) });
 const after = (...trips: Trip[]): State => ({ ...S(), trips });
 
 describe('saved trips', () => {
-  it('adds up months, newest first', () => {
-    const s = after(trip('2026-11-30', ['milk'], 400), trip('2026-12-01', ['milk'], 500), trip('2026-12-05', ['milk', 'bread']));
-    expect(months(s.trips).map((m) => [m.month, m.total, m.unpriced, m.trips.length])).toEqual([['2026-12', 500, 2, 2], ['2026-11', 400, 0, 1]]);
+  it('groups them by month, newest first', () => {
+    const s = after(trip('2026-11-30', ['milk']), trip('2026-12-01', ['milk']), trip('2026-12-05', ['milk', 'bread']));
+    expect(months(s.trips).map((m) => [m.month, ...m.trips.map((x) => x.date)])).toEqual([['2026-12', '2026-12-05', '2026-12-01'], ['2026-11', '2026-11-30']]);
     expect(removeTrip(s, s.trips[1]).trips.map((x) => x.date)).toEqual(['2026-11-30', '2026-12-05']);
   });
   it('notices what usually runs out', () => {

@@ -4,19 +4,16 @@ import { itemOf } from './ops';
 
 /* What the saved trips tell us. */
 
-export interface Month { month: string; total: number; saved: number; unpriced: number; trips: Trip[] }
+export interface Month { month: string; trips: Trip[] }
 
-export const unpricedIn = (trip: Trip): number => trip.items.filter((i) => i.paid === undefined).length;
-
-/** Spending by month, newest first. */
+/** Trips by month, newest first. */
 export function months(trips: Trip[]): Month[] {
-  const all = new Map<string, Month>();
+  const all = new Map<string, Trip[]>();
   for (const trip of [...trips].reverse().sort((a, b) => b.date.localeCompare(a.date))) {
     const month = trip.date.slice(0, 7);
-    const m = all.get(month) ?? { month, total: 0, saved: 0, unpriced: 0, trips: [] };
-    all.set(month, { month, total: m.total + trip.total, saved: m.saved + trip.saved, unpriced: m.unpriced + unpricedIn(trip), trips: [...m.trips, trip] });
+    all.set(month, [...(all.get(month) ?? []), trip]);
   }
-  return [...all.values()];
+  return [...all].map(([month, trips]) => ({ month, trips }));
 }
 
 export const removeTrip = (s: State, trip: Trip): State => ({ ...s, trips: s.trips.filter((x) => x !== trip) });

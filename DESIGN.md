@@ -10,13 +10,13 @@ How the app behaves, and why. The [README](README.md) lists the features; this f
 | Stack | Vite, Preact, signals, TypeScript, `vite-plugin-pwa`, Nunito | The app is all taps and state |
 | Data | `localStorage` on the phone, with a backup file | Nobody else needs to see what we buy |
 | Two phones | No syncing. The list goes as plain text | Simple, private, readable without the app |
-| Prices | Typed by hand | We know of no official Biedronka price feed, and scraping is fragile and needs a server |
+| Prices | None | We had them, typed by hand, with promotions and spending, and hardly looked at them. Without them every screen is calmer |
 | Languages | Polish by default, English in the settings | |
 | Theme | Follows the phone, can be switched | |
 
-**Left out on purpose**: accounts, ads, notifications, automatic Biedronka prices, reading receipts.
+**Left out on purpose**: prices, promotions and spending, accounts, ads, notifications, reading receipts.
 
-**Ideas for later, if we miss them**: barcode scanning, separate lists or prices for other shops (Lidl, Rossmann).
+**Ideas for later, if we miss them**: barcode scanning, separate lists for other shops (Lidl, Rossmann).
 
 ## Lista
 
@@ -24,16 +24,14 @@ How the app behaves, and why. The [README](README.md) lists the features; this f
 - A different ending ("mleka", "bułek") finds the known product. A likely typo is only asked about ("Chodziło o Mleko?"), never replaced without a yes. A word we have a picture for ("mięso", "wódka") is a real word, so it is never taken for a typo ("miso", "woda"). Words that change inside ("cukru") are not understood. A product really called "7 days" keeps its number.
 - A tap on the box ticks a thing, and it moves to "W koszyku" at the bottom. A tap on the name opens its page.
 - − and + work in steps of one piece or 100 g and never remove a thing. Removing is on its page.
-- Things without a price are counted openly: "+ 3 bez ceny", and the total says "co najmniej".
+- One large button at the bottom is always the next step: "W sklepie", or "Koniec zakupów" when everything is ticked. How far we are stands at the top, next to Chomik.
 - With nothing on the list and no trip yet, the screen says to start with "W domu".
 
 ### W sklepie (shop mode)
 
-- No row moves until nothing was tapped for 2.5 seconds, or while a price is being typed. Each tick can be undone.
+- The whole row ticks a thing. No row moves until nothing was tapped for 2.5 seconds, and each tick can be undone.
 - Nothing here changes amounts or removes things by accident. The top bar stays in view, and its "+" adds a thing.
-- The price is a button (a dashed "zł" when there is none) that opens a field for the normal price.
-- "Koniec zakupów" waits until something is ticked. Ticked things leave the list and are saved as a trip; the rest stays.
-- "Dopisz ceny" then opens if something bought has no price. Prices are saved while typing and counted into the trip just saved.
+- "Koniec zakupów" is pale until something is ticked. Ticked things leave the list and are saved as a trip; the rest stays, and "Lista" opens.
 
 ### List as text
 
@@ -74,22 +72,17 @@ How the app behaves, and why. The [README](README.md) lists the features; this f
 - When the starter tiles grow, phones already in use get only the added ones, once. A tile removed by hand stays removed.
 - A tile is added with the button at the bottom, or with "Kupujemy stale" on any product. "Zmień" opens a tile to change its amount or place.
 
-## Ceny
+## Product page
 
-- After its end date a promotion is ignored and the normal price is used. On its last two days it says "promocja do dziś" or "promocja do jutra".
+- Opened with a tap on a name in "Lista", or with "Zmień" in "W domu": the amount and note, the tile, and rarely changed settings folded under "Więcej ustawień".
+- The pack size turns "mleko 2 l" into two pieces, also in lists from Przepisnik.
+- Changing how a product is sold (pieces or weight) sets its amounts again, because they would mean something else.
 
-| Promotion | Example | What is counted |
-|---|---|---|
-| lower price | 4,99 instead of 7,49 | the new price |
-| lower price from N pieces | 3,33 each when buying 3 | the lower price, only from N pieces |
-| N + M free | 1 + 1 gratis | full price for the paid ones |
-| second one cheaper | drugi −50% | every second piece is reduced |
+## Poprzednie zakupy
 
-- Things sold by weight have a price per kg, so their total is an estimate.
-- The price history keeps the last 60 prices, one a day for each kind. "Najniższa cena" needs prices from at least two days.
-- Changing how a product is sold (pieces or weight) clears its prices, because they would mean something else.
-- Rarely changed settings of a product are folded under "Więcej ustawień".
-- "Zakupy i wydatki" keeps the last 300 trips. A month with missing prices says "co najmniej".
+- The last 300 trips by month: only what was bought and how much. "Kończy się?" and the backup reminder are counted from them, so a wrong one can be removed.
+- It is opened from the settings, because it is rarely needed.
+- Prices saved by older versions, on a phone or in a backup file, are left out when they are loaded. Everything else stays.
 
 ## Chomik
 
@@ -101,7 +94,6 @@ His cheeks are the progress bar.
 | chewing, cheeks growing | part of the list is ticked |
 | stuffed and happy | everything is ticked, or everything is at home |
 | asleep | the list is empty |
-| starry eyes | a promotion is the lowest price saved |
 
 ## Pictures
 
@@ -116,7 +108,7 @@ His cheeks are the progress bar.
 ## Look
 
 - Pale mint background, white cards, Nunito, large round buttons. Each of our apps has its own colour, and Shopka is green.
-- Yellow means only "to buy" and "on promotion". Meaning never depends on colour alone.
+- Yellow means only "to buy". Meaning never depends on colour alone.
 - Every tap target is at least 44 px, usable with one thumb while pushing a trolley.
 - "Tekst: większy" makes all text 20% larger.
 - Animations stop when the phone asks for reduced motion.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BY_ID, CATALOG, TILE_GROUPS, type TileGroup } from '../src/lib/catalog';
 import * as o from '../src/lib/ops';
-import { fitAmount, parsePrice, parseTyped } from '../src/lib/parse';
+import { fitAmount, parseTyped } from '../src/lib/parse';
 import { clean, readBackup } from '../src/lib/store';
 import type { Product, State } from '../src/types';
 
@@ -30,9 +30,6 @@ describe('typing', () => {
     expect(fitAmount({ sold: 'pcs', pack: { qty: 1000, unit: 'ml' } }, { n: 2000, unit: 'ml', raw: '2 l' })).toEqual({ qty: 2 });
     expect(fitAmount({ sold: 'pcs' }, { n: 300, unit: 'g', raw: '300 g' })).toEqual({ note: '300 g' });
     expect(fitAmount({ sold: 'weight' }, { n: 3, unit: 'pcs', raw: '3 szt' })).toEqual({ note: '3 szt' });
-  });
-  it('reads prices', () => {
-    expect(['4,99', '4.9 zł', '5', '', '0', 'abc', '1,999'].map(parsePrice)).toEqual([499, 490, 500, undefined, undefined, undefined, undefined]);
   });
 });
 
@@ -152,37 +149,14 @@ describe('W domu', () => {
 });
 
 describe('shopping', () => {
-  it('counts, finishes and keeps the rest', () => {
+  it('finishes and keeps the rest', () => {
     let s = add(S(), 'masło 2, chleb, banany 1 kg');
-    s = o.setProduct(s, { ...o.getProduct(s, 'butter')!, price: 749, promo: { kind: 'price', price: 499 } });
-    s = o.setProduct(s, { ...o.getProduct(s, 'bananas')!, price: 600 });
     s = o.patchItem(s, 'butter', { done: true });
-    expect(o.totals(s, D)).toEqual({ total: 1598, basket: 998, saved: 500, unpriced: 1 });
     const f = o.finish(s, D);
     expect(f.items.map((i) => i.productId)).toEqual(['bread', 'bananas']);
-    expect(f.trips).toEqual([{ date: D, items: [{ productId: 'butter', qty: 2, paid: 998 }], total: 998, saved: 500 }]);
+    expect(f.trips).toEqual([{ date: D, items: [{ productId: 'butter', qty: 2 }] }]);
+    expect(clean(JSON.parse(JSON.stringify(f)))).toEqual(f);
     expect(o.finish(f, D)).toBe(f);
-  });
-  it('takes prices typed after shopping into the last trip', () => {
-    let s = add(S(), 'masło 2, chleb, banany 500 g, mleko 2');
-    s = o.setProduct(s, { ...o.getProduct(s, 'butter')!, price: 749 });
-    s = o.setProduct(s, { ...o.getProduct(s, 'milk')!, promo: { kind: 'second', percent: 50 } });
-    s = o.finish({ ...s, items: s.items.map((i) => ({ ...i, done: true })) }, D);
-    expect(o.unpricedBought(s).map((i) => i.productId)).toEqual(['bread', 'bananas', 'milk']);
-    s = o.priceBought(s, 'bread', 400, D); // typing "4,99" passes through "4"
-    s = o.priceBought(s, 'bread', 499, D);
-    s = o.priceBought(s, 'bananas', 600, D);
-    s = o.priceBought(s, 'milk', 300, D);
-    s = o.priceBought(s, 'milk', 400, D);
-    expect(s.products.bread).toMatchObject({ price: 499, history: [{ date: D, price: 499, promo: false }] });
-    expect(s.trips).toMatchObject([{ total: 1498 + 499 + 300 + 600, saved: 200 }]);
-    expect(o.unpricedBought(s)).toEqual([]);
-    expect(clean(JSON.parse(JSON.stringify(s)))).toEqual(s);
-    s = o.priceBought(s, 'milk', undefined, D);
-    expect(s.trips).toMatchObject([{ total: 1498 + 499 + 300, saved: 0 }]);
-    expect(o.unpricedBought(s).map((i) => i.productId)).toEqual(['milk']);
-    expect(o.priceBought(s, 'eggs', 100, D)).toBe(s);
-    expect(o.unpricedBought(S())).toEqual([]);
   });
   it('can keep a ticked line in its place', () => {
     const s = o.patchItem(add(S(), 'mleko, chleb'), 'milk', { done: true });
@@ -192,11 +166,10 @@ describe('shopping', () => {
   it('writes amounts for the shop', () => {
     expect([o.amountText({ sold: 'pcs' }, 1, 'pl'), o.amountText({ sold: 'pcs' }, 6, 'pl'), o.amountText({ sold: 'weight' }, 1500, 'pl')]).toEqual(['', '× 6', '1,5 kg']);
   });
-  it('starts prices again when the way of selling changes', () => {
+  it('starts the amount again when the way of selling changes', () => {
     let s = add(S(), 'masło 2');
-    s = o.setProduct(s, { ...o.getProduct(s, 'butter')!, price: 749 });
     s = o.setSold(s, 'butter', 'weight');
-    expect(s.products.butter.price).toBeUndefined();
+    expect(s.products.butter).toMatchObject({ sold: 'weight', usual: { qty: 500 } });
     expect(o.itemOf(s, 'butter')?.qty).toBe(500);
   });
 });
@@ -247,9 +220,20 @@ describe('saved data', () => {
     const s: State = { ...S(), text: 'large', backup: '2026-12-01', snooze: '2026-12-08' };
     expect(clean(JSON.parse(JSON.stringify(s)))).toEqual(s);
   });
+  it('loads a save from the time of prices, and keeps everything but them', () => {
+    const now = o.finish(o.patchItem(add(S(), 'masło 2, chleb, coś dziwnego'), 'butter', { done: true }), D);
+    const old = {
+      ...now,
+      products: Object.fromEntries(Object.entries(now.products).map(([id, p]) =>
+        [id, { ...p, price: 749, promo: { kind: 'price', price: 499, until: D, card: true }, history: [{ date: D, price: 749, promo: false }] }])),
+      trips: now.trips.map((t) => ({ ...t, items: t.items.map((i) => ({ ...i, paid: 998 })), total: 998, saved: 500 })),
+    };
+    expect(clean(JSON.parse(JSON.stringify(old)))).toEqual(now);
+    expect(readBackup(JSON.stringify(old))).toEqual(now);
+  });
   it('survives nonsense', () => {
     expect(clean(null)).toEqual(S());
-    const s = clean({ v: 1, starter: S().starter, products: { milk: { sold: 'x', price: -5, history: 'no' }, '<b>': { name: 'a' } }, items: [{ productId: 'nope' }, { productId: 'milk', qty: 'a' }], sections: ['zzz', 'dairy'] });
+    const s = clean({ v: 1, starter: S().starter, products: { milk: { sold: 'x', usual: 'no' }, '<b>': { name: 'a' } }, items: [{ productId: 'nope' }, { productId: 'milk', qty: 'a' }], sections: ['zzz', 'dairy'] });
     expect(Object.keys(s.products)).toEqual(['milk']);
     expect(s.items).toEqual([{ productId: 'milk', qty: 1, done: false }]);
     expect(s.sections[0]).toBe('dairy');
@@ -284,13 +268,13 @@ describe('saved data', () => {
     const s = S();
     const { starter: _, ...old } = { ...s, products: {
       milk: { ...s.products.milk, usual: { qty: 9, place: 'fridge' as const } },
-      tomatoes: { ...s.products.tomatoes, usual: undefined, price: 999 },
-      'x-serek-grani': { id: 'x-serek-grani', name: 'serek grani', section: 'dairy' as const, sold: 'pcs' as const, history: [] },
+      tomatoes: { ...s.products.tomatoes, usual: undefined, name: 'Pomidory malinowe' },
+      'x-serek-grani': { id: 'x-serek-grani', name: 'serek grani', section: 'dairy' as const, sold: 'pcs' as const },
     } };
     const next = clean(JSON.parse(JSON.stringify(old)));
     expect(next.products.milk.usual?.qty).toBe(9);
     expect(next.products.butter).toBeUndefined(); // removed by hand earlier
-    expect(next.products.tomatoes).toMatchObject({ price: 999, usual: { qty: 500 } });
+    expect(next.products.tomatoes).toMatchObject({ name: 'Pomidory malinowe', usual: { qty: 500 } });
     expect(next.products.grani).toBeUndefined();
     expect(next.products['x-serek-grani'].usual).toBeTruthy();
     const { garlic: _g, ...products } = next.products;
@@ -328,7 +312,7 @@ describe('saved data', () => {
     }
   });
   it('moves shampoo and the like from cleaning to care once', () => {
-    const tile = (id: string, more = {}) => ({ ...o.getProduct(S(), id), id, history: [], sold: 'pcs' as const, usual: { qty: 2, place: 'clean' as const }, ...more });
+    const tile = (id: string, more = {}) => ({ ...o.getProduct(S(), id), id, sold: 'pcs' as const, usual: { qty: 2, place: 'clean' as const }, ...more });
     const old = { ...S(), starter: 4, products: {
       shampoo: tile('shampoo'), domestos: tile('domestos'), toothpaste: tile('toothpaste', { usual: { qty: 1, place: 'cupboard' } }),
       'x-krem': tile('x-krem', { name: 'krem pod oczy', section: 'other' }), 'x-mydlo': tile('x-mydlo', { name: 'mydło w płynie', section: 'other' }),
@@ -340,19 +324,19 @@ describe('saved data', () => {
     expect(clean(JSON.parse(JSON.stringify(back))).products.shampoo.usual?.place).toBe('clean');
   });
   it('moves soy sauce and the like to "Azjatyckie" once', () => {
-    const p = (id: string, more: Partial<Product>): Product => ({ id, section: 'sauces', sold: 'pcs', history: [], ...more });
+    const p = (id: string, more: Partial<Product>): Product => ({ id, section: 'sauces', sold: 'pcs', ...more });
     const cupboard = { qty: 2, place: 'cupboard' as const };
     const { products: all } = S();
     const old = { ...S(), starter: 5, sections: S().sections.filter((x) => x !== 'asian'), products: {
       milk: all.milk, vinegar: all.vinegar,
-      'soy-sauce': p('soy-sauce', { price: 899, usual: cupboard }),
+      'soy-sauce': p('soy-sauce', { pack: { qty: 150, unit: 'ml' }, usual: cupboard }),
       'x-mirin': p('x-mirin', { name: 'mirin', section: 'other', usual: { qty: 1, place: 'fridge' } }),
       'x-nori': p('x-nori', { name: 'Nori', section: 'other' }),
       'x-ocet-ryzowy': p('x-ocet-ryzowy', { name: 'Ocet ryżowy', usual: cupboard }),
     } };
     const next = clean(JSON.parse(JSON.stringify(old)));
     expect(next.sections.at(-1)).toBe('asian');
-    expect(next.products['soy-sauce']).toMatchObject({ section: 'asian', price: 899, usual: { qty: 2, place: 'asian' } });
+    expect(next.products['soy-sauce']).toMatchObject({ section: 'asian', pack: { qty: 150 }, usual: { qty: 2, place: 'asian' } });
     expect(next.products['x-mirin']).toMatchObject({ section: 'asian', usual: { place: 'fridge' } }); // put there by hand
     expect(next.products['x-nori']).toMatchObject({ section: 'asian', usual: { qty: 1, place: 'asian' } });
     expect(next.products['x-ocet-ryzowy']).toMatchObject({ section: 'asian', usual: { place: 'asian' } });
@@ -374,7 +358,7 @@ describe('saved data', () => {
     const put = (s: State, id: string, place: 'fridge' | 'cupboard' | 'clean') =>
       o.setProduct(s, { ...o.getProduct(s, id)!, usual: { qty: 3, place } });
     let old = put(put(put({ ...S(), starter: 3 }, 'milk', 'fridge'), 'water', 'fridge'), 'fabric-softener', 'clean');
-    old = o.setProduct(old, { id: 'x-plyn-do-zmywarki', name: 'płyn do zmywarki', section: 'other', sold: 'pcs', history: [], usual: { qty: 1, place: 'clean' } });
+    old = o.setProduct(old, { id: 'x-plyn-do-zmywarki', name: 'płyn do zmywarki', section: 'other', sold: 'pcs', usual: { qty: 1, place: 'clean' } });
     const next = clean(JSON.parse(JSON.stringify(old)));
     expect(next.products.milk.usual).toEqual({ qty: 3, place: 'wardrobe' });
     expect(at(next, 'water')).toBe('fridge'); // put there by hand

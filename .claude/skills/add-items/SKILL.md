@@ -27,7 +27,7 @@ Catalog: `id|Polish|English|picture|size|other names`
 - **picture**: an emoji, or `*` for our drawing with the same name as the id.
 - **size**: `kg` (sold by weight), one pack (`500 g`, `1000 ml`), or empty when packs differ.
 - **other names**: singular, forms that change inside (`cukru`), old names, common misspellings. One name belongs to one product.
-- Put it next to similar things in its section. No prices.
+- Put it next to similar things in its section.
 
 Ready picture: `picture|Polish names|English names`, lower case, the plainest name first. A drawing is written by its name, without `*`. A picture that the catalog has can be repeated here to give it more names.
 

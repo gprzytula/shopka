@@ -67,11 +67,3 @@ export function fitAmount(p: Pick<Product, 'sold' | 'pack'>, a: Amount): { qty?:
   if (p.pack?.unit === a.unit) return { qty: clampQty('pcs', Math.ceil(a.n / p.pack.qty)) };
   return { note: a.raw };
 }
-
-/** "4,99" or "4.99 zł" → 499; undefined when it is not a price. */
-export function parsePrice(text: string): number | undefined {
-  const m = text.replace(/zł/i, '').trim().match(/^(\d{1,5})(?:[.,](\d{1,2}))?$/);
-  if (!m) return undefined;
-  const g = +m[1] * 100 + +(m[2] ?? '0').padEnd(2, '0');
-  return g > 0 ? g : undefined;
-}

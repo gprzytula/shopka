@@ -3,26 +3,8 @@ export type SectionId =
   | 'sweets' | 'drinks' | 'household' | 'hygiene' | 'other' | 'asian';
 export type PlaceId = 'fridge' | 'cupboard' | 'freezer' | 'wardrobe' | 'asian' | 'dishwasher' | 'coffee' | 'laundry' | 'clean' | 'care';
 
-/** Sold by the piece (or pack), or by weight with a price per kg. */
+/** Sold by the piece (or pack), or by weight. */
 export type Sold = 'pcs' | 'weight';
-
-export type PromoKind = 'price' | 'free' | 'second';
-export interface Promo {
-  kind: PromoKind;
-  /** kind 'price': the price in grosze, from `min` pieces */
-  price?: number;
-  min?: number;
-  /** kind 'free': buy N, get M free */
-  buy?: number;
-  free?: number;
-  /** kind 'second': every second piece is this much cheaper */
-  percent?: number;
-  /** last day, YYYY-MM-DD */
-  until?: string;
-  card?: boolean;
-}
-
-export interface PricePoint { date: string; price: number; promo: boolean }
 
 export interface Product {
   /** catalog id, or `x-` + slug of the typed name */
@@ -33,14 +15,10 @@ export interface Product {
   icon?: string;
   section: SectionId;
   sold: Sold;
-  /** size of one piece, for the price per kg or litre */
+  /** size of one piece, so "mleko 2 l" is two of them */
   pack?: { qty: number; unit: 'g' | 'ml' };
   /** set = has a tile in "W domu"; qty in pieces or grams */
   usual?: { qty: number; place: PlaceId };
-  /** grosze, per piece or per kg */
-  price?: number;
-  promo?: Promo;
-  history: PricePoint[];
 }
 
 export interface Item {
@@ -53,9 +31,7 @@ export interface Item {
 
 export interface Trip {
   date: string;
-  items: { productId: string; qty: number; paid?: number }[];
-  total: number;
-  saved: number;
+  items: { productId: string; qty: number }[];
 }
 
 export type Lang = 'pl' | 'en';

@@ -5,7 +5,6 @@ import type { PlaceId, SectionId } from './types';
 const T = {
   list: ['Lista', 'List'],
   home: ['W domu', 'At home'],
-  prices: ['Ceny', 'Prices'],
   settings: ['Ustawienia', 'Settings'],
   back: ['Wróć', 'Back'],
   close: ['Zamknij', 'Close'],
@@ -47,25 +46,13 @@ const T = {
   skip: ['Pomiń listę', 'Skip the list'],
   drop: ['Pomiń: {x}', 'Leave out: {x}'],
   basket: ['W koszyku', 'In the basket'],
-  saving: ['oszczędzasz {x}', 'you save {x}'],
-  inBasket: ['w koszyku {x}', 'in the basket {x}'],
-  atLeast: ['co najmniej', 'at least'],
-  unpriced: ['+ {n} bez ceny', '+ {n} without a price'],
-  noPrices: ['Brak cen', 'No prices yet'],
   shop: ['W sklepie', 'In the shop'],
   shopLeft: ['Zostało: {n}', 'Left: {n}'],
   ticked: ['W koszyku: {x}', 'In the basket: {x}'],
   unticked: ['Znów do kupienia: {x}', 'To buy again: {x}'],
   finish: ['Koniec zakupów', 'Done shopping'],
   finished: ['Zakupy zapisane. Smacznego!', 'Shopping saved. Enjoy!'],
-  addPrices: ['Dopisz ceny', 'Add prices'],
-  addPricesText: ['Te rzeczy nie mają jeszcze ceny. Wpisz, co wiesz, np. z paragonu. Resztę można pominąć.', 'These things have no price yet. Type what you know, e.g. from the receipt. You can skip the rest.'],
-  zlEach: ['zł/szt.', 'zł/pc'],
-  allPriced: ['Wszystko ma już cenę', 'Everything has a price'],
-  priceOf: ['Cena: {x}', 'Price: {x}'],
   shopEmpty: ['Lista jest pusta', 'The list is empty'],
-  moreForPromo: ['weź jeszcze {n}, będzie taniej', 'take {n} more to pay less'],
-  moreForFree: ['weź jeszcze {n} gratis', 'take {n} more for free'],
 
   textTitle: ['Lista jako tekst', 'List as text'],
   textOut: ['Wyślij', 'Send'],
@@ -104,47 +91,20 @@ const T = {
   newTileTitle: ['Co kupujemy stale?', 'What do we always buy?'],
   tileAdded: ['W domu: {x}', 'At home: {x}'],
 
-  searchPrices: ['Szukaj produktu', 'Find a product'],
-  pricesTitle: ['Ile to kosztuje?', 'What does it cost?'],
-  pricesText: ['Wpisz cenę, a chomik ją zapamięta', 'Type a price and the hamster remembers it'],
-  trips: ['Zakupy i wydatki', 'Trips and spending'],
+  trips: ['Poprzednie zakupy', 'Past shopping'],
   tripsEmpty: ['Tu pojawią się zakupy zakończone przyciskiem „Koniec zakupów”.', 'Trips ended with “Done shopping” will appear here.'],
   things: ['Rzeczy: {n}', 'Things: {n}'],
   removeTrip: ['Usuń te zakupy', 'Remove this trip'],
   tripRemoved: ['Usunięto zakupy', 'Trip removed'],
-  onPromo: ['Promocje', 'Promotions'],
-  products: ['Produkty', 'Products'],
-  noPrice: ['bez ceny', 'no price'],
-  endsToday: ['promocja do dziś', 'promotion ends today'],
-  endsTomorrow: ['promocja do jutra', 'promotion ends tomorrow'],
-  until: ['do {x}', 'until {x}'],
 
   onList: ['Na liście', 'On the list'],
+  amount: ['Ilość', 'Amount'],
   putOnList: ['Dodaj do listy', 'Add to the list'],
   takeOff: ['Usuń z listy', 'Take off the list'],
   less: ['Mniej', 'Less'],
   more: ['Więcej', 'More'],
   note: ['Notatka', 'Note'],
   noteHint: ['np. ten zielony', 'e.g. the green one'],
-  normal: ['Normalnie', 'Normal price'],
-  promo: ['Promocja', 'Promotion'],
-  perKgShort: ['za kg', 'per kg'],
-  perPieceShort: ['za sztukę', 'each'],
-  badPrice: ['Wpisz cenę, np. 4,99', 'Type a price, e.g. 4.99'],
-  promoKind: ['Rodzaj promocji', 'Kind of promotion'],
-  kNone: ['brak', 'none'],
-  kPrice: ['niższa cena', 'lower price'],
-  kFree: ['gratis', 'free ones'],
-  kSecond: ['drugi taniej', 'second one cheaper'],
-  promoMin: ['Od ilu sztuk', 'From how many'],
-  promoBuy: ['Kupujesz', 'You buy'],
-  promoFree: ['Gratis', 'Free'],
-  promoPercent: ['Drugi taniej o', 'Second one off by'],
-  needsNormal: ['Wpisz też cenę normalną, inaczej nie da się tego policzyć.', 'Type the normal price too, or this cannot be counted.'],
-  promoOver: ['Ta promocja już się skończyła.', 'This promotion is over.'],
-  untilLabel: ['Ważna do', 'Valid until'],
-  card: ['Z kartą Moja Biedronka', 'With the Moja Biedronka card'],
-  cardShort: ['karta', 'card'],
   usual: ['Kupujemy stale', 'We always buy it'],
   usualHint: ['ma kafelek w „W domu”', 'has a tile in “At home”'],
   usualQty: ['Zwykle', 'Usually'],
@@ -156,12 +116,10 @@ const T = {
   sold: ['Sprzedawany', 'Sold'],
   soldPcs: ['na sztuki', 'by the piece'],
   soldWeight: ['na wagę', 'by weight'],
-  soldNote: ['Zmiana czyści zapisane ceny.', 'Changing this clears the saved prices.'],
-  soldChanged: ['Zmieniono, ceny wyczyszczone', 'Changed, prices cleared'],
-  pack: ['Wielkość opakowania', 'Pack size'],
-  history: ['Historia ceny', 'Price history'],
-  best: ['Najniższa cena, jaką mamy zapisaną. Brać!', 'The lowest price we have saved. Grab it!'],
-  bestWas: ['Najniższa zapisana: {x} ({d})', 'Lowest saved: {x} ({d})'],
+  soldNote: ['Zmiana ustawia ilość od nowa.', 'Changing this resets the amount.'],
+  soldChanged: ['Zmieniono, sprawdź ilość', 'Changed, check the amount'],
+  pack: ['Opakowanie', 'Pack size'],
+  packHint: ['Przelicza „500 g” na sztuki.', 'Turns “500 g” into pieces.'],
   forget: ['Zapomnij ten produkt', 'Forget this product'],
   gone: ['Nie ma takiego produktu', 'There is no such product'],
 
@@ -227,12 +185,6 @@ const PLACE: Record<PlaceId, [string, string]> = {
 const pick = (x: [string, string]) => x[state.value.lang === 'en' ? 1 : 0];
 export const sectionName = (id: SectionId) => pick(SECTION[id]);
 export const placeName = (id: PlaceId) => pick(PLACE[id]);
-
-/** 499 → "4,99 zł" */
-export function money(grosze: number): string {
-  const s = (grosze / 100).toFixed(2);
-  return `${state.value.lang === 'en' ? s : s.replace('.', ',')}\u00a0zł`;
-}
 
 /** "2026-12" → "grudzień 2026" */
 export const monthName = (month: string): string =>
