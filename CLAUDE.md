@@ -9,6 +9,8 @@ Do not bring back without asking: prices (also promotions, totals and spending),
 
 ## Commands
 
+Needs Node 22.12 or newer, even (LTS) versions only. Run `npm ci` first.
+
 - `npm run dev`: dev server
 - `npm test`: Vitest, pure logic in `tests/`
 - `npm run build`: types and build, must pass before pushing

@@ -84,11 +84,13 @@ Open [the app](https://gprzytula.github.io/shopka/) in Chrome, tap **⋮**, then
 
 ## Run it yourself
 
-With Node 22.12 or newer (even versions):
+With [Node.js](https://nodejs.org) 22.12 or newer (even versions):
 
 ```sh
-npm install
-npm run dev
+npm ci           # install the packages
+npm run dev      # start it on http://localhost:5173
+npm test         # run the unit tests
+npm run build    # check types and build into dist/
 ```
 
 Built with Vite, Preact and TypeScript. [DESIGN.md](DESIGN.md) explains the rules behind each screen.
